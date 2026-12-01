@@ -1,6 +1,7 @@
 extends Control
 ## Pengatur utama: layar, alur permainan, dan input.
 
+
 const WORLD_SCRIPT := preload("res://scripts/world.gd")
 const DIALOG_SCRIPT := preload("res://scripts/ui/dialog_box.gd")
 const PUZZLE_SCRIPT := preload("res://scripts/ui/puzzle_panel.gd")
@@ -29,7 +30,6 @@ var _modal_layer: CanvasLayer
 var _fade: ColorRect
 var _toast: Label
 var _toast_tw: Tween
-var _intro_layer: CanvasLayer
 var _intro_active := false
 
 var hud: Control
@@ -1338,158 +1338,157 @@ func _on_new_game() -> void:
 	_start_play("kota")
 	call_deferred("_play_opening_intro")
 
-## Pembuka sinematik Kota Unggul. Semua animasi memakai Tween bawaan Godot;
-## pemain bisa melewati adegan kapan saja dengan E, Enter, atau Esc.
+## Prolog dan adegan Kota Unggul menunggu E pada setiap baris dialog.
 func _play_opening_intro() -> void:
-	if state != "playing" or _world == null or _world.player == null:
+	if state != "playing" or current_map != "kota" or Game.desa_arrival_version >= 1 or _world == null or _world.player == null:
 		return
 	_intro_active = true
+	hud.visible = false
 	_world.player.can_move = false
-	_intro_layer = CanvasLayer.new()
-	_intro_layer.layer = 5
-	add_child(_intro_layer)
-	var root := Control.new()
-	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	root.mouse_filter = Control.MOUSE_FILTER_STOP
-	root.modulate.a = 0.0
-	_intro_layer.add_child(root)
-	root.gui_input.connect(func(event: InputEvent):
-		if event is InputEventMouseButton and event.pressed:
-			_finish_opening_intro()
-			root.accept_event()
-	)
-
-	var shade := ColorRect.new()
-	shade.color = Color(0.025, 0.04, 0.055, 0.78)
-	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	root.add_child(shade)
-	var top_bar := ColorRect.new()
-	top_bar.color = Color(0.012, 0.018, 0.025, 0.98)
-	top_bar.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
-	top_bar.offset_bottom = 0
-	root.add_child(top_bar)
-	var bottom_bar := ColorRect.new()
-	bottom_bar.color = Color(0.012, 0.018, 0.025, 0.98)
-	bottom_bar.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	bottom_bar.offset_top = 0
-	root.add_child(bottom_bar)
-
-	var title := UiKit.title("TERRA REBIRTH", 38, UiKit.GOLD)
-	title.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	title.offset_left = -360
-	title.offset_right = 360
-	title.offset_top = -100
-	title.offset_bottom = -42
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.modulate.a = 0.0
-	root.add_child(title)
-	var caption := UiKit.label("SEBUAH PERJALANAN UNTUK MEMULIHKAN TERRA", 14, UiKit.ACCENT)
-	caption.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	caption.offset_left = -400
-	caption.offset_right = 400
-	caption.offset_top = -32
-	caption.offset_bottom = 4
-	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	caption.modulate.a = 0.0
-	root.add_child(caption)
-	var story := RichTextLabel.new()
-	story.bbcode_enabled = true
-	story.fit_content = true
-	story.scroll_active = false
-	story.custom_minimum_size = Vector2(820, 100)
-	story.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	story.offset_left = -410
-	story.offset_right = 410
-	story.offset_top = 38
-	story.offset_bottom = 140
-	story.add_theme_font_size_override("normal_font_size", 21)
-	story.add_theme_color_override("default_color", UiKit.TEXT)
-	story.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	root.add_child(story)
-	var skip := UiKit.label("E / ENTER  ·  LEWATI", 12, Color(0.78, 0.82, 0.85, 0.72))
-	skip.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
-	skip.offset_left = -250
-	skip.offset_top = -46
-	skip.offset_right = -38
-	skip.offset_bottom = -20
-	skip.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	root.add_child(skip)
-
-	var intro_tw := create_tween()
-	intro_tw.tween_property(root, "modulate:a", 1.0, 0.8)
-	intro_tw.parallel().tween_property(top_bar, "offset_bottom", 54.0, 0.8).from(0.0)
-	intro_tw.parallel().tween_property(bottom_bar, "offset_top", -54.0, 0.8).from(0.0)
-	await intro_tw.finished
-	if not _intro_active:
-		_discard_opening_intro()
-		return
-	var title_tw := create_tween()
-	title_tw.tween_property(title, "modulate:a", 1.0, 0.65)
-	title_tw.parallel().tween_property(caption, "modulate:a", 1.0, 0.9).set_delay(0.2)
-	await title_tw.finished
-	await get_tree().create_timer(2.0).timeout
-	if not _intro_active:
-		_discard_opening_intro()
-		return
-	title_tw = create_tween()
-	title_tw.tween_property(title, "modulate:a", 0.0, 0.45)
-	title_tw.parallel().tween_property(caption, "modulate:a", 0.0, 0.35)
-	await title_tw.finished
-	var scenes := [
-		"Kota Unggul pernah menjadi pusat kehidupan Terra. Kini, semuanya berubah.",
-		"Catatan data rusak. Mesin berhenti. Pesan tak lagi terbaca, dan air mulai tercemar.",
-		"Temukan penyebabnya. Pelajari empat ilmu, pulihkan wilayah, dan bangkitkan Terra kembali."
+	var prolog := [
+		"Dahulu, Terra adalah dunia yang hijau. Sungainya jernih, hutannya rimbun, dan penduduk hidup berdampingan dengan alam.",
+		"Pengetahuan warisan leluhur menjaga Terra: catatan data, mesin, sandi, dan sensor.",
+		"Lalu catatan sumber air hilang. Mesin pabrik dibiarkan tanpa aturan. Pesan leluhur terkunci dalam sandi, dan sensor danau padam.",
+		"Air tercemar, hutan layu, dan tak seorang pun tahu pangkalnya. Yang tersisa hanya bisikan tentang The Source.",
+		"Desa Unggul masih bertahan. Peneliti Lingkungan mengirim surat berdaun hijau kepada siapa saja yang memahami pengetahuan itu.",
+		"Surat tersebut sampai kepada seorang pendatang yang terbiasa membaca data, mengatur sistem, memecahkan sandi, dan merakit perangkat.",
+		"Tidak ada hadiah yang dijanjikan. Hanya satu kalimat: Terra masih bisa pulih, jika ada yang mau belajar membacanya."
 	]
-	for line in scenes:
-		if not _intro_active:
-			_discard_opening_intro()
-			return
-		story.text = str(line)
-		story.visible_characters = 0
-		var reveal := create_tween()
-		reveal.tween_property(story, "visible_characters", str(line).length(), 1.15)
-		await reveal.finished
-		if not _intro_active:
-			_discard_opening_intro()
-			return
-		await get_tree().create_timer(2.0).timeout
-		if not _intro_active:
-			_discard_opening_intro()
-			return
-		var fade_line := create_tween()
-		fade_line.tween_property(story, "modulate:a", 0.0, 0.3)
-		await fade_line.finished
-		if not _intro_active:
-			_discard_opening_intro()
-			return
-		story.modulate.a = 1.0
-	await get_tree().create_timer(0.5).timeout
+	await _arrival_dialogue("Narator", prolog)
 	if not _intro_active:
-		_discard_opening_intro()
 		return
-	_finish_opening_intro(false)
+	await _run_desa_unggul_story()
 
-func _discard_opening_intro() -> void:
-	if _intro_layer != null and is_instance_valid(_intro_layer):
-		_intro_layer.queue_free()
-	_intro_layer = null
+func _arrival_dialogue(speaker: String, lines: Array) -> void:
+	if not _intro_active or lines.is_empty():
+		return
+	_dialog_intent = ""
+	var portrait_key := ""
+	if _world != null:
+		for npc in _world.npcs:
+			if str(npc.get("name", "")).to_lower() == speaker.to_lower():
+				portrait_key = str(npc.get("sprite", ""))
+				break
+	dialog.open(speaker, "Cerita Desa Unggul", lines, portrait_key)
+	await dialog.finished
 
-func _finish_opening_intro(skipped := true) -> void:
+func _arrival_walk_to_npc(npc_id: String) -> void:
+	if _world == null or _world.player == null:
+		return
+	for npc in _world.npcs:
+		if str(npc.get("id", "")) == npc_id:
+			var npc_node: Node2D = npc["node"]
+			await _world.player.scripted_walk_to(npc_node.position + Vector2(0, 76), 2.8)
+			return
+
+func _arrival_walk_to_tile(tx: int, ty: int) -> void:
+	if _world == null or _world.player == null:
+		return
+	await _world.player.scripted_walk_to(_world.tile_center(tx, ty) + Vector2(0, 18), 2.8)
+
+func _run_desa_unggul_story() -> void:
+	await _arrival_walk_to_npc("gerbang")
+	if not _intro_active:
+		return
+	await _arrival_dialogue("Penjaga Gerbang", [
+		"Berhenti di situ, Nak! Gerbang ini hanya dibuka untuk… eh, tunggu. Itu surat bertanda daun hijau?",
+		"Kamu menunjukkan surat itu. Daun hijau! Benar-benar daun hijau! SEMUANYA, DIA DATANG! TAMU KITA SUDAH DATANG!",
+		"Selamat datang di Desa Unggul, Pendatang. Maaf kalau sambutannya ribut. Sudah lama desa ini tidak punya alasan untuk berpesta."
+	])
+	if not _intro_active:
+		return
+	_world.play_desa_effect("konfeti_sheet.png", _world.player.position + Vector2(0, -42), Vector2i(32, 32), 6, 3.0)
+
+	await _arrival_walk_to_npc("anak_warga")
+	await _arrival_dialogue("Anak Warga", [
+		"Kakak yang bawa daun hijau, ya? Kata Kepala Desa, Kakak bisa bikin air sungai bening lagi."
+	])
+	await _arrival_walk_to_npc("warga_a")
+	await _arrival_dialogue("Warga A", [
+		"Kami cuma bisa menanam dan memasak. Soal mesin dan angka, kami tidak mengerti."
+	])
+	await _arrival_walk_to_npc("warga_b")
+	await _arrival_dialogue("Warga B", [
+		"Makanya Peneliti Lingkungan menulis surat itu. Katanya, yang kita butuhkan adalah pengetahuan."
+	])
+	await _arrival_walk_to_npc("nenek_warga")
+	await _arrival_dialogue("Nenek Warga", [
+		"Kalung penyambutan untuk tamu kehormatan. Jangan dilepas sebelum pesta selesai, ya."
+	])
+
+	await _arrival_walk_to_tile(36, 23)
+	await _arrival_walk_to_tile(36, 13)
+	await _arrival_walk_to_tile(26, 13)
+	await _arrival_walk_to_tile(30, 14)
+	await _arrival_walk_to_npc("kepala")
+	await _arrival_dialogue("Kepala Desa", [
+		"Duduklah, Nak. Dulu Terra hijau sampai ke ujung cakrawala. Setahun terakhir air mulai tercemar dan tak ada yang tahu dari mana asalnya.",
+		"Di utara ada Hutan Pengetahuan, tempat catatan sumber air kami hilang. Pabrik Limbah kehilangan mesinnya, Candi Kuno menyimpan pesan terkunci, dan Danau Citra kini keruh.",
+		"Di balik semua itu ada sesuatu yang disebut orang-orang tua sebagai The Source. Kami belum tahu apa itu. Mungkin kamu yang akan menemukannya.",
+		"Temui Peneliti Lingkungan di laboratorium kecil di belakang balai. Dialah yang menulis suratmu."
+	])
+
+	await _arrival_walk_to_tile(33, 15)
+	await _arrival_walk_to_tile(40, 20)
+	await _arrival_walk_to_npc("peneliti")
+	await _arrival_dialogue("Peneliti Lingkungan", [
+		"Akhirnya kamu tiba. Aku mengirim surat itu karena desa kami tak mampu membaca catatan sumber air yang hilang.",
+		"Terra membutuhkan orang yang mau mempelajari data, mesin, sandi, dan sensor. Kami akan mengingatkanmu tentang itu selama perjalanan.",
+		"Jangan khawatir jika belum tahu semua jawabannya. Yang penting, terus belajar dan bantu warga menemukan penyebab air tercemar."
+	])
+
+	await _arrival_walk_to_tile(43, 23)
+	await _arrival_walk_to_tile(43, 25)
+	await _arrival_walk_to_tile(18, 25)
+	await _arrival_walk_to_npc("pedagang")
+	await _arrival_dialogue("Pedagang", [
+		"Selamat datang di toko pesta. Warga sudah menyiapkan lentera dan hiasan untuk merayakan kedatanganmu. Semoga kamu merasa diterima di sini.",
+		"Kalau nanti membutuhkan perlengkapan perjalanan, mampirlah kembali. Warga akan membantu sebisanya."
+	])
+
+	await _arrival_walk_to_tile(18, 25)
+	await _arrival_walk_to_tile(30, 25)
+	await _arrival_walk_to_tile(30, 22)
+	await _world.gather_desa_npcs()
+	await _arrival_dialogue("Kepala Desa", [
+		"Warga Desa Unggul, malam ini kita menyambut harapan baru.",
+		"Mari kita lepaskan lentera sebagai doa untuk hutan, sungai, dan danau kita."
+	])
+	await _arrival_dialogue("Narator", ["Kamu menyalakan lentera. Kembang api meledak dan konfeti berjatuhan di alun-alun."])
+	await _world.play_desa_firework_show()
+	await _world.return_desa_npcs_home()
+	Game.sfx("sfx_ok")
+	await _arrival_dialogue("Penjaga Gerbang", [
+		"Gerbang menuju Hutan Pengetahuan sudah kubuka! Jangan lupa kembali kalau perlu."
+	])
+	await _arrival_dialogue("Kepala Desa", [
+		"Terimalah Surat Jalan ini. Tunjukkan kepada siapa pun yang kamu temui di luar sana.",
+		"Jauh di balik bukit, cahaya hijau berdenyut dua kali lalu padam. Perjalananmu baru dimulai."
+	])
+	Game.items["surat_jalan"] = maxi(1, Game.item_count("surat_jalan"))
+	Game.items_changed.emit()
+	_finish_opening_intro()
+
+func _finish_opening_intro() -> void:
 	if not _intro_active:
 		return
 	_intro_active = false
-	if _intro_layer != null and is_instance_valid(_intro_layer):
-		if skipped:
-			_intro_layer.visible = false
-		else:
-			_intro_layer.queue_free()
-			_intro_layer = null
+	Game.desa_arrival_seen = true
+	Game.desa_arrival_version = 1
+	Game.save_game()
+	Game.items_changed.emit()
+	Game.progress_changed.emit()
+	if _world != null and _world.portal_node != null:
+		_world.portal_node.locked = false
 	if state == "playing" and _world != null and is_instance_valid(_world) and _world.player != null:
 		_world.player.can_move = true
+		hud.visible = true
 
 func _on_continue() -> void:
 	if Game.load_game():
 		_start_play(Game.current_map)
+		if Game.current_map == "kota" and Game.desa_arrival_version < 1:
+			call_deferred("_play_opening_intro")
 
 func _start_play(map_id: String) -> void:
 	state = "playing"
@@ -1519,7 +1518,8 @@ func _load_map(id: String) -> void:
 	await get_tree().process_frame
 	var m := Content.map_by_id(id)
 	if Game.map_total(id) == 0:
-		_toast_msg("Kota Unggul — kunjungi toko atau langsung menuju gerbang timur", 2.8)
+		if Game.desa_arrival_seen:
+			_toast_msg("Kota Unggul — kunjungi toko atau gerbang Hutan Pengetahuan", 2.8)
 	elif Game.is_map_cleared(id):
 		_toast_msg("Wilayah selesai — cari gerbang bercahaya di tepi peta", 2.6)
 	else:
@@ -1984,9 +1984,11 @@ func _on_pause_to_title() -> void:
 # ------------------------------------------------------------------ input
 func _unhandled_input(event: InputEvent) -> void:
 	if _intro_active:
-		if event.is_action_pressed("interact") or event.is_action_pressed("ui_accept") or event.is_action_pressed("ui_cancel"):
-			_finish_opening_intro()
+		if event.is_action_pressed("interact"):
+			if dialog != null and dialog.visible:
+				dialog.advance()
 			get_viewport().set_input_as_handled()
+			return
 		return
 	# Mode Riset dipakai untuk mengambil data pengujian, bukan fitur pemain.
 	# Tombolnya tidak dipasang di menu utama; dibuka dengan Ctrl+R dari judul

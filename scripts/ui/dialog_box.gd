@@ -16,6 +16,14 @@ var _hint: Label
 var _panel: PanelContainer
 var _portrait: TextureRect
 
+const DESA_PORTRAITS := {
+	"desa_anak_warga": "npc_anak_warga_sheet.png",
+	"desa_nenek_warga": "npc_nenek_warga_sheet.png",
+	"desa_pemuda_lentera": "npc_pemuda_lentera_sheet.png",
+	"desa_warga_a_petani": "npc_warga_a_petani_sheet.png",
+	"desa_warga_b_juru_masak": "npc_warga_b_juru_masak_sheet.png",
+}
+
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -101,7 +109,9 @@ func open(npc_name: String, role: String, lines: Array, sprite_key: String = "")
 
 func _set_portrait(sprite_key: String) -> void:
 	var path := "res://assets/sprites/player_hero_v2_spritesheet.png"
-	if sprite_key != "":
+	if DESA_PORTRAITS.has(sprite_key):
+		path = "res://assets/sprites/desa_unggul/%s" % DESA_PORTRAITS[sprite_key]
+	elif sprite_key != "":
 		path = "res://assets/sprites/npc_%s.png" % sprite_key
 	if not ResourceLoader.exists(path):
 		path = "res://assets/sprites/player_hero_v2_spritesheet.png"
@@ -115,7 +125,10 @@ func _set_portrait(sprite_key: String) -> void:
 	# Ambil SATU frame dari sheet NPC, bukan seluruh sheet.
 	var fw := 96.0
 	var fh := 144.0
-	if tex.get_width() < 384:
+	if tex.get_width() == 64 and tex.get_height() == 48:
+		fw = 32.0
+		fh = 48.0
+	elif tex.get_width() < 384:
 		fw = float(tex.get_width()) / 3.0
 		fh = float(tex.get_height()) / 4.0
 	var at := AtlasTexture.new()

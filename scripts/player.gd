@@ -8,6 +8,7 @@ const MC_SCALE := 3.0
 const MC_FRAME_SIZE := Vector2(32, 32)
 
 var can_move := true
+var scripted_moving := false
 var facing := "down"
 
 var _sprite: AnimatedSprite2D
@@ -59,6 +60,8 @@ func _build_frames() -> SpriteFrames:
 	return sf
 
 func _physics_process(_delta: float) -> void:
+	if scripted_moving:
+		return
 	if not can_move:
 		velocity = Vector2.ZERO
 		move_and_slide()
@@ -87,3 +90,25 @@ func _physics_process(_delta: float) -> void:
 
 	velocity = v * SPEED
 	move_and_slide()
+
+## Pergerakan potong adegan dengan kecepatan lebih tinggi dari gerak pemain.
+func scripted_walk_to(target: Vector2, speed_multiplier: float = 2.7) -> void:
+	can_move = false
+	scripted_moving = true
+	var old_z_index := z_index
+	z_index = 100
+	var step_delta := 1.0 / float(Engine.physics_ticks_per_second)
+	while global_position.distance_to(target) > 8.0:
+		var direction := (target - global_position).normalized()
+		if absf(direction.x) > absf(direction.y):
+			facing = "right" if direction.x > 0.0 else "left"
+		else:
+			facing = "down" if direction.y > 0.0 else "up"
+		_sprite.play("walk_%s" % facing)
+		global_position = global_position.move_toward(target, SPEED * speed_multiplier * step_delta)
+		await get_tree().physics_frame
+	velocity = Vector2.ZERO
+	_sprite.play("idle_%s" % facing)
+	scripted_moving = false
+	can_move = false
+	z_index = old_z_index

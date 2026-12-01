@@ -7,6 +7,13 @@ signal objective_changed(info: Dictionary)
 signal inspect_object(obj_id: String)
 
 const SPAWNS := Content.SPAWNS
+const DESA_NPC_SPRITES := {
+	"desa_anak_warga": "npc_anak_warga_sheet.png",
+	"desa_nenek_warga": "npc_nenek_warga_sheet.png",
+	"desa_pemuda_lentera": "npc_pemuda_lentera_sheet.png",
+	"desa_warga_a_petani": "npc_warga_a_petani_sheet.png",
+	"desa_warga_b_juru_masak": "npc_warga_b_juru_masak_sheet.png",
+}
 
 var map_id := "kota"
 var meta: Dictionary = {}
@@ -26,6 +33,7 @@ var _prompt_target := ""
 var marked := ""
 var _focus: Node2D
 var _t := 0.0
+var _desa_ceremony_active := false
 var prop_block: Dictionary = {}
 var prop_fade: Array = []
 # Kotak kanopi tiap pohon/semak (urutan sama dengan prop_fade) supaya bisa
@@ -44,14 +52,100 @@ func build(id: String) -> void:
 	add_child(actors)
 	_build_background(id)
 	_build_props()
+	if id == "kota":
+		_build_desa_unggul_decor()
 	_build_collisions()
 	_build_npcs()
+	if id == "kota":
+		_add_desa_story_guests()
 	_build_objects()
 	_bersihkan_kanopi()
 	_build_portal()
 	_build_player()
 	_build_camera()
 	_build_focus()
+
+## Dekorasi Pesta Tunas Unggul, memakai sprite yang dikirim untuk adegan sambutan.
+func _build_desa_unggul_decor() -> void:
+	var root := actors
+	_add_festival_sprite(root, "gerbang_desa_unggul.png", Vector2(1440, 1530), 2.0, 0, Vector2i(96, 64))
+	_add_festival_sprite(root, "banner_selamat_datang.png", Vector2(1440, 1400), 2.0, 0, Vector2i(128, 24))
+	for i in range(5):
+		_add_festival_sprite(root, "bunting_sheet.png", Vector2(1184 + i * 128, 1370), 2.0, i % 4, Vector2i(64, 16))
+	for x in [1350.0, 1530.0]:
+		_add_festival_sprite(root, "umbul_umbul_sheet.png", Vector2(x, 1510), 2.0, int(x / 100.0) % 4, Vector2i(16, 48))
+	for x in [1330.0, 1380.0, 1500.0, 1550.0]:
+		_add_festival_sprite(root, "lentera_sheet.png", Vector2(x, 1600), 2.0, int(x / 130.0) % 4, Vector2i(16, 24))
+	_add_festival_sprite(root, "tumpeng.png", Vector2(1400, 1630), 2.0, 0, Vector2i(24, 24))
+	for i in range(3):
+		_add_festival_sprite(root, "balon_sheet.png", Vector2(1390 + i * 30, 1440 - i * 9), 2.0, i, Vector2i(16, 32))
+
+func _add_festival_sprite(parent: Node2D, file: String, pos: Vector2, scale_value: float, frame: int, frame_size: Vector2i) -> void:
+	var tex: Texture2D = load("res://assets/sprites/desa_unggul/%s" % file)
+	if tex == null:
+		return
+	var spr := Sprite2D.new()
+	spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	spr.texture = tex
+	spr.position = pos
+	spr.scale = Vector2.ONE * scale_value
+	spr.region_enabled = true
+	spr.region_rect = Rect2(frame * frame_size.x, 0, frame_size.x, frame_size.y)
+	parent.add_child(spr)
+
+func _add_desa_story_guests() -> void:
+	# Sebarkan warga ke sisi alun-alun supaya suasana pesta terasa lebih hidup.
+	_add_story_guest("anak_warga", "Anak Warga", "desa_anak_warga", 22, 26)
+	_add_story_guest("warga_a", "Warga A", "desa_warga_a_petani", 38, 24)
+	_add_story_guest("warga_b", "Warga B", "desa_warga_b_juru_masak", 23, 18)
+	_add_story_guest("nenek_warga", "Nenek Warga", "desa_nenek_warga", 37, 18)
+
+func _add_story_guest(guest_id: String, guest_name: String, sprite_key: String, tx: int, ty: int) -> void:
+	var tex := _npc_texture(sprite_key)
+	if tex == null:
+		return
+	var spr := AnimatedSprite2D.new()
+	spr.sprite_frames = _npc_frames(tex)
+	spr.play("idle_down")
+	var frame_size := _npc_frame_size(tex)
+	var npc_scale := _npc_display_scale(frame_size)
+	spr.scale = npc_scale
+	spr.offset = Vector2(0, -frame_size.y * 0.5)
+	spr.position = tile_center(tx, ty) + Vector2(0, 16)
+	spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	actors.add_child(spr)
+	var plate := _name_plate(guest_name, UiKit.TEXT)
+	add_child(plate)
+	plate.reset_size()
+	plate.position = _clamp_label(spr.position + Vector2(-plate.size.x * 0.5, 2), plate.size.x)
+	_plates.append(plate)
+	npcs.append({"id": guest_id, "name": guest_name, "action": "info", "node": spr,
+		"sprite": sprite_key, "home_position": spr.position, "mark": null, "body": null,
+		"patrol": [], "plate": plate, "shadow": null, "story_only": true})
+
+func play_desa_effect(file: String, pos: Vector2, frame_size: Vector2i, frame_count: int, scale_value: float = 2.0) -> void:
+	var tex: Texture2D = load("res://assets/sprites/desa_unggul/%s" % file)
+	if tex == null:
+		return
+	var frames := SpriteFrames.new()
+	frames.remove_animation("default")
+	frames.add_animation("effect")
+	frames.set_animation_speed("effect", 10.0)
+	frames.set_animation_loop("effect", false)
+	for index in range(frame_count):
+		var atlas := AtlasTexture.new()
+		atlas.atlas = tex
+		atlas.region = Rect2(index * frame_size.x, 0, frame_size.x, frame_size.y)
+		frames.add_frame("effect", atlas)
+	var burst := AnimatedSprite2D.new()
+	burst.sprite_frames = frames
+	burst.animation = "effect"
+	burst.position = pos
+	burst.scale = Vector2.ONE * scale_value
+	burst.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	actors.add_child(burst)
+	burst.animation_finished.connect(burst.queue_free)
+	burst.play()
 
 func _load_meta(id: String) -> Dictionary:
 	var path := "res://assets/maps/%s.json" % id
@@ -290,14 +384,14 @@ func _build_npcs() -> void:
 	var meta_npc: Dictionary = meta.get("npc", {})
 	for n in list:
 		var spr := AnimatedSprite2D.new()
-		var tex: Texture2D = load("res://assets/sprites/npc_%s.png" % str(n.get("sprite", "kepala")))
+		var tex := _npc_texture(str(n.get("sprite", "kepala")))
 		var patrol_enabled: bool = n.has("patrol") and not (n.get("patrol", []) as Array).is_empty()
 		spr.sprite_frames = _npc_frames(tex, patrol_enabled)
 		spr.play("idle_down")
 		# NPC lama memakai frame 96x144. Sprite baru 32x32 harus diperbesar
 		# secara seragam agar bentuk tubuhnya tidak menjadi kurus dan tinggi.
 		var frame_size := _npc_frame_size(tex)
-		var npc_scale := Vector2.ONE if frame_size == Vector2(96, 144) else Vector2(96.0 / frame_size.x, 96.0 / frame_size.y)
+		var npc_scale := _npc_display_scale(frame_size)
 		spr.scale = npc_scale
 		if OS.get_environment("TERRA_NPCDBG") != "":
 			print("NPC ", n.get("name"), " frames=", spr.sprite_frames.get_frame_count("idle_down"),
@@ -363,21 +457,107 @@ func _build_npcs() -> void:
 				patrol_points.append(tile_center(int(point[0]), int(point[1])) + Vector2(0, 16))
 		npcs.append({"id": str(n.get("id", "utama")), "name": str(n.get("name", "NPC")),
 			"action": str(n.get("action", "quest")), "node": spr, "mark": mark,
+			"sprite": str(n.get("sprite", "kepala")), "home_position": spr.position,
 			"body": nbody, "plate": lb, "shadow": npc_shadow, "patrol": patrol_points,
 			"patrol_index": 1 if patrol_points.size() > 1 else 0,
 			"patrol_wait": 0.0, "patrol_speed": float(n.get("patrol_speed", 36.0))})
 		if npc_node == null:
 			npc_node = spr
 
+## Ajak semua NPC Kota Unggul berkumpul untuk adegan perayaan.
+func gather_desa_npcs() -> void:
+	if map_id != "kota":
+		return
+	_desa_ceremony_active = true
+	var gathering_tiles: Array[Vector2i] = [
+		Vector2i(25, 23), Vector2i(27, 23), Vector2i(29, 23), Vector2i(31, 23), Vector2i(33, 23), Vector2i(35, 23),
+		Vector2i(26, 25), Vector2i(28, 25), Vector2i(32, 25), Vector2i(34, 25),
+	]
+	var tween := create_tween()
+	tween.set_parallel(true)
+	for index in range(npcs.size()):
+		var npc: Dictionary = npcs[index]
+		var node := npc["node"] as Node2D
+		npc["home_position"] = node.position
+		var target := tile_center(gathering_tiles[index % gathering_tiles.size()].x,
+			gathering_tiles[index % gathering_tiles.size()].y) + Vector2(0, 16)
+		var delta := target - node.position
+		if node is AnimatedSprite2D:
+			(node as AnimatedSprite2D).play("idle_down")
+		tween.tween_property(node, "position", target, 0.85).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		var plate := npc.get("plate") as Label
+		if plate != null:
+			tween.tween_property(plate, "position", _clamp_label(target + Vector2(-plate.size.x * 0.5, 2), plate.size.x), 0.85)
+		var body := npc.get("body") as PhysicsBody2D
+		if body != null:
+			tween.tween_property(body, "position", target + Vector2(0, -16), 0.85)
+		var shadow := npc.get("shadow") as Sprite2D
+		if shadow != null:
+			tween.tween_property(shadow, "position", target + Vector2(0, -2), 0.85)
+	await tween.finished
+
+## Kembalikan semua NPC ke posisi sebelum berkumpul dan lanjutkan patroli.
+func return_desa_npcs_home() -> void:
+	if map_id != "kota":
+		return
+	var tween := create_tween()
+	tween.set_parallel(true)
+	for npc in npcs:
+		var node := npc["node"] as Node2D
+		var target: Vector2 = npc.get("home_position", node.position)
+		if node is AnimatedSprite2D:
+			(node as AnimatedSprite2D).play("idle_down")
+		tween.tween_property(node, "position", target, 0.85).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		var plate := npc.get("plate") as Label
+		if plate != null:
+			tween.tween_property(plate, "position", _clamp_label(target + Vector2(-plate.size.x * 0.5, 2), plate.size.x), 0.85)
+		var body := npc.get("body") as PhysicsBody2D
+		if body != null:
+			tween.tween_property(body, "position", target + Vector2(0, -16), 0.85)
+		var shadow := npc.get("shadow") as Sprite2D
+		if shadow != null:
+			tween.tween_property(shadow, "position", target + Vector2(0, -2), 0.85)
+	await tween.finished
+	_desa_ceremony_active = false
+
+## Pertunjukan kembang api beruntun dan konfeti di sekeliling alun-alun.
+func play_desa_firework_show() -> void:
+	if map_id != "kota" or player == null:
+		return
+	var offsets: Array[Vector2] = [
+		Vector2(-330, -245), Vector2(-190, -355), Vector2(-35, -285), Vector2(155, -360),
+		Vector2(325, -250), Vector2(-285, -110), Vector2(-105, -175), Vector2(105, -185),
+		Vector2(285, -115), Vector2(5, -420), Vector2(210, -310), Vector2(-210, -300),
+	]
+	for index in range(offsets.size()):
+		play_desa_effect("kembang_api_sheet.png", player.position + offsets[index], Vector2i(48, 48), 6, 3.0)
+		if index % 2 == 1:
+			play_desa_effect("konfeti_sheet.png", player.position + offsets[index] * 0.55 + Vector2(0, 65), Vector2i(32, 32), 6, 2.2)
+		await get_tree().create_timer(0.14).timeout
+	await get_tree().create_timer(0.65).timeout
+
 ## Ukuran satu frame pada sheet NPC.
 ## Sheet lama: 384x576 -> 4 kolom x 4 baris, frame 96x144.
-## Sheet baru: 96x128   -> 3 kolom x 4 baris, frame 32x32.
+## NPC umum: 96x128 -> 3 kolom x 4 baris, frame 32x32.
+## NPC warga: 64x48 -> 2 kolom, frame 32x48.
 func _npc_frame_size(tex: Texture2D) -> Vector2:
 	if tex.get_width() >= 384:
 		return Vector2(96, 144)
+	if tex.get_width() == 64 and tex.get_height() == 48:
+		return Vector2(32, 48)
 	if tex.get_width() == 96 and tex.get_height() == 128:
 		return Vector2(32, 32)
 	return Vector2(float(tex.get_width()) / 3.0, float(tex.get_height()) / 4.0)
+
+func _npc_texture(sprite_key: String) -> Texture2D:
+	if DESA_NPC_SPRITES.has(sprite_key):
+		return load("res://assets/sprites/desa_unggul/%s" % DESA_NPC_SPRITES[sprite_key])
+	return load("res://assets/sprites/npc_%s.png" % sprite_key)
+
+func _npc_display_scale(frame_size: Vector2) -> Vector2:
+	if frame_size == Vector2(96, 144):
+		return Vector2.ONE
+	return Vector2.ONE * (96.0 / frame_size.y)
 
 func _npc_frames(tex: Texture2D, add_walk: bool = false) -> SpriteFrames:
 	var sf := SpriteFrames.new()
@@ -407,8 +587,10 @@ func _npc_frames(tex: Texture2D, add_walk: bool = false) -> SpriteFrames:
 		return sf
 	sf.add_animation("idle_down")
 	var fr := _npc_frame_size(tex)
-	# dua frame (kolom 0 dan 2) supaya NPC ikut "bernapas", tidak seperti gambar mati
-	for col in [0, 2]:
+	# Sheet warga Desa Unggul hanya punya dua frame berdampingan.
+	# Sheet NPC lain memakai kolom 0 dan 2 sebagai animasi idle.
+	var idle_columns := [0, 1] if tex.get_width() == 64 and tex.get_height() == 48 else [0, 2]
+	for col in idle_columns:
 		var at := AtlasTexture.new()
 		at.atlas = tex
 		at.region = Rect2(col * fr.x, 0, fr.x, fr.y)
@@ -625,6 +807,8 @@ func _process(delta: float) -> void:
 	var target := ""
 	var best := 88.0
 	for n in npcs:
+		if bool(n.get("story_only", false)):
+			continue
 		var node: Node2D = n["node"]
 		var d := player.position.distance_to(node.position + Vector2(0, 30))
 		# NPC menoleh ke sisi tempat pemain berdiri supaya terasa hidup.
@@ -653,6 +837,8 @@ func _process(delta: float) -> void:
 		_emit_prompt(target)
 
 func _update_npc_patrols(delta: float) -> void:
+	if map_id == "kota" and _desa_ceremony_active:
+		return
 	for n in npcs:
 		var route: Array = n.get("patrol", [])
 		if route.is_empty():

@@ -108,7 +108,7 @@ const COMPONENT_TOTAL := 4
 const SPAWNS := {
 	# Spawn di jalur selatan plaza. Posisi lama (25, 19) terlalu dekat
 	# kolam air mancur dan membuat pemain terasa terjepit setelah intro.
-	"kota": Vector2(20, 23),
+	"kota": Vector2(30, 33),
 	"hutan": Vector2(18, 18),
 	"pabrik": Vector2(19, 18),
 	"candi": Vector2(19, 19),
@@ -149,7 +149,7 @@ const MAPS := [
 		"badge": "", "badge_name": "",
 		"npc_name": "Kepala Kota", "npc_role": "Kepala Kota", "npc_sprite": "kepala_kota",
 		"npcs": [
-			{"id": "kepala", "name": "Kepala Kota", "role": "Kepala Kota", "sprite": "kepala_kota", "x": 30, "y": 12, "action": "info",
+			{"id": "kepala", "name": "Kepala Desa", "role": "Kepala Desa", "sprite": "kepala_kota", "x": 30, "y": 12, "action": "info",
 				"story": [
 					"Aku sudah tiga puluh tahun mencatat setiap sumur di kota ini.",
 					"Anakku dulu yang memeriksa kualitas air; sekarang giliranmu.",
@@ -159,7 +159,7 @@ const MAPS := [
 					"Di sini kamu bisa menemui Pedagang untuk membeli Lensa Analisis dan komponen perangkat, atau memeriksa Papan Pengumuman dan Buku Aturan.",
 					"Gerbang menuju Hutan Pengetahuan di timur sudah terbuka. Berjalanlah ke sana kapan saja kamu siap."
 				]},
-			{"id": "gerbang", "name": "Penjaga Gerbang", "role": "Penjaga jalan", "sprite": "penjaga_gerbang", "x": 52, "y": 18, "action": "gate",
+			{"id": "gerbang", "name": "Penjaga Gerbang", "role": "Penjaga jalan", "sprite": "penjaga_gerbang", "x": 30, "y": 31, "action": "gate",
 				"story": [
 					"Gerbang ini hanya terbuka bagi yang membawa badge wilayah sebelumnya.",
 					"Aku tidak bosan mengulanginya setiap hari.",
@@ -168,7 +168,7 @@ const MAPS := [
 					"Gerbang ini hanya terbuka bagi yang sudah menyelesaikan seluruh quest di wilayahnya. Bukan karena aku pelit, tapi karena wilayah di luar sana tidak bersahabat bagi yang belum siap.",
 					"Aturannya satu: selesaikan semua quest di satu wilayah, maka badge wilayah itu kamu dapat. Badge itulah kunci gerbang berikutnya."
 				]},
-			{"id": "pedagang", "name": "Pedagang", "role": "Penjual item & komponen", "sprite": "pedagang", "x": 14, "y": 18, "action": "shop",
+			{"id": "pedagang", "name": "Pedagang", "role": "Penjual item & komponen", "sprite": "pedagang", "x": 18, "y": 18, "action": "shop",
 				"story": [
 					"Barangku datang dari Danau, tetapi sejak sensor di sana rusak, kiriman berhenti.",
 					"Kalau butuh komponen, beli dulu di sini.",
@@ -178,7 +178,7 @@ const MAPS := [
 					"Aku juga menyimpan komponen perangkat pemantau air: sensor pH, papan rangkaian dan kabel jumper, mikrokontroler ber-WiFi, serta sumber daya. Tanpa keempatnya, perakitan di Danau Citra tidak akan jalan.",
 					"Lensa Analisis paling laris. Sekali pakai, tapi cukup untuk membuka petunjuk saat kamu benar-benar buntu."
 				]},
-			{"id": "peneliti", "name": "Peneliti Lingkungan", "role": "Peneliti", "sprite": "peneliti_lingkungan", "x": 40, "y": 22, "action": "info",
+			{"id": "peneliti", "name": "Peneliti Lingkungan", "role": "Peneliti", "sprite": "peneliti_lingkungan", "x": 40, "y": 21, "action": "info",
 				"story": [
 					"Aku mengukur pH air kota setiap pagi; angkanya terus turun.",
 					"Kota butuh orang yang paham data, bukan cuma berani.",
@@ -236,7 +236,7 @@ const MAPS := [
 					"Aku menanam pohon di hulu sejak sebelum pabrik berdiri.",
 					"Sekarang aku mencatat setiap perubahan air, bukan menebang.",
 				]},
-			{"id": "arsip", "name": "Asisten Arsip", "role": "Penyusun tabel", "sprite": "penjaga", "x": 11, "y": 9, "action": "info",
+			{"id": "arsip", "name": "Asisten Arsip", "role": "Penyusun tabel", "sprite": "desa_pemuda_lentera", "x": 11, "y": 9, "action": "info",
 				"story": [
 					"Aku menyalin ulang tabel sumber air setiap pagi.",
 					"Salah satu kolom yang keliru bisa membuat seluruh laporan salah.",

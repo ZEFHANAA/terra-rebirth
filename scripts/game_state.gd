@@ -127,6 +127,8 @@ var badges: Array[String] = []
 var done: Dictionary = {}          # challenge_id -> true
 var map_lives: Dictionary = {}      # map_id -> nyawa tersisa, per wilayah
 var outro_seen: Dictionary = {}     # map_id -> penutup cerita sudah ditampilkan
+var desa_arrival_seen := false      # pesta kedatangan Kota/Desa Unggul hanya sekali
+var desa_arrival_version := 0       # migrasi save yang menandai adegan lama sebagai selesai saat dilewati
 var current_map: String = "kota"
 var player_code: String = ""       # kode peserta untuk mode pengujian
 var prompt_text: String = ""
@@ -172,6 +174,8 @@ func reset() -> void:
 	done.clear()
 	map_lives.clear()
 	outro_seen.clear()
+	desa_arrival_seen = false
+	desa_arrival_version = 0
 	bank_picks.clear()
 	puzzle_picks.clear()
 	post_picks.clear()
@@ -222,7 +226,7 @@ func map_total(map_id: String) -> int:
 func is_map_cleared(map_id: String) -> bool:
 	var total := map_total(map_id)
 	if total == 0:
-		return map_id == "kota"
+		return map_id == "kota" and desa_arrival_version >= 1
 	return map_done(map_id) >= total
 
 # ------------------------------------------------------- nyawa & bank soal
@@ -529,6 +533,8 @@ func save_game() -> void:
 		session_start = int(Time.get_unix_time_from_system())
 	var data := {
 		"badges": badges, "done": done, "current_map": current_map,
+		"desa_arrival_seen": desa_arrival_seen,
+		"desa_arrival_version": desa_arrival_version,
 		"player_code": player_code, "coins": coins, "items": items,
 		"map_lives": map_lives, "outro_seen": outro_seen, "bank_picks": bank_picks,
 		"puzzle_picks": puzzle_picks,
@@ -564,6 +570,9 @@ func load_game() -> bool:
 	done = data.get("done", {})
 	map_lives = data.get("map_lives", {})
 	outro_seen = data.get("outro_seen", {})
+	# Save lama sudah pernah memasuki Kota Unggul; jangan putar adegan baru saat Continue.
+	desa_arrival_seen = bool(data.get("desa_arrival_seen", true))
+	desa_arrival_version = int(data.get("desa_arrival_version", 0))
 	bank_picks = data.get("bank_picks", {})
 	puzzle_picks = data.get("puzzle_picks", {})
 	post_picks = data.get("post_picks", [])
