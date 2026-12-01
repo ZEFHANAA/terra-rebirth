@@ -313,7 +313,7 @@ Sprite karakter digambar ulang mengikuti gaya referensi tim: **outline tebal, ce
 | Kaki menyatu | Dua kaki dengan langkah bergantian + sepatu |
 | Animasi = badan naik 1 px | Badan bergoyang, kaki melangkah, lengan mengayun |
 
-Semua NPC memakai templat yang sama dengan palet berbeda (kepala kota ochre, peneliti hijau, penjaga baja, dan seterusnya), jadi gaya seluruh karakter konsisten. Perbandingan: `dokumentasi/karakter-before-after.png`.
+Semua NPC memakai templat yang sama dengan palet berbeda (kepala kota ochre, peneliti hijau, penjaga baja, dan seterusnya), jadi gaya seluruh karakter konsisten.
 
 Penilaian visual: sprite lama 4,5/10 -> sprite baru 8/10 (uji zoom di dalam game).
 
