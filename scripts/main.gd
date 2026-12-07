@@ -1381,89 +1381,29 @@ func _arrival_walk_to_npc(npc_id: String) -> void:
 			await _world.player.scripted_walk_to(npc_node.position + Vector2(0, 76), 2.8)
 			return
 
-func _arrival_walk_to_tile(tx: int, ty: int) -> void:
-	if _world == null or _world.player == null:
-		return
-	await _world.player.scripted_walk_to(_world.tile_center(tx, ty) + Vector2(0, 18), 2.8)
-
 func _run_desa_unggul_story() -> void:
 	await _arrival_walk_to_npc("gerbang")
 	if not _intro_active:
 		return
 	await _arrival_dialogue("Penjaga Gerbang", [
-		"Berhenti di situ, Nak! Gerbang ini hanya dibuka untuk… eh, tunggu. Itu surat bertanda daun hijau?",
-		"Kamu menunjukkan surat itu. Daun hijau! Benar-benar daun hijau! SEMUANYA, DIA DATANG! TAMU KITA SUDAH DATANG!",
-		"Selamat datang di Desa Unggul, Pendatang. Maaf kalau sambutannya ribut. Sudah lama desa ini tidak punya alasan untuk berpesta."
+		"Selamat datang di Kota Unggul. Kamu membawa surat dari Peneliti Lingkungan?",
+		"Silakan masuk. Temui Kepala Desa di balai kota untuk mengetahui keadaan wilayah ini."
 	])
 	if not _intro_active:
 		return
-	_world.play_desa_effect("konfeti_sheet.png", _world.player.position + Vector2(0, -42), Vector2i(32, 32), 6, 3.0)
-
-	await _arrival_walk_to_npc("anak_warga")
-	await _arrival_dialogue("Anak Warga", [
-		"Kakak yang bawa daun hijau, ya? Kata Kepala Desa, Kakak bisa bikin air sungai bening lagi."
-	])
-	await _arrival_walk_to_npc("warga_a")
-	await _arrival_dialogue("Warga A", [
-		"Kami cuma bisa menanam dan memasak. Soal mesin dan angka, kami tidak mengerti."
-	])
-	await _arrival_walk_to_npc("warga_b")
-	await _arrival_dialogue("Warga B", [
-		"Makanya Peneliti Lingkungan menulis surat itu. Katanya, yang kita butuhkan adalah pengetahuan."
-	])
-	await _arrival_walk_to_npc("nenek_warga")
-	await _arrival_dialogue("Nenek Warga", [
-		"Kalung penyambutan untuk tamu kehormatan. Jangan dilepas sebelum pesta selesai, ya."
-	])
-
-	await _arrival_walk_to_tile(36, 23)
-	await _arrival_walk_to_tile(36, 13)
-	await _arrival_walk_to_tile(26, 13)
-	await _arrival_walk_to_tile(30, 14)
 	await _arrival_walk_to_npc("kepala")
 	await _arrival_dialogue("Kepala Desa", [
-		"Duduklah, Nak. Dulu Terra hijau sampai ke ujung cakrawala. Setahun terakhir air mulai tercemar dan tak ada yang tahu dari mana asalnya.",
-		"Di utara ada Hutan Pengetahuan, tempat catatan sumber air kami hilang. Pabrik Limbah kehilangan mesinnya, Candi Kuno menyimpan pesan terkunci, dan Danau Citra kini keruh.",
-		"Di balik semua itu ada sesuatu yang disebut orang-orang tua sebagai The Source. Kami belum tahu apa itu. Mungkin kamu yang akan menemukannya.",
-		"Temui Peneliti Lingkungan di laboratorium kecil di belakang balai. Dialah yang menulis suratmu."
+		"Dulu Terra memiliki sungai jernih dan hutan yang rimbun. Kini air tercemar, mesin pabrik berhenti, pesan terkunci, dan alat pemantau rusak.",
+		"Kita perlu memeriksa data sumber air di Hutan Pengetahuan. Setelah itu, perjalananmu akan berlanjut ke Pabrik Limbah, Candi Kuno, dan Danau Citra.",
+		"Temui Peneliti Lingkungan. Ia akan menjelaskan langkah pertama dan mengajarimu cara memeriksa data."
 	])
-
-	await _arrival_walk_to_tile(33, 15)
-	await _arrival_walk_to_tile(40, 20)
+	if not _intro_active:
+		return
 	await _arrival_walk_to_npc("peneliti")
 	await _arrival_dialogue("Peneliti Lingkungan", [
-		"Akhirnya kamu tiba. Aku mengirim surat itu karena desa kami tak mampu membaca catatan sumber air yang hilang.",
-		"Terra membutuhkan orang yang mau mempelajari data, mesin, sandi, dan sensor. Kami akan mengingatkanmu tentang itu selama perjalanan.",
-		"Jangan khawatir jika belum tahu semua jawabannya. Yang penting, terus belajar dan bantu warga menemukan penyebab air tercemar."
-	])
-
-	await _arrival_walk_to_tile(43, 23)
-	await _arrival_walk_to_tile(43, 25)
-	await _arrival_walk_to_tile(18, 25)
-	await _arrival_walk_to_npc("pedagang")
-	await _arrival_dialogue("Pedagang", [
-		"Selamat datang di toko pesta. Warga sudah menyiapkan lentera dan hiasan untuk merayakan kedatanganmu. Semoga kamu merasa diterima di sini.",
-		"Kalau nanti membutuhkan perlengkapan perjalanan, mampirlah kembali. Warga akan membantu sebisanya."
-	])
-
-	await _arrival_walk_to_tile(18, 25)
-	await _arrival_walk_to_tile(30, 25)
-	await _arrival_walk_to_tile(30, 22)
-	await _world.gather_desa_npcs()
-	await _arrival_dialogue("Kepala Desa", [
-		"Warga Desa Unggul, malam ini kita menyambut harapan baru.",
-		"Mari kita lepaskan lentera sebagai doa untuk hutan, sungai, dan danau kita."
-	])
-	await _arrival_dialogue("Narator", ["Kamu menyalakan lentera. Kembang api meledak dan konfeti berjatuhan di alun-alun."])
-	await _world.play_desa_firework_show()
-	await _world.return_desa_npcs_home()
-	Game.sfx("sfx_ok")
-	await _arrival_dialogue("Penjaga Gerbang", [
-		"Gerbang menuju Hutan Pengetahuan sudah kubuka! Jangan lupa kembali kalau perlu."
-	])
-	await _arrival_dialogue("Kepala Desa", [
-		"Terimalah Surat Jalan ini. Tunjukkan kepada siapa pun yang kamu temui di luar sana.",
-		"Jauh di balik bukit, cahaya hijau berdenyut dua kali lalu padam. Perjalananmu baru dimulai."
+		"Aku mengirim surat itu karena catatan sumber air di Hutan Pengetahuan rusak.",
+		"Mulailah dengan mempelajari basis data, lalu periksa objek bertanda tanya di hutan untuk menyelesaikan tantangan.",
+		"Selesaikan semua tantangan di setiap wilayah untuk mendapatkan badge dan membuka gerbang berikutnya."
 	])
 	Game.items["surat_jalan"] = maxi(1, Game.item_count("surat_jalan"))
 	Game.items_changed.emit()

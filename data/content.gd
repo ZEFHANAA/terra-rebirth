@@ -231,12 +231,12 @@ const MAPS := [
 		"badge": "nature", "badge_name": "Nature Data Crystal",
 		"npc_name": "Peneliti Hutan", "npc_role": "Ahli data lingkungan", "npc_sprite": "peneliti",
 		"npcs": [
-			{"id": "peneliti", "name": "Peneliti Hutan", "role": "Pengajar Basis Data", "sprite": "peneliti", "x": 18, "y": 6, "action": "materi",
+			{"id": "peneliti", "name": "Peneliti Hutan", "role": "Pengajar Basis Data", "sprite": "characters_idle/02_ranger_hutan", "x": 18, "y": 6, "action": "materi",
 				"story": [
 					"Aku menanam pohon di hulu sejak sebelum pabrik berdiri.",
 					"Sekarang aku mencatat setiap perubahan air, bukan menebang.",
 				]},
-			{"id": "arsip", "name": "Asisten Arsip", "role": "Penyusun tabel", "sprite": "desa_pemuda_lentera", "x": 11, "y": 9, "action": "info",
+			{"id": "arsip", "name": "Asisten Arsip", "role": "Penyusun tabel", "sprite": "characters_idle/11_pustakawan", "x": 11, "y": 9, "action": "info",
 				"story": [
 					"Aku menyalin ulang tabel sumber air setiap pagi.",
 					"Salah satu kolom yang keliru bisa membuat seluruh laporan salah.",
@@ -246,7 +246,7 @@ const MAPS := [
 					"Aku menyalin ulang tabel sumber air setiap pagi. Kolom id_sumber tidak pernah kembar, sedangkan nama dan pH bisa berulang.",
 					"Kalau kamu mau tahu di mana kunci relasi diletakkan, tanyakan pada Peneliti Hutan. Dia yang mengajari materi ini."
 				]},
-			{"id": "petani", "name": "Petani Hulu", "role": "Saksi pencemaran", "sprite": "pedagang", "x": 31, "y": 14, "action": "info",
+			{"id": "petani", "name": "Petani Hulu", "role": "Saksi pencemaran", "sprite": "characters_idle/04_petani", "x": 31, "y": 14, "action": "info",
 				"story": [
 					"Sawahku bergantung pada air hulu, dan air itu berubah warna.",
 					"Aku tidak bisa membaca data, jadi kuserahkan catatanku padamu.",
@@ -291,7 +291,7 @@ const MAPS := [
 		"challenges": [
 			{
 				"id": "hutan-1", "title": "Kunci Tabel", "type": "build",
-				"prompt": "Perhatikan tabel sumber air berikut. Kolom mana yang berperan sebagai primary key?",
+				"prompt": "Pada tabel sumber_air, kolom mana yang menjadi primary key?",
 				"lesson": {"text": "Primary key mengenali satu baris secara unik. Foreign key menghubungkan baris itu ke tabel lain.", "prompt": "Simulasi: pilih kolom yang paling tepat dijadikan primary key.", "options": ["id_sumber", "nama", "ph"], "answer": 0, "success": "Kunci unik ditemukan. Sekarang susun peran kolom tabel.", "wrong": "Nama dan pH dapat berulang. Cari kolom identitas yang unik."},
 				"table": {
 					"head": ["id_sumber", "nama", "ph", "id_lokasi"],
@@ -310,7 +310,7 @@ const MAPS := [
 			},
 			{
 				"id": "hutan-2", "title": "Relasi Satu ke Banyak", "type": "order",
-				"prompt": "Satu lokasi dapat memiliki banyak sumber air, tetapi satu sumber air hanya berada pada satu lokasi. Di tabel mana foreign key harus diletakkan?",
+				"prompt": "Jika satu lokasi memiliki banyak sumber_air, tabel mana yang menyimpan foreign key id_lokasi?",
 				"lesson": {"text": "Pada relasi satu ke banyak, tabel di sisi banyak menyimpan foreign key.", "prompt": "Simulasi: ikuti alur pemulihan relasi.", "options": ["Lokasi -> sumber_air -> id_lokasi", "Sumber_air -> lokasi -> id_sumber", "Nama lokasi ditulis ulang tanpa kunci"], "answer": 0, "success": "Relasi berhasil dipulihkan. Susun langkahnya dalam misi.", "wrong": "Satu lokasi dapat dirujuk banyak sumber air, jadi kunci berada di sisi sumber_air."},
 				"items": [
 					"Identifikasi tabel di sisi satu: lokasi",
@@ -322,8 +322,8 @@ const MAPS := [
 			},
 			{
 				"id": "hutan-3", "title": "Menyusun Query", "type": "build", "final": true,
-				"prompt": "Susun query untuk menampilkan nama sumber air beserta nama lokasinya, hanya untuk sumber air dengan pH di bawah 6,5, diurutkan dari pH terendah.",
-				"lesson": {"text": "Query analitis biasanya menggabungkan tabel, menyaring baris, lalu mengurutkan hasil.", "prompt": "Simulasi: pilih urutan kerja query.", "options": ["JOIN -> WHERE -> ORDER BY", "ORDER BY -> JOIN -> WHERE", "WHERE -> ORDER BY -> JOIN"], "answer": 0, "success": "Alur query benar. Sekarang tulis query lengkap.", "wrong": "Gabungkan data dahulu, saring hasilnya, lalu urutkan."},
+				"prompt": "Lengkapi query SQL untuk menampilkan nama sumber air dan nama lokasinya. Pilih sumber_air dengan ph < 6.5, lalu urutkan ph dari terkecil ke terbesar.",
+				"lesson": {"text": "Klausa query ditulis dengan urutan SELECT, FROM, JOIN, WHERE, ORDER BY.", "prompt": "Pilih urutan klausa SQL yang benar.", "options": ["SELECT -> FROM -> JOIN -> WHERE -> ORDER BY", "FROM -> SELECT -> WHERE -> JOIN -> ORDER BY", "SELECT -> WHERE -> ORDER BY -> FROM -> JOIN"], "answer": 0, "success": "Urutan klausa SQL benar. Sekarang lengkapi query.", "wrong": "Dalam sintaks SQL, SELECT ditulis sebelum FROM, JOIN, WHERE, dan ORDER BY."},
 				"tables": "sumber_air (id_sumber, nama, ph, id_lokasi)  ·  lokasi (id_lokasi, nama_lokasi)",
 				"parts": [
 					{"pre": "SELECT", "answer": "s.nama, l.nama_lokasi", "options": ["s.nama, l.nama_lokasi", "s.nama, s.ph", "l.nama_lokasi, l.id_lokasi"]},
@@ -342,12 +342,12 @@ const MAPS := [
 		"badge": "core", "badge_name": "Core Fragment",
 		"npc_name": "Teknisi Mesin", "npc_role": "Operator pabrik", "npc_sprite": "teknisi",
 		"npcs": [
-			{"id": "teknisi", "name": "Teknisi Mesin", "role": "Pengajar Sistem Operasi", "sprite": "teknisi", "x": 17, "y": 8, "action": "materi",
+			{"id": "teknisi", "name": "Teknisi Mesin", "role": "Pengajar Sistem Operasi", "sprite": "characters_idle/09_tukang_kayu", "x": 17, "y": 8, "action": "materi",
 				"story": [
 					"Aku merawat mesin sejak pabrik masih berjalan normal.",
 					"Sejak antrean proses macet, aku tidur di lantai ini.",
 				]},
-			{"id": "operator", "name": "Operator Lini", "role": "Pengatur antrean proses", "sprite": "penjaga", "x": 9, "y": 12, "action": "info",
+			{"id": "operator", "name": "Operator Lini", "role": "Pengatur antrean proses", "sprite": "characters_idle/01_penjaga_keamanan", "x": 9, "y": 12, "action": "info",
 				"story": [
 					"Aku menekan tombol yang sama setiap shift, tetapi hasilnya berbeda.",
 					"Ada yang mengubah jadwal proses tanpa memberitahuku.",
@@ -357,7 +357,7 @@ const MAPS := [
 					"Antrean proses di lini ini macet sejak pagi. Proses yang selesai I/O tidak kembali ke running, tetapi menunggu di ready.",
 					"Materinya diajarkan Teknisi Mesin. Kalau kamu sudah paham, periksa panel dan mesin di lantai pabrik untuk memulai quest."
 				]},
-			{"id": "mandor", "name": "Mandor Pabrik", "role": "Pengawas lantai", "sprite": "pedagang", "x": 29, "y": 15, "action": "info",
+			{"id": "mandor", "name": "Mandor Pabrik", "role": "Pengawas lantai", "sprite": "characters_idle/03_pedagang", "x": 29, "y": 15, "action": "info",
 				"story": [
 					"Aku mencatat setiap mesin yang berhenti, satu per satu.",
 					"Laporan itu tidak berguna kalau tidak ada yang membaca.",
@@ -407,14 +407,14 @@ const MAPS := [
 		"challenges": [
 			{
 				"id": "pabrik-1", "title": "Keadaan Proses", "type": "order",
-				"prompt": "Sebuah proses baru saja menyelesaikan operasi I/O. Keadaan proses tersebut berubah menjadi apa?",
+				"prompt": "Ke keadaan apa proses berpindah setelah operasi I/O selesai?",
 				"lesson": {"text": "Proses yang selesai I/O kembali menunggu giliran CPU, bukan langsung berjalan.", "prompt": "Simulasi: pilih lintasan proses yang benar.", "options": ["Waiting -> Ready -> Running", "Waiting -> Terminated", "Running -> Waiting -> New"], "answer": 0, "success": "Lintasan proses benar. Susun simulasi keadaan proses.", "wrong": "Setelah I/O selesai, proses masuk Ready dan menunggu dispatcher."},
 				"items": ["Proses selesai operasi I/O", "Proses kembali ke antrean ready", "Dispatcher memilih proses", "Proses masuk ke keadaan running"],
 				"explain": "Setelah I/O selesai, proses tidak langsung berjalan. Proses kembali ke antrean Ready dan menunggu dipilih kembali oleh penjadwal (dispatcher) untuk masuk ke keadaan Running."
 			},
 			{
 				"id": "pabrik-2", "title": "Urutan Penjadwalan", "type": "order",
-				"prompt": "Urutkan langkah berikut sehingga sebuah proses dapat berjalan pertama kali di CPU.",
+				"prompt": "Urutkan keadaan dan langkah yang dilalui proses baru hingga mulai berjalan di CPU.",
 				"lesson": {"text": "Dispatcher hanya dapat memilih proses yang berada di antrean ready.", "prompt": "Simulasi: apa yang harus terjadi sebelum CPU menjalankan proses?", "options": ["New -> Ready -> Dispatcher -> Running", "New -> Running -> Ready", "Waiting -> New -> Running"], "answer": 0, "success": "Jalur menuju CPU dipahami. Sekarang susun urutan lengkapnya.", "wrong": "Proses harus berada di ready sebelum dispatcher memilihnya."},
 				"items": [
 					"Proses baru dibuat dan masuk ke antrean ready",
@@ -427,7 +427,7 @@ const MAPS := [
 			},
 			{
 				"id": "pabrik-3", "title": "Memilih Penjadwalan", "type": "order",
-				"prompt": "Empat proses tiba bersamaan dengan burst time berikut. Manakah pernyataan yang benar?",
+				"prompt": "Empat proses tiba bersamaan. Berdasarkan burst time pada tabel, proses mana yang dijalankan pertama dengan algoritma SJF?",
 				"table": {
 					"head": ["Proses", "Burst time"],
 					"rows": [["P1", "8"], ["P2", "4"], ["P3", "2"], ["P4", "6"]]
@@ -438,7 +438,7 @@ const MAPS := [
 			},
 			{
 				"id": "pabrik-4", "title": "Sumber Daya Bersama", "type": "order", "final": true,
-				"prompt": "Dua proses memakai printer yang sama. Apa tujuan penerapan mutual exclusion pada sumber daya tersebut?",
+				"prompt": "Apa tujuan mutual exclusion saat beberapa proses menggunakan printer yang sama?",
 				"lesson": {"text": "Critical section harus dilindungi agar dua proses tidak menulis ke printer pada waktu yang sama.", "prompt": "Simulasi: susun prosedur aman memakai printer.", "options": ["Lock -> satu proses mencetak -> unlock -> proses berikutnya", "Dua proses mencetak bersamaan", "Hapus printer dari sistem"], "answer": 0, "success": "Mutual exclusion aktif. Selesaikan prosedur perlindungan resource.", "wrong": "Resource bersama perlu dikunci, dipakai satu proses, lalu dilepas."},
 				"items": ["Proses meminta lock printer", "Sistem memberi lock kepada satu proses", "Proses mencetak di critical section", "Proses melepas lock printer"],
 				"explain": "Mutual exclusion menjamin bahwa pada satu waktu hanya satu proses berada di critical section yang memakai sumber daya bersama. Tanpa itu, hasil kedua proses dapat bercampur (race condition) dan keluaran menjadi rusak."
@@ -451,12 +451,12 @@ const MAPS := [
 		"badge": "cipher", "badge_name": "Cipher Key",
 		"npc_name": "Penjaga Arsip", "npc_role": "Penjaga prasasti", "npc_sprite": "penjaga",
 		"npcs": [
-			{"id": "arsip", "name": "Penjaga Arsip", "role": "Pengajar Kriptografi", "sprite": "penjaga", "x": 19, "y": 7, "action": "materi",
+			{"id": "arsip", "name": "Penjaga Arsip", "role": "Pengajar Kriptografi", "sprite": "characters_idle/11_pustakawan", "x": 19, "y": 7, "action": "materi",
 				"story": [
 					"Aku menjaga prasasti ini sejak masih utuh.",
 					"Setiap huruf yang hilang membuat satu kisah ikut hilang.",
 				]},
-			{"id": "juru_sandi", "name": "Juru Sandi", "role": "Pembaca cipher", "sprite": "peneliti", "x": 9, "y": 13, "action": "info",
+			{"id": "juru_sandi", "name": "Juru Sandi", "role": "Pembaca cipher", "sprite": "characters_idle/07_peneliti_lingkungan", "x": 9, "y": 13, "action": "info",
 				"story": [
 					"Aku membaca pesan lama untuk orang yang belum lahir.",
 					"Sandi ini bukan hiasan; ini peringatan.",
@@ -466,7 +466,7 @@ const MAPS := [
 					"Aku membuka prasasti ini dengan pergeseran huruf. Caesar menggeser tiap huruf dengan jumlah yang sama, Vigenere memakai kunci berulang.",
 					"Teorinya diajarkan Penjaga Arsip. Praktiknya ada di prasasti dan meja sandi sekitar candi."
 				]},
-			{"id": "pemulung", "name": "Pemulung Misterius", "role": "Saksi kejadian", "sprite": "pedagang", "x": 31, "y": 15, "action": "info",
+			{"id": "pemulung", "name": "Pemulung Misterius", "role": "Saksi kejadian", "sprite": "characters_idle/05_nenek_warga", "x": 31, "y": 15, "action": "info",
 				"story": [
 					"Aku mencari sisa logam di sekitar candi untuk dijual.",
 					"Suatu malam aku melihat cahaya di sumur pesan.",
@@ -521,14 +521,14 @@ const MAPS := [
 		"challenges": [
 			{
 				"id": "candi-1", "title": "Mengenali Sandi", "type": "cipher",
-				"prompt": "Teks UHELUWK tidak terbaca, tetapi setiap huruf tampak bergeser tiga posisi dari huruf aslinya. Metode apakah yang dipakai?",
+				"prompt": "Setiap huruf pada teks UHELUWK bergeser tiga posisi dari huruf aslinya. Metode enkripsi apa yang digunakan?",
 				"lesson": {"text": "Sandi Caesar menggeser setiap huruf dengan jumlah langkah yang sama.", "prompt": "Simulasi: atur pergeseran agar A berubah menjadi D.", "options": ["Geser 3 ke depan", "Geser 3 ke belakang", "Gunakan hash"], "answer": 0, "success": "Pola Caesar dikenali. Putar cakram untuk membaca pesan.", "wrong": "Caesar memakai pergeseran tetap pada setiap huruf."},
 				"ciphertext": "UHELUWK", "answer": "REBIRTH", "answer_shift": 3,
 				"explain": "Caesar cipher menggeser setiap huruf dengan jumlah tetap, sehingga polanya masih terlihat. SHA-256 adalah fungsi hash satu arah (tidak dapat dikembalikan), RSA memakai kunci publik-privat, dan MQTT adalah protokol komunikasi IoT, bukan sandi."
 			},
 			{
 				"id": "candi-2", "title": "Memutar Cakram", "type": "cipher",
-				"prompt": "Putar cakram sandi sampai pesan terbaca. Prasasti menampilkan ciphertext berikut.",
+				"prompt": "Dekripsi ciphertext pada prasasti dengan memutar cakram sandi ke arah yang benar.",
 				"lesson": {"text": "Untuk membalik sandi yang digeser ke depan, putar cakram ke arah sebaliknya.", "prompt": "Simulasi: ciphertext U berubah menjadi R dengan cara apa?", "options": ["Geser 3 ke belakang", "Geser 3 ke depan", "Urutkan alfabet acak"], "answer": 0, "success": "Arah pembalikan benar. Pecahkan ciphertext prasasti.", "wrong": "U harus mundur tiga langkah menjadi R."},
 				"ciphertext": "UHELUWK",
 				"answer": "REBIRTH",
@@ -537,14 +537,14 @@ const MAPS := [
 			},
 			{
 				"id": "candi-3", "title": "Analisis Frekuensi", "type": "order",
-				"prompt": "Pada ciphertext yang panjang, huruf yang paling sering muncul adalah H. Dalam bahasa Indonesia huruf yang paling sering muncul adalah E. Berapa pergeseran yang paling mungkin dipakai?",
+				"prompt": "Dalam ciphertext, huruf H paling sering muncul. Jika huruf E paling sering muncul dalam teks bahasa Indonesia, berapa pergeseran Caesar yang mungkin digunakan?",
 				"lesson": {"text": "Frekuensi huruf membantu memperkirakan substitusi pada pesan panjang.", "prompt": "Simulasi: susun langkah analisis frekuensi.", "options": ["Cari huruf paling sering -> bandingkan dengan E -> uji pergeseran", "Dekripsi tanpa mengamati pola", "Hash seluruh pesan"], "answer": 0, "success": "Metode analisis dipahami. Susun proses pemeriksaan ciphertext.", "wrong": "Amati pola kemunculan huruf sebelum mencoba pergeseran."},
 				"items": ["Hitung frekuensi setiap huruf", "Cari huruf ciphertext yang paling sering", "Bandingkan dengan huruf E", "Uji pergeseran pada beberapa kata"],
 				"explain": "Jika H mewakili E, maka setiap huruf telah digeser 3 ke depan (E→F→G→H). Analisis frekuensi memanfaatkan kenyataan bahwa pola kemunculan huruf pada teks asli masih terbawa ke ciphertext."
 			},
 			{
 				"id": "candi-4", "title": "Memilih Metode", "type": "build",
-				"prompt": "Arsip candi menyimpan dua kebutuhan berbeda: menyimpan kata sandi penjaga, dan mengirim pesan rahasia kepada sekutu yang memegang kunci publik. Pasangan metode yang tepat adalah?",
+				"prompt": "Metode apa yang tepat untuk menyimpan kata sandi dan mengenkripsi pesan agar hanya penerima yang memiliki kunci privat dapat membukanya?",
 				"lesson": {"text": "Hash cocok untuk verifikasi kata sandi. Enkripsi kunci publik cocok untuk pesan yang perlu dibuka penerima.", "prompt": "Simulasi: pasangkan kebutuhan dengan metode.", "options": ["Kata sandi -> hash; pesan -> RSA", "Kata sandi -> Caesar; pesan -> hash", "Keduanya -> Caesar"], "answer": 0, "success": "Metode kriptografi dipilih. Bangun rantai keamanan arsip.", "wrong": "Kata sandi tidak perlu dikembalikan, sedangkan pesan rahasia perlu dienkripsi untuk penerima."},
 				"parts": [
 					{"pre": "PASSWORD", "answer": "SHA-256", "options": ["SHA-256", "Caesar", "MQTT"]},
@@ -554,7 +554,7 @@ const MAPS := [
 			},
 			{
 				"id": "candi-5", "title": "Jejak Hash", "type": "cipher", "final": true,
-				"prompt": "Cocokkan jejak hash arsip untuk memastikan pesan tidak diubah.",
+				"prompt": "Bandingkan nilai hash arsip untuk menentukan apakah isi pesan berubah.",
 				"lesson": {"text": "Hash yang berubah berarti isi data juga berubah, meskipun nama filenya sama.", "prompt": "Simulasi: kapan arsip harus ditolak?", "options": ["Hash baru berbeda dari hash referensi", "Nama file masih sama", "Ukuran layar berubah"], "answer": 0, "success": "Integritas data dipahami. Verifikasi jejak hash arsip.", "wrong": "Bandingkan nilai hash, bukan hanya nama file."},
 				"ciphertext": "ARSIP", "answer": "ARSIP", "answer_shift": 0,
 				"explain": "Hash dipakai untuk memeriksa integritas. Perbedaan hash menandakan isi arsip berubah dan harus diperiksa sebelum dipercaya."
@@ -567,12 +567,12 @@ const MAPS := [
 		"badge": "aqua", "badge_name": "Aqua Signal Core",
 		"npc_name": "Inventor", "npc_role": "Perakit perangkat", "npc_sprite": "inventor",
 		"npcs": [
-			{"id": "inventor", "name": "Inventor", "role": "Pengajar Internet of Things", "sprite": "inventor", "x": 27, "y": 8, "action": "materi",
+			{"id": "inventor", "name": "Inventor", "role": "Pengajar Internet of Things", "sprite": "characters_idle/09_tukang_kayu", "x": 27, "y": 8, "action": "materi",
 				"story": [
 					"Aku merakit alat pengukur air dari barang bekas.",
 					"Alatku sempat bekerja, lalu mati karena daya habis.",
 				]},
-			{"id": "teknisi_sensor", "name": "Teknisi Sensor", "role": "Kalibrasi alat", "sprite": "teknisi", "x": 33, "y": 14, "action": "info",
+			{"id": "teknisi_sensor", "name": "Teknisi Sensor", "role": "Kalibrasi alat", "sprite": "characters_idle/07_peneliti_lingkungan", "x": 33, "y": 14, "action": "info",
 				"story": [
 					"Aku mengkalibrasi sensor setiap minggu.",
 					"Angka yang melenceng membuat laporan dipercaya padahal salah.",
@@ -582,7 +582,7 @@ const MAPS := [
 					"Sensor pH harus dikalibrasi sebelum dipakai. Tanpa kalibrasi, angka 7,0 pun bisa berarti 6,4.",
 					"Materi lengkapnya dari Inventor. Perakitan dan pengujian dilakukan di meja kerja dan dermaga, bukan di sini."
 				]},
-			{"id": "nelayan", "name": "Nelayan Danau", "role": "Warga danau", "sprite": "pedagang", "x": 25, "y": 17, "action": "info",
+			{"id": "nelayan", "name": "Nelayan Danau", "role": "Warga danau", "sprite": "characters_idle/10_nelayan", "x": 25, "y": 17, "action": "info",
 				"story": [
 					"Ikan di danau ini menipis sejak airnya keruh.",
 					"Aku tidak paham angka, tetapi aku tahu danau sedang sakit.",
@@ -633,7 +633,7 @@ const MAPS := [
 		"challenges": [
 			{
 				"id": "danau-1", "title": "Memilih Komponen", "type": "craft",
-				"prompt": "Komponen apa yang berfungsi mengubah besaran fisik (pH air) menjadi sinyal listrik?",
+				"prompt": "Komponen apa yang mengukur pH air dan mengubahnya menjadi sinyal listrik?",
 				"lesson": {"text": "Sensor menjadi pintu masuk data IoT: ia membaca kondisi fisik lalu menghasilkan sinyal.", "prompt": "Simulasi: pasang komponen input ke slot pengukuran.", "options": ["Sensor pH", "Mikrokontroler", "Broker MQTT"], "answer": 0, "success": "Komponen input dikenali. Rakit pilihan komponen untuk misi.", "wrong": "Cari komponen yang membaca kondisi fisik, bukan yang mengolah atau mengirim data."},
 				"slots": ["Sensor pH Air", "Mikrokontroler Berkemampuan WiFi"],
 				"pool": ["Sensor pH Air", "Mikrokontroler Berkemampuan WiFi", "Broker MQTT"],
@@ -641,14 +641,14 @@ const MAPS := [
 			},
 			{
 				"id": "danau-2", "title": "Fungsi Daya dan Pengolahan", "type": "order",
-				"prompt": "Perangkat pemantau tidak menyala sama sekali, padahal sensor dan mikrokontroler sudah terpasang. Bagian mana yang harus diperiksa lebih dahulu?",
+				"prompt": "Sensor dan mikrokontroler sudah terpasang, tetapi perangkat tidak menyala. Bagian apa yang diperiksa terlebih dahulu?",
 				"lesson": {"text": "Diagnosis IoT mengikuti rantai: daya, input, pengolahan, jaringan, lalu tampilan.", "prompt": "Simulasi: susun urutan pemeriksaan perangkat mati.", "options": ["Daya -> sensor -> mikrokontroler -> jaringan", "Dasbor -> broker -> daya", "Jaringan -> sensor -> daya"], "answer": 0, "success": "Urutan diagnosis benar. Terapkan pada kasus perangkat mati.", "wrong": "Periksa prasyarat paling awal: perangkat harus mendapat daya."},
 				"items": ["Periksa sumber daya", "Periksa sensor dan sinyal input", "Periksa mikrokontroler", "Periksa koneksi jaringan", "Periksa dasbor"],
 				"explain": "Daya adalah prasyarat seluruh rangkaian. Tanpa catu daya, sensor tidak menghasilkan sinyal, mikrokontroler tidak menyala, dan modul WiFi tidak dapat terhubung. Urutan pemeriksaan yang benar: daya → input → pengolahan → pengiriman → penyajian."
 			},
 			{
 				"id": "danau-3", "title": "Merakit Perangkat", "type": "wire", "fatal": true,
-				"prompt": "Sambungkan kabel antar komponen yang kamu beli di Kota Unggul sampai perangkat bisa menyala. Klik pin sebuah komponen, lalu klik pin komponen lain untuk memasang kabel. Klik pasangan yang sama untuk mencabutnya kembali.",
+				"prompt": "Sambungkan pin antar komponen hingga rangkaian dapat menyala. Klik satu pin, lalu klik pin komponen tujuan. Klik pasangan pin yang sama untuk melepas kabel.",
 				"lesson": {"text": "Rangkaian dirakit dari dasar, input, pengolah, lalu sumber daya.", "prompt": "Simulasi: apa yang menjadi dasar rangkaian?", "options": ["Papan rangkaian", "Sensor pH", "Broker MQTT"], "answer": 0, "success": "Dasar rangkaian benar. Susun semua komponen perangkat.", "wrong": "Papan rangkaian menjadi dasar penghubung komponen fisik."},
 				# Empat komponen asli (dibeli di toko) + dua pengganggu yang bukan
 				# bagian rangkaian. pos = letak kartu di papan perakitan (px).
@@ -667,7 +667,7 @@ const MAPS := [
 			},
 			{
 				"id": "danau-6", "title": "Alur Data ke Dasbor", "type": "order", "final": true,
-				"prompt": "Urutkan alur pengiriman data dari danau sampai tampil di dasbor.",
+				"prompt": "Urutkan alur data IoT dari pembacaan sensor hingga tampil di dasbor.",
 				"lesson": {"text": "Data IoT bergerak dari dunia fisik menuju pemrosesan, jaringan, broker, lalu pengguna.", "prompt": "Simulasi: susun jalur data sensor.", "options": ["Sensor -> mikrokontroler -> WiFi -> MQTT -> dasbor", "Dasbor -> sensor -> broker -> mikrokontroler", "WiFi -> sensor -> dasbor -> mikrokontroler"], "answer": 0, "success": "Alur data dipahami. Susun jalur lengkap menuju dasbor.", "wrong": "Data dimulai dari sensor dan berakhir pada tampilan dasbor."},
 				"items": [
 					"Sensor pH membaca kondisi air dan mengirim sinyal listrik",
@@ -686,12 +686,12 @@ const MAPS := [
 		"badge": "", "badge_name": "",
 		"npc_name": "Guardian", "npc_role": "Penjaga sumber", "npc_sprite": "guardian",
 		"npcs": [
-			{"id": "guardian", "name": "Guardian", "role": "Pengajar materi akhir", "sprite": "guardian", "x": 20, "y": 12, "action": "materi",
+			{"id": "guardian", "name": "Guardian", "role": "Pengajar materi akhir", "sprite": "characters_idle/01_penjaga_keamanan", "x": 20, "y": 12, "action": "materi",
 				"story": [
 					"Aku menjaga inti sumber sejak generasi sebelumnya.",
 					"Hanya yang memahami seluruh materi boleh lewat.",
 				]},
-			{"id": "analis", "name": "Penjaga Sumber", "role": "Analis akhir", "sprite": "penjaga", "x": 9, "y": 8, "action": "info",
+			{"id": "analis", "name": "Penjaga Sumber", "role": "Analis akhir", "sprite": "characters_idle/07_peneliti_lingkungan", "x": 9, "y": 8, "action": "info",
 				"story": [
 					"Aku memeriksa data dari semua wilayah, satu per satu.",
 					"Polanya sama: kesalahan kecil yang dibiarkan menumpuk.",
@@ -700,7 +700,7 @@ const MAPS := [
 					"Di sumber ini semua materi bertemu: data, proses, sandi, dan perangkat.",
 					"Aku tidak memberi quest. Aku hanya menjaga. Quest ada pada benda dan tempat di sekitar sumber."
 				]},
-			{"id": "peneliti", "name": "Peneliti Lingkungan", "role": "Peneliti", "sprite": "peneliti", "x": 31, "y": 16, "action": "info",
+			{"id": "peneliti", "name": "Peneliti Lingkungan", "role": "Peneliti", "sprite": "characters_idle/07_peneliti_lingkungan", "x": 31, "y": 16, "action": "info",
 				"story": [
 					"Aku datang dari kota untuk menutup kasus ini.",
 					"Ternyata jawabannya ada pada catatan yang tak pernah dibaca.",
@@ -741,7 +741,7 @@ const MAPS := [
 		"challenges": [
 			{
 				"id": "source-1", "title": "Ujian Data", "type": "mcq",
-				"prompt": "Query mana yang menampilkan rata-rata pH tiap lokasi yang rata-ratanya di bawah 6,5?",
+				"prompt": "Query SQL mana yang menampilkan rata-rata ph untuk setiap lokasi dan hanya menyertakan lokasi dengan rata-rata ph di bawah 6.5?",
 				"options": [
 					"SELECT l.nama_lokasi, AVG(s.ph) FROM sumber_air s JOIN lokasi l ON s.id_lokasi = l.id_lokasi GROUP BY l.nama_lokasi HAVING AVG(s.ph) < 6.5",
 					"SELECT l.nama_lokasi, AVG(s.ph) FROM sumber_air s JOIN lokasi l ON s.id_lokasi = l.id_lokasi WHERE AVG(s.ph) < 6.5",
@@ -753,14 +753,14 @@ const MAPS := [
 			},
 			{
 				"id": "source-2", "title": "Ujian Sandi", "type": "mcq",
-				"prompt": "Prasasti terakhir menampilkan ciphertext VXPEHU dan terbaca sebagai SUMBER. Berapa pergeseran yang dipakai?",
+				"prompt": "Ciphertext VXPEHU didekripsi menjadi SUMBER dengan sandi Caesar. Berapa posisi pergeseran yang digunakan saat enkripsi?",
 				"options": ["2", "3", "4", "5"],
 				"answer": 1,
 				"explain": "S→V, U→X, M→P, B→E, E→H, R→U: setiap huruf digeser 3 ke depan. Dengan mengurangkan 3, ciphertext kembali menjadi SUMBER."
 			},
 			{
 				"id": "source-3", "title": "Ujian Sistem", "type": "mcq",
-				"prompt": "P1 memegang resource X dan menunggu Y, sementara P2 memegang Y dan menunggu X. Tindakan apa yang tepat untuk memulihkan mesin?",
+				"prompt": "Proses P1 memegang resource X dan menunggu Y. Proses P2 memegang Y dan menunggu X. Tindakan apa yang dapat memulihkan sistem dari deadlock?",
 				"options": [
 					"Membebaskan salah satu resource dan menetapkan urutan permintaan resource yang sama untuk semua proses",
 					"Menambahkan proses baru agar antrean lebih panjang",
@@ -772,7 +772,7 @@ const MAPS := [
 			},
 			{
 				"id": "source-4", "title": "Ujian Perangkat", "type": "mcq", "final": true,
-				"prompt": "Perangkat pemantau sudah mengirim data, tetapi dasbor tetap kosong. Dua kemungkinan penyebab yang paling tepat adalah?",
+				"prompt": "Perangkat mengirim data, tetapi data tidak muncul di dasbor. Dua bagian mana yang paling mungkin bermasalah?",
 				"options": [
 					"Perangkat tidak terhubung ke WiFi, atau dasbor tidak berlangganan topik MQTT yang sama",
 					"Sensor rusak, atau baterai habis",

@@ -18,14 +18,14 @@ const PUZZLES := {
 		{
 			"id": "bd-p02",
 			"type": "order",
-			"prompt": "Urutkan langkah menulis query gabungan dua tabel.",
+			"prompt": "Susun klausa berikut sesuai urutan penulisan query SQL untuk menggabungkan tabel sumber_air dan lokasi.",
 			"steps": [
-				"Tentukan tabel utama: sumber_air",
-				"JOIN tabel lokasi memakai id_lokasi",
-				"Pilih kolom yang ingin ditampilkan",
-				"Saring baris dengan WHERE",
+				"SELECT kolom yang ingin ditampilkan",
+				"FROM sumber_air",
+				"JOIN lokasi ON sumber_air.id_lokasi = lokasi.id_lokasi",
+				"WHERE kondisi",
 			],
-			"explain": "Tabel digabung lebih dahulu, kolom dipilih, lalu baris disaring.",
+			"explain": "Urutan penulisan query adalah SELECT, FROM, JOIN, lalu WHERE.",
 		},
 		{
 			"id": "bd-p03",
@@ -54,14 +54,14 @@ const PUZZLES := {
 		{
 			"id": "bd-p05",
 			"type": "order",
-			"prompt": "Urutkan langkah menyusun query agregat per lokasi.",
+			"prompt": "Susun klausa berikut sesuai urutan penulisan query SQL untuk menghitung jumlah sumber_air per id_lokasi dan menyaring kelompoknya.",
 			"steps": [
-				"Tentukan kolom pengelompokan dengan GROUP BY",
-				"Pilih fungsi agregat seperti COUNT atau AVG",
-				"Saring kelompok dengan HAVING",
-				"Urutkan hasil dengan ORDER BY",
+				"SELECT id_lokasi, COUNT(*)",
+				"FROM sumber_air",
+				"GROUP BY id_lokasi",
+				"HAVING COUNT(*) > 1",
 			],
-			"explain": "GROUP BY membentuk kelompok, agregat menghitungnya, HAVING menyaring kelompok.",
+			"explain": "Urutan penulisan query agregat adalah SELECT, FROM, GROUP BY, lalu HAVING.",
 		},
 		{
 			"id": "bd-p06",

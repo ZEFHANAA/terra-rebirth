@@ -111,11 +111,19 @@ func _set_portrait(sprite_key: String) -> void:
 	var path := "res://assets/sprites/player_hero_v2_spritesheet.png"
 	if DESA_PORTRAITS.has(sprite_key):
 		path = "res://assets/sprites/desa_unggul/%s" % DESA_PORTRAITS[sprite_key]
+	elif sprite_key.begins_with("characters_idle/"):
+		path = "res://assets/sprites/%s.png" % sprite_key
 	elif sprite_key != "":
 		path = "res://assets/sprites/npc_%s.png" % sprite_key
 	if not ResourceLoader.exists(path):
 		path = "res://assets/sprites/player_hero_v2_spritesheet.png"
 	var tex: Texture2D = load(path)
+	if sprite_key.begins_with("characters_idle/"):
+		var idle_frame := AtlasTexture.new()
+		idle_frame.atlas = tex
+		idle_frame.region = Rect2(0, 0, 40, 56)
+		_portrait.texture = idle_frame
+		return
 	if path.ends_with("player_hero_v2_spritesheet.png"):
 		var mc_frame := AtlasTexture.new()
 		mc_frame.atlas = tex
