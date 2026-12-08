@@ -21,7 +21,8 @@ for mid in MAPS:
     for it in props:
         name = str(it.get("n", "tree_big"))
         if "region" in it:
-            sheet = Image.open("assets/sprites/props/hutan_spritesheet_32.png").convert("RGBA")
+            sheet_name = str(it.get("sheet", "hutan_spritesheet_32.png"))
+            sheet = Image.open("assets/sprites/props/%s" % sheet_name).convert("RGBA")
             rx, ry, rw, rh = it["region"]
             tex = sheet.crop((rx, ry, rx + rw, ry + rh))
         else:

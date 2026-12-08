@@ -80,6 +80,11 @@ def build(name, g):
     for y in range(m.H):
         for x in range(m.W):
             ch = g[y][x]
+            # Canopy latar sudah membentuk dinding hutan di tepi selatan kota.
+            # Hindari sprite pohon tinggi di tiga baris ini agar tidak menutupi
+            # fasad rumah yang berada tepat di atas batas peta.
+            if name == "kota" and y >= m.H - 3:
+                continue
             if near_special(g, x, y):
                 continue
             if ch == "T":
@@ -87,7 +92,9 @@ def build(name, g):
                            for dx, dy in ((0, 1), (1, 0), (-1, 0), (0, -1)))
                 if not edge:
                     continue
-                keep_tree = rnd.random() < (0.42 if name == "hutan" else 0.85)
+                keep_tree_rate = (0.42 if name == "hutan" else
+                                  (0.24 if name == "danau" else (1.0 if name == "kota" else 0.85)))
+                keep_tree = rnd.random() < keep_tree_rate
                 if keep_tree:
                     hh = (140 + rnd.random() * 55) if name == "hutan" else (128 + rnd.random() * 48)
                     put(items, "tree_big", x, y, hh, rnd)
@@ -102,7 +109,10 @@ def build(name, g):
         # tiap kavling dapat bangunan berbeda supaya tidak terasa copy-paste
         kavling = {(5, 4): ("house", 252), (18, 4): ("house", 244),
                    (34, 4): ("castle_sq", 286), (46, 5): ("windmill", 272),
-                   (5, 26): ("castle_rnd", 250), (34, 26): ("house", 248)}
+                   (5, 26): ("castle_rnd", 250), (34, 26): ("house", 248),
+                   (57, 4): ("castle_sq", 264), (57, 26): ("castle_rnd", 250),
+                   (5, 33): ("house", 246), (18, 33): ("house", 242),
+                   (34, 33): ("castle_sq", 250), (46, 33): ("house", 244)}
         for (x, y, w, h) in rects(g, "B"):
             k, hh = kavling.get((x, y), ("house", 240))
             put(items, k, x + w // 2 - 0.5, y + h - 1, hh, rnd)
@@ -133,6 +143,26 @@ def build(name, g):
                           (5, 25, "banner_red"), (42, 25, "banner_blue")]:
             if open_cell(g, x, y):
                 put(items, k, x, y, H.get(k, 150), rnd)
+        # Aset pasar dan lingkungan baru disebar di kawasan timur dan selatan.
+        town_decor = [
+            ("stall_wood", [0, 0, 32, 32], 78, 59, 13),
+            ("stall_cloth", [32, 0, 32, 32], 78, 64, 13),
+            ("barrel", [64, 0, 32, 32], 64, 58, 16),
+            ("supply_sacks", [96, 0, 32, 32], 62, 63, 16),
+            ("crate_stack", [64, 32, 32, 32], 66, 65, 16),
+            ("market_sign", [160, 32, 32, 32], 74, 58, 11),
+            ("garden_tree", [64, 96, 32, 32], 76, 59, 36),
+            ("flower_pot", [0, 32, 32, 32], 62, 63, 36),
+            ("flower_box", [32, 32, 32, 32], 64, 66, 36),
+            ("banner_town", [64, 128, 32, 32], 92, 66, 11),
+            ("town_lamp", [0, 128, 32, 32], 80, 57, 22),
+            ("flower_patch", [160, 128, 32, 32], 56, 60, 39),
+        ]
+        for label, region, height, x, y in town_decor:
+            items.append({"t": "atlas", "n": label,
+                          "sheet": "town_spritesheet.png", "region": region,
+                          "x": x * T + T * .5, "y": (y + 1) * T,
+                          "h": float(height)})
 
     elif name == "hutan":
         # Area sekitar titik interaksi dijaga lapang agar NPC dan quest
@@ -180,37 +210,64 @@ def build(name, g):
             put(items, "pylon", x, y, 128, rnd)
 
     elif name == "candi":
-        for y in range(m.H):
-            for x in range(m.W):
-                if g[y][x] == "P" and not near_special(g, x, y):
-                    put(items, "stone_tower", x, y, 236, rnd)
-                elif g[y][x] == "r" and not near_special(g, x, y):
-                    put(items, "pillar_broken", x, y, 62, rnd)
-                elif g[y][x] == "#" and rnd.random() < 0.06 and not near_special(g, x, y):
-                    put(items, "relief", x, y, 88, rnd)
-        for (x, y, w, h) in rects(g, "P"):
-            put(items, "stone_tower", x, y, 240, rnd)
-        # kolonade di depan tembok atas: sel dengan '#' di atas dan terbuka di bawah
-        for x in range(2, m.W - 2, 3):
-            for y in range(2, min(m.H - 2, 13)):
-                if g[y][x] in "SD," and g[y - 1][x] == "#" and not near_special(g, x, y):
-                    put(items, "stone_tower", x, y, 232, rnd)
-                    break
+        # Empat menara penjaga mengembalikan siluet kompleks candi. Letaknya
+        # hanya di sudut pelataran agar tidak menumpuk dengan benda quest.
+        reserved = [(35, 5), (4, 13), (34, 20), (4, 8), (35, 8),
+                    (4, 19), (35, 14), (27, 20), (16, 20), (12, 20),
+                    (19, 19), (19, 2)]
+        items = [it for it in items if not any(
+            abs(it["x"] / T - (x + .5)) < 2.5 and abs(it["y"] / T - (y + 1)) < 2.5
+            for x, y in reserved)]
+        for x, y in [(8, 6), (28, 6), (8, 15), (28, 15)]:
+            put(items, "stone_tower", x, y, 212, rnd, flip=False)
+        decor = [
+            ("altar_rune", [0, 0, 32, 32], 96, 8, 3),
+            ("altar_rune", [0, 0, 32, 32], 96, 31, 3),
+            ("glyph", [0, 64, 32, 32], 96, 10, 10),
+            ("glyph", [0, 64, 32, 32], 96, 29, 10),
+            ("plant", [0, 96, 32, 32], 96, 7, 5),
+            ("plant", [0, 96, 32, 32], 96, 32, 5),
+            ("ruin", [0, 32, 32, 32], 96, 6, 16),
+            ("ruin", [0, 32, 32, 32], 96, 33, 16),
+            ("shrub", [32, 64, 32, 32], 96, 8, 18),
+            ("shrub", [32, 64, 32, 32], 96, 31, 18),
+        ]
+        for label, region, height, x, y in decor:
+            if open_cell(g, x, y) and not any(abs(x - sx) <= 2 and abs(y - sy) <= 2 for sx, sy in reserved):
+                items.append({"t": "atlas", "n": label,
+                              "sheet": "temple_spritesheet_32.png", "region": region,
+                              "x": x * T + T * .5, "y": (y + 1) * T,
+                              "h": float(height)})
+        # Kelopak danau teratai ditempatkan di atas kolam, bukan di jalur jalan.
+        for x, y in [(18, 9), (21, 11)]:
+            if g[y][x] == "W":
+                items.append({"t": "atlas", "n": "water_lily",
+                              "sheet": "temple_spritesheet_32.png", "region": [64, 64, 32, 32],
+                              "x": x * T + T * .5, "y": (y + 1) * T, "h": 96.0})
 
     elif name == "danau":
-        for y in range(m.H):
-            for x in range(m.W):
-                if g[y][x] == "R" and not near_special(g, x, y):
-                    put(items, "rubble", x, y, 44, rnd)
-                elif g[y][x] == "W" and rnd.random() < 0.012 and not near_special(g, x, y):
-                    put(items, "rubble", x, y, 30, rnd)
-        for y in range(m.H):
-            for x in range(m.W):
-                if g[y][x] == "D" and rnd.random() < 0.55 and not near_special(g, x, y):
-                    put(items, "bush", x, y, 46, rnd)
-        for (x, y) in [(14, 9), (25, 14)]:
-            if open_cell(g, x, y):
-                put(items, "lamp", x, y, 86, rnd)
+        # Danau memakai perangkat pemantau, rumpun rawa, batu tepi air, dan
+        # pelampung dari sheet tematik; singkirkan puing dan lampu generik.
+        items = [it for it in items if it["n"] == "tree_big"]
+        decor = [
+            ("reeds", [0, 0, 32, 32], 52, 24, 4),
+            ("reeds", [0, 0, 32, 32], 58, 24, 7),
+            ("reeds", [0, 0, 32, 32], 54, 24, 13),
+            ("reeds", [0, 0, 32, 32], 56, 24, 18),
+            ("lake_bush", [32, 0, 32, 32], 58, 25, 5),
+            ("lake_bush", [32, 0, 32, 32], 58, 25, 15),
+            ("shore_rock", [64, 0, 32, 32], 42, 22, 6),
+            ("shore_rock", [96, 0, 32, 32], 42, 23, 17),
+            ("water_buoy", [128, 0, 32, 32], 78, 18, 6),
+            ("sensor_station", [64, 32, 32, 32], 78, 28, 13),
+            ("solar_panel", [0, 32, 32, 32], 76, 35, 7),
+            ("signal_post", [160, 0, 32, 32], 84, 31, 16),
+        ]
+        for label, region, height, x, y in decor:
+            items.append({"t": "atlas", "n": label,
+                          "sheet": "lake_spritesheet.png", "region": region,
+                          "x": x * T + T * .5, "y": (y + 1) * T,
+                          "h": float(height)})
 
     elif name == "source":
         for y in range(m.H):

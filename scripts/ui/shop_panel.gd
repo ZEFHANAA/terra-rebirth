@@ -75,7 +75,7 @@ func open() -> void:
 func refresh() -> void:
 	if _list == null:
 		return
-	_coins.text = "Uang: %d" % Game.coins
+	_coins.text = "Uang: ∞" if Game.TESTING_UNLIMITED_MONEY else "Uang: %d" % Game.coins
 	for c in _list.get_children():
 		c.queue_free()
 	_list.add_child(UiKit.label("KOMPONEN PERANGKAT PEMANTAU AIR — WAJIB UNTUK MAP 5", 11, UiKit.MUTED, WIDTH - 70))

@@ -28,6 +28,7 @@ var objects: Array = []
 var portal_node: Node2D
 var camera: Camera2D
 var _prompt_target := ""
+var _portal_was_inside := false
 ## Tujuan yang ditandai dari jurnal misi ("obj:<id>" atau "npc:<id>").
 ## Selama terisi, HUD menunjuk ke sasaran ini, bukan ke objek terdekat.
 var marked := ""
@@ -101,7 +102,8 @@ func _build_props() -> void:
 	for it in data:
 		var tex: Texture2D
 		if it.has("region"):
-			var atlas_tex: Texture2D = load("res://assets/sprites/props/hutan_spritesheet_32.png")
+			var sheet := str(it.get("sheet", "hutan_spritesheet_32.png"))
+			var atlas_tex: Texture2D = load("res://assets/sprites/props/%s" % sheet)
 			var region: Array = it["region"]
 			var atlas := AtlasTexture.new()
 			atlas.atlas = atlas_tex
@@ -124,33 +126,47 @@ func _build_props() -> void:
 		actors.add_child(spr)
 		if str(it.get("n", "")) == "fountain":
 			_add_fountain_effect(spr)
-		_add_prop_body(str(it.get("n", "tree_big")), spr.position)
+		_add_prop_body(str(it.get("n", "tree_big")), spr.position,
+			Vector2(float(tex.get_width()) * sc, h))
 		if str(it.get("n", "")) in ["tree_big", "bush"]:
 			prop_fade.append(spr)
 			var lebar := float(tex.get_width()) * sc
 			prop_rects.append(Rect2(Vector2(spr.position.x - lebar * 0.5, spr.position.y - h), Vector2(lebar, h)))
 
 ## Bodi tabrakan kecil di pangkal pohon/gedung supaya pemain tidak menembusnya.
-func _add_prop_body(kind: String, pos: Vector2) -> void:
+func _add_prop_body(kind: String, pos: Vector2, visual_size: Vector2 = Vector2.ZERO) -> void:
 	var size := Vector2.ZERO
 	var off := 0.0
 	# Pohon & semak sengaja tanpa tabrakan: kalau diberi tabrakan, jalur di Hutan
 	# jadi terputus dan pemain tersangkut. Sebagai gantinya kanopi dibuat tembus
 	# pandang lewat _fade_canopy().
 	match kind:
+		"tree_big":
+			if map_id != "kota":
+				return
+			size = Vector2(26, 18)
+			off = -3.0
+		"bush":
+			if map_id != "kota":
+				return
+			size = Vector2(30, 14)
+			off = -3.0
 		"lamp":
-			size = Vector2(16, 10)
-			off = -4.0
+			size = Vector2(18, 14) if map_id == "kota" else Vector2(16, 10)
+			off = -5.0 if map_id == "kota" else -4.0
 		"bldg_shop", "bldg_house", "bldg_office":
-			size = Vector2(110, 46)
-			off = -18.0
+			size = Vector2(clampf(visual_size.x * 0.78, 126.0, 220.0), 30.0)
+			off = -5.0
 		"house":
-			size = Vector2(150, 44)
-			off = -20.0
+			size = Vector2(clampf(visual_size.x * 0.80, 140.0, 200.0), 30.0)
+			off = -5.0
 		"castle_sq", "castle_rnd", "hall":
-			size = Vector2(160, 48)
-			off = -22.0
-		"windmill", "stone_tower", "watchtower":
+			size = Vector2(clampf(visual_size.x * 0.82, 150.0, 230.0), 32.0)
+			off = -5.0
+		"windmill":
+			size = Vector2(clampf(visual_size.x * 0.60, 100.0, 180.0), 28.0)
+			off = -4.0
+		"stone_tower", "watchtower":
 			size = Vector2(100, 44)
 			off = -20.0
 		"fountain":
@@ -159,6 +175,46 @@ func _add_prop_body(kind: String, pos: Vector2) -> void:
 		"well":
 			size = Vector2(78, 42)
 			off = -22.0
+		"tent":
+			if map_id != "kota":
+				return
+			size = Vector2(clampf(visual_size.x * 0.72, 52.0, 120.0), 22.0)
+			off = -5.0
+		"crate", "crates", "barrel", "supply_sacks", "crate_stack", "wood_crates":
+			if map_id != "kota":
+				return
+			size = Vector2(clampf(visual_size.x * 0.72, 26.0, 66.0), 20.0)
+			off = -5.0
+		"campfire":
+			if map_id != "kota":
+				return
+			size = Vector2(42, 24)
+			off = -5.0
+		"sign_toko", "market_sign", "flag", "banner_red", "banner_blue", "banner_town":
+			if map_id != "kota":
+				return
+			size = Vector2(20, 18)
+			off = -4.0
+		"stall_wood", "stall_cloth":
+			if map_id != "kota":
+				return
+			size = Vector2(clampf(visual_size.x * 0.78, 48.0, 70.0), 22.0)
+			off = -5.0
+		"flower_pot", "flower_box", "flower_patch", "garden_tree":
+			if map_id != "kota":
+				return
+			size = Vector2(24, 14) if kind != "garden_tree" else Vector2(22, 16)
+			off = -3.0
+		"town_lamp":
+			if map_id != "kota":
+				return
+			size = Vector2(18, 14)
+			off = -5.0
+		"quest_object":
+			if map_id != "kota":
+				return
+			size = Vector2(clampf(visual_size.x * 0.55, 28.0, 58.0), 16.0)
+			off = -3.0
 		_:
 			return
 	var body := StaticBody2D.new()
@@ -480,24 +536,40 @@ func _build_objects() -> void:
 	var m := Content.map_by_id(map_id)
 	for o in m.get("objects", []):
 		var spr := Sprite2D.new()
-		spr.texture = load("res://assets/sprites/obj_%s.png" % str(o.get("icon", "sign")))
-		spr.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-		var osz: Vector2 = spr.texture.get_size()
+		if o.has("region"):
+			var sheet := str(o.get("sheet", "hutan_spritesheet_32.png"))
+			var atlas_tex: Texture2D = load("res://assets/sprites/props/%s" % sheet)
+			var region: Array = o["region"]
+			var atlas := AtlasTexture.new()
+			atlas.atlas = atlas_tex
+			atlas.region = Rect2(float(region[0]), float(region[1]), float(region[2]), float(region[3]))
+			spr.texture = atlas
+			spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		else:
+			spr.texture = load("res://assets/sprites/obj_%s.png" % str(o.get("icon", "sign")))
+			spr.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		var source_size: Vector2 = spr.texture.get_size()
+		var sprite_scale := float(o.get("sprite_scale", 1.0))
+		spr.scale = Vector2.ONE * sprite_scale
+		var osz := source_size * sprite_scale
 		var dasar := tile_center(int(o["x"]), int(o["y"])) + Vector2(0, 6)
 		# Titik urut gambar diletakkan di dasar benda, bukan di tengahnya, supaya
 		# pemain yang berdiri di depan benda benar-benar tergambar di depan.
 		# Offset dipakai agar tampilan bendanya tidak bergeser sedikit pun.
-		spr.offset = Vector2(0, -osz.y * 0.5)
+		spr.offset = Vector2(0, -source_size.y * 0.5)
 		spr.position = dasar + Vector2(0, osz.y * 0.5 - 8.0)
 		actors.add_child(spr)
 		_add_shadow(dasar + Vector2(0, 3), 0.7)
+		if map_id == "kota":
+			_add_prop_body("quest_object", dasar, osz)
 
-		_obj_rects.append(Rect2(spr.position + spr.offset - osz * 0.5, osz))
+		_obj_rects.append(Rect2(spr.position + spr.offset * spr.scale - osz * 0.5, osz))
 
 		var lb := _name_plate(str(o.get("label", "Objek")), UiKit.BLUE)
 		add_child(lb)
 		lb.reset_size()
-		lb.position = _clamp_label(dasar + Vector2(-lb.size.x * 0.5, -26), lb.size.x)
+		var sprite_top := dasar.y - osz.y * 0.5 - 8.0
+		lb.position = _clamp_label(Vector2(dasar.x - lb.size.x * 0.5, sprite_top - lb.size.y - 3.0), lb.size.x)
 		_plates.append(lb)
 
 		var mark := Label.new()
@@ -510,7 +582,7 @@ func _build_objects() -> void:
 		mark.z_index = 21
 		add_child(mark)
 		mark.reset_size()
-		mark.position = dasar + Vector2(-mark.size.x * 0.5, -42)
+		mark.position = Vector2(dasar.x - mark.size.x * 0.5, sprite_top - lb.size.y - mark.size.y - 7.0)
 
 		objects.append({"id": str(o["id"]), "label": str(o.get("label", "Objek")),
 			"node": spr, "mark": mark, "data": o})
@@ -706,6 +778,12 @@ func _process(delta: float) -> void:
 	if portal_node:
 		var pd: float = player.position.distance_to(portal_node.position)
 		portal_node.near = pd < 150.0
+		# Portal berpindah otomatis saat pemain benar-benar masuk ke ambangnya.
+		# Deteksi tepi mencegah sinyal terkirim berulang setiap frame.
+		var inside_portal := pd < 48.0
+		if inside_portal and not _portal_was_inside:
+			enter_portal.emit()
+		_portal_was_inside = inside_portal
 		if pd < best:
 			target = "portal"
 	if target != _prompt_target:
@@ -892,8 +970,6 @@ func _emit_prompt(target: String) -> void:
 		var n := _npc_entry(target.substr(4))
 		if not n.is_empty():
 			label = "[E] Bicara dengan %s" % str(n["name"])
-	elif target == "portal":
-		label = "[E] Masuk gerbang"
 	Game.set_prompt(label)
 
 func try_interact() -> bool:
@@ -902,8 +978,5 @@ func try_interact() -> bool:
 		return true
 	if _prompt_target.begins_with("npc:"):
 		talk_to_npc.emit(_prompt_target.substr(4))
-		return true
-	if _prompt_target == "portal":
-		enter_portal.emit()
 		return true
 	return false

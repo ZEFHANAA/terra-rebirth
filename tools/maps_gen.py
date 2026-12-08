@@ -164,7 +164,7 @@ def scatter_near(g, ch, n, seed, only=".", near=",", rad=3):
 
 
 def map_kota():
-    """Hub 60x36: plaza tengah, enam gedung, deret toko di barat, gerbang di timur."""
+    """Hub kota besar dengan plaza lama, kawasan pasar timur, dan permukiman selatan."""
     g = blank(".")
     for i in range(2):
         fill(g, i, i, W - 1 - i, i, "T")
@@ -173,8 +173,8 @@ def map_kota():
         fill(g, W - 1 - i, i, W - 1 - i, H - 1 - i, "T")
 
     # jalan utama: horizontal (barat-timur) dan vertikal (utara-selatan)
-    fill(g, 4, 18, 55, 20, ",")
-    fill(g, 29, 5, 31, 32, ",")
+    fill(g, 4, 18, 67, 20, ",")
+    fill(g, 29, 5, 31, 41, ",")
 
     # plaza batu + kolam di tengah
     fill(g, 22, 10, 37, 27, "S")
@@ -188,23 +188,37 @@ def map_kota():
     fill(g, 5, 26, 13, 31, "B")
     fill(g, 34, 26, 42, 31, "B")
     fill(g, 46, 5, 54, 10, "B")
+    # Deret bangunan baru membentuk kawasan pasar timur dan permukiman selatan.
+    fill(g, 57, 4, 65, 9, "B")
+    fill(g, 57, 26, 65, 31, "B")
+    for x0, x1 in [(5, 13), (18, 26), (34, 42), (46, 54)]:
+        fill(g, x0, 33, x1, 37, "B")
 
     # jalan penghubung gedung selebar 2 tile + apron batu di depan gedung
     for (x0, y0, x1, y1) in [(7, 10, 9, 17), (21, 10, 23, 17), (37, 10, 39, 17),
-                             (7, 21, 9, 25), (37, 21, 39, 25), (49, 11, 51, 17)]:
+                             (7, 21, 9, 25), (37, 21, 39, 25), (49, 11, 51, 17),
+                             (66, 10, 67, 17), (66, 21, 67, 25),
+                             (14, 32, 17, 37), (27, 32, 33, 37),
+                             (43, 32, 45, 37), (55, 32, 56, 37)]:
         fill(g, x0, y0, x1, y1, ",")
     for (x0, x1, y) in [(5, 13, 10), (18, 26, 10), (34, 42, 10), (46, 54, 11),
-                        (5, 13, 25), (34, 42, 25)]:
+                        (5, 13, 25), (34, 42, 25),
+                        (57, 65, 10), (57, 65, 25),
+                        (5, 13, 38), (18, 26, 38), (34, 42, 38), (46, 54, 38)]:
         fill(g, x0, y, x1, y, "S")
+    fill(g, 56, 18, 65, 20, ",")
+    fill(g, 57, 11, 65, 17, ",")
+    fill(g, 57, 21, 65, 24, ",")
+    fill(g, 4, 32, 55, 32, ",")
 
     # gerbang keluar (portal) di ujung timur jalan utama
-    fill(g, 56, 18, 57, 20, "O")
-    fill(g, 55, 18, 55, 20, ",")
+    fill(g, 68, 18, 69, 20, "O")
+    fill(g, 67, 18, 67, 20, ",")
 
     # pohon pengisi di area terbuka + bunga di tepi jalan
     for (tx, ty) in [(16, 2), (17, 3), (44, 2), (45, 3), (3, 14), (3, 23),
-                     (16, 32), (17, 33), (44, 32), (45, 33), (56, 5), (56, 30),
-                     (15, 15), (16, 22), (43, 15), (44, 22), (24, 33), (35, 33)]:
+                     (56, 5), (56, 30), (15, 15), (16, 22), (43, 15), (44, 22),
+                     (59, 34), (64, 34), (62, 36)]:
         if 0 <= tx < W and 0 <= ty < H:
             g[ty][tx] = "T"
     scatter_near(g, "f", 26, 13, near=",")
@@ -266,7 +280,8 @@ def map_candi():
     fill(g, 18, 17, 21, H - 1, ",")
     fill(g, 18, 0, 21, 4, ",")
     scatter(g, "T", 20, 41, only="D")
-    fill(g, 18, 1, 21, 2, "O")
+    # Titik gerbang tunggal di tengah jalan supaya portal tegak dan terpusat.
+    g[2][19] = "O"
     g[5][19] = "N"
     return g
 
@@ -314,7 +329,7 @@ MAPS = [("kota", map_kota), ("hutan", map_hutan), ("pabrik", map_pabrik),
 
 ## Ukuran per-map dalam tile (w, h). Kota Unggul sengaja lebih besar karena
 ## menjadi hub: toko, beberapa NPC, dan area tutorial (Tabel 2.6).
-MAP_SIZE = {"kota": (60, 36), "hutan": (52, 30)}
+MAP_SIZE = {"kota": (72, 44), "hutan": (52, 30)}
 
 # ------------------------------------------------------------------ dasar
 def cls(ch):
@@ -979,18 +994,19 @@ def paint_props(img, g, theme, seed):
         # sprite dari <map>.props.json; PNG peta hanya berisi tanah + kolam.
         # Air mancur kota dirender sebagai properti sprite terpisah.
         if theme == "danau":
-            # tiang penyangga dermaga supaya tidak terlihat menempel di air
+            # Tiang dermaga ramping dan seragam agar terlihat tertanam di air,
+            # bukan seperti pagar tebal yang menggantung dari papan.
             wood_d, wood_l = (74, 52, 34), (120, 88, 58)
-            # Lima pasang tiang di bawah sisi dermaga, sampai air.
-            # Digambar setelah air agar penyangga tidak tertutup tekstur danau.
-            for x in (20, 21, 22, 23, 24):
+            # Tiga tiang ramping berjarak rata, menempel di bawah ujung dermaga.
+            for x in (20, 22, 24):
                 cx = x * T + T // 2
-                top = 11 * T - 8
-                bottom = 11 * T + 46
-                d.rectangle([cx - 5, top, cx + 5, bottom], fill=wood_d)
-                d.rectangle([cx - 3, top + 2, cx - 1, bottom - 1], fill=wood_l)
-                # kepala tiang menonjol sedikit melewati lantai papan.
-                d.rectangle([cx - 6, top - 3, cx + 6, top + 2], fill=wood_l)
+                top = 11 * T - 3
+                bottom = 11 * T + 30
+                d.polygon([(cx - 2, top), (cx + 2, top),
+                           (cx + 1, bottom), (cx - 1, bottom)], fill=wood_d)
+                d.line((cx - 1, top + 3, cx - 1, bottom - 3), fill=wood_l, width=1)
+                d.rectangle([cx - 3, top - 2, cx + 3, top + 1], fill=wood_d)
+                d.line((cx - 2, top - 1, cx + 2, top - 1), fill=wood_l, width=1)
         return
 
     paint_buildings(img, g, theme, seed)
@@ -1101,7 +1117,22 @@ def export(name, fn):
         tile = T * UPSCALE
     img.save(f"{OUT}/{name}.png")
 
-    solid = [[1 if ch in "#TBWXLRPC" else 0 for ch in row] for row in g]
+    solid = []
+    for y, row in enumerate(g):
+        solid_row = []
+        for x, ch in enumerate(row):
+            is_solid = ch in "#TBWXLRPC"
+            if name == "kota":
+                # Kavling B hanya menandai lahan bangunan. Bentuk bangunan
+                # diberi collision sendiri oleh sprite, bukan seluruh kavling.
+                if ch == "B":
+                    is_solid = False
+                # T di dalam kota adalah pohon dekorasi; collision batang
+                # dibuat dari properti pohon. Baris tepi tetap menjadi batas.
+                elif ch == "T" and 2 <= x < W - 2 and 2 <= y < H - 2:
+                    is_solid = False
+            solid_row.append(1 if is_solid else 0)
+        solid.append(solid_row)
     npc = portal = None
     for y in range(H):
         for x in range(W):

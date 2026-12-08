@@ -451,12 +451,12 @@ const MAPS := [
 		"badge": "cipher", "badge_name": "Cipher Key",
 		"npc_name": "Penjaga Arsip", "npc_role": "Penjaga prasasti", "npc_sprite": "penjaga",
 		"npcs": [
-			{"id": "arsip", "name": "Penjaga Arsip", "role": "Pengajar Kriptografi", "sprite": "characters_idle/11_pustakawan", "x": 19, "y": 7, "action": "materi",
+			{"id": "arsip", "name": "Penjaga Arsip", "role": "Pengajar Kriptografi", "sprite": "characters_idle/11_pustakawan", "x": 35, "y": 5, "action": "materi",
 				"story": [
 					"Aku menjaga prasasti ini sejak masih utuh.",
 					"Setiap huruf yang hilang membuat satu kisah ikut hilang.",
 				]},
-			{"id": "juru_sandi", "name": "Juru Sandi", "role": "Pembaca cipher", "sprite": "characters_idle/07_peneliti_lingkungan", "x": 9, "y": 13, "action": "info",
+			{"id": "juru_sandi", "name": "Juru Sandi", "role": "Pembaca cipher", "sprite": "characters_idle/07_peneliti_lingkungan", "x": 4, "y": 13, "action": "info",
 				"story": [
 					"Aku membaca pesan lama untuk orang yang belum lahir.",
 					"Sandi ini bukan hiasan; ini peringatan.",
@@ -466,7 +466,7 @@ const MAPS := [
 					"Aku membuka prasasti ini dengan pergeseran huruf. Caesar menggeser tiap huruf dengan jumlah yang sama, Vigenere memakai kunci berulang.",
 					"Teorinya diajarkan Penjaga Arsip. Praktiknya ada di prasasti dan meja sandi sekitar candi."
 				]},
-			{"id": "pemulung", "name": "Pemulung Misterius", "role": "Saksi kejadian", "sprite": "characters_idle/05_nenek_warga", "x": 31, "y": 15, "action": "info",
+			{"id": "pemulung", "name": "Pemulung Misterius", "role": "Saksi kejadian", "sprite": "characters_idle/05_nenek_warga", "x": 34, "y": 20, "action": "info",
 				"story": [
 					"Aku mencari sisa logam di sekitar candi untuk dijual.",
 					"Suatu malam aku melihat cahaya di sumur pesan.",
@@ -482,37 +482,37 @@ const MAPS := [
 			"Aku hanya bisa memberi petunjuk, bukan jawabannya. Kamu harus mengenali polanya sendiri."
 		],
 		"objects": [
-			{"id": "candi-prasasti", "label": "Prasasti Tua", "x": 12, "y": 6, "challenge": "candi-1", "icon": "sign",
+			{"id": "candi-prasasti", "label": "Prasasti Tua", "x": 4, "y": 8, "challenge": "candi-1", "icon": "sign", "sheet": "temple_spritesheet_32.png", "region": [32, 0, 32, 32], "sprite_scale": 3.0,
 				"text": [
 					"Prasasti ini ditulis dengan pergeseran huruf. Setiap huruf digeser dengan jumlah yang sama.",
 					"Baca pesannya, lalu tentukan pergeseran yang dipakai."
 				]},
-			{"id": "candi-meja", "label": "Meja Sandi", "x": 26, "y": 8, "challenge": "candi-2", "icon": "sign",
+			{"id": "candi-meja", "label": "Meja Sandi", "x": 35, "y": 8, "challenge": "candi-2", "icon": "sign", "sheet": "temple_spritesheet_32.png", "region": [96, 64, 32, 32], "sprite_scale": 3.0,
 				"text": [
 					"Di meja ini tersisa kunci sandi berulang dan potongan pesan yang sudah dienkripsi.",
 					"Cocokkan kunci dengan pesan untuk membuka isinya."
 				]},
-			{"id": "candi-relief", "label": "Relief Sandi", "x": 14, "y": 14, "challenge": "candi-3", "icon": "sign",
+			{"id": "candi-relief", "label": "Relief Sandi", "x": 4, "y": 19, "challenge": "candi-3", "icon": "sign", "sheet": "temple_spritesheet_32.png", "region": [32, 96, 32, 32], "sprite_scale": 3.0,
 				"text": [
 					"Relief menggambarkan pesan yang harus disandikan ulang agar tidak bisa dibaca pencuri.",
 					"Pilih metode yang sesuai dengan kebutuhan kerahasiaan di relief itu."
 				]},
-			{"id": "candi-gapura", "label": "Gapura Terkunci", "x": 30, "y": 12, "challenge": "candi-4", "icon": "sign",
+			{"id": "candi-gapura", "label": "Gapura Terkunci", "x": 35, "y": 14, "challenge": "candi-4", "icon": "sign", "sheet": "temple_spritesheet_32.png", "region": [64, 32, 32, 32], "sprite_scale": 3.0,
 				"text": [
 					"Gapura ini hanya terbuka bila checksum pesan cocok dengan yang tercatat.",
 					"Hitung nilai hash sederhana dari pesan yang tertera."
 				]},
-			{"id": "candi-sumur", "label": "Sumur Pesan", "x": 22, "y": 17, "challenge": "candi-5", "icon": "sign",
+			{"id": "candi-sumur", "label": "Sumur Pesan", "x": 27, "y": 20, "challenge": "candi-5", "icon": "sign", "sheet": "temple_spritesheet_32.png", "region": [160, 0, 32, 32], "sprite_scale": 3.0,
 				"text": [
 					"Sumur ini menyimpan pesan terakhir penjaga candi. Sebagian hurufnya hilang.",
 					"Pulihkan pesan itu dengan aturan sandi yang sudah kamu pelajari."
 				]},
-			{"id": "candi-terminal", "label": "Terminal Soal", "bank": true, "x": 24, "y": 18, "icon": "sign",
+			{"id": "candi-terminal", "label": "Terminal Soal", "bank": true, "x": 16, "y": 20, "icon": "sign", "sheet": "temple_spritesheet_32.png", "region": [32, 32, 32, 32], "sprite_scale": 3.0,
 				"text": [
 					"Terminal batu ini menampilkan soal acak dari bank soal Kriptografi.",
 					"Jawab dengan benar untuk membuka soal berikutnya sampai kuota ujian terpenuhi."
 				]},
-			{"id": "candi-lonceng", "label": "Lonceng Retak", "puzzle": true, "x": 13, "y": 19, "icon": "sign",
+			{"id": "candi-lonceng", "label": "Lonceng Retak", "puzzle": true, "x": 12, "y": 20, "icon": "sign", "sheet": "temple_spritesheet_32.png", "region": [64, 0, 32, 32], "sprite_scale": 3.0,
 				"text": [
 					"Lonceng penanda waktu retak dan nadanya tidak lagi sama.",
 					"Susun langkah perbaikannya; salah langkah, lonceng pecah.",
@@ -599,32 +599,32 @@ const MAPS := [
 			"Uang dari puzzle di Hutan, Pabrik, dan Candi cukup untuk membelinya. Setelah keempat komponen lengkap, kembali ke sini dan rakit perangkatnya."
 		],
 		"objects": [
-			{"id": "danau-dermaga", "label": "Dermaga Sensor", "x": 24, "y": 9, "challenge": "danau-1", "icon": "sign",
+			{"id": "danau-dermaga", "label": "Dermaga Sensor", "x": 24, "y": 9, "challenge": "danau-1", "sheet": "lake_spritesheet.png", "region": [64, 32, 32, 32], "sprite_scale": 2.2,
 				"text": [
 					"Sensor pH di dermaga mati. Kabelnya masih tersambung, tetapi tidak ada data yang dikirim.",
 					"Tentukan bagian perangkat yang harus diperiksa lebih dulu."
 				]},
-			{"id": "danau-meja", "label": "Meja Perakitan", "x": 33, "y": 9, "challenge": "danau-2", "icon": "sign",
+			{"id": "danau-meja", "label": "Meja Perakitan", "x": 33, "y": 9, "challenge": "danau-2", "sheet": "lake_spritesheet.png", "region": [96, 64, 32, 32], "sprite_scale": 2.0,
 				"text": [
 					"Meja ini berisi mikrokontroler, sensor, dan modul jaringan yang belum dirakit.",
 					"Susun urutan perakitan agar perangkat pemantau dapat bekerja."
 				]},
-			{"id": "danau-menara", "label": "Menara Sinyal", "x": 30, "y": 16, "challenge": "danau-3", "icon": "sign",
+			{"id": "danau-menara", "label": "Menara Sinyal", "x": 31, "y": 16, "challenge": "danau-3", "sheet": "lake_spritesheet.png", "region": [160, 0, 32, 32], "sprite_scale": 2.2,
 				"text": [
 					"Menara sinyal hanya menerima data dari perangkat yang memakai protokol ringan.",
 					"Pilih protokol yang paling sesuai untuk pengiriman data sensor."
 				]},
-			{"id": "danau-pos", "label": "Pos Pemantau", "x": 25, "y": 14, "challenge": "danau-6", "icon": "sign",
+			{"id": "danau-pos", "label": "Pos Pemantau", "x": 25, "y": 14, "challenge": "danau-6", "sheet": "lake_spritesheet.png", "region": [32, 32, 32, 32], "sprite_scale": 2.0,
 				"text": [
 					"Pos ini menerima data sensor, tetapi dasbor belum menampilkan kondisi danau.",
 					"Susun alur data dari perangkat sampai dasbor untuk menuntaskan quest terakhir."
 				]},
-			{"id": "danau-terminal", "label": "Terminal Soal", "bank": true, "x": 26, "y": 16, "icon": "sign",
+			{"id": "danau-terminal", "label": "Terminal Soal", "bank": true, "x": 35, "y": 16, "sheet": "lake_spritesheet.png", "region": [64, 32, 32, 32], "sprite_scale": 1.9,
 				"text": [
 					"Terminal ini menampilkan soal acak dari bank soal Internet of Things.",
 					"Soal berganti setiap kali kamu menjawab benar, sampai kuota ujian terpenuhi."
 				]},
-			{"id": "danau-pipa", "label": "Pipa Bocor", "puzzle": true, "x": 26, "y": 16, "icon": "sign",
+			{"id": "danau-pipa", "label": "Pipa Bocor", "puzzle": true, "x": 34, "y": 19, "sheet": "lake_spritesheet.png", "region": [0, 96, 32, 32], "sprite_scale": 2.0,
 				"text": [
 					"Pipa penyalur air bocor di sambungan.",
 					"Susun urutan perbaikan dengan tepat; kalau salah, sambungan patah.",
