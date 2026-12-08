@@ -20,10 +20,16 @@ for mid in MAPS:
     props.sort(key=lambda it: float(it["y"]))
     for it in props:
         name = str(it.get("n", "tree_big"))
-        path = "assets/sprites/props/%s.png" % name
-        if not os.path.exists(path):
-            continue
-        tex = Image.open(path).convert("RGBA")
+        if "region" in it:
+            sheet_name = str(it.get("sheet", "hutan_spritesheet_32.png"))
+            sheet = Image.open("assets/sprites/props/%s" % sheet_name).convert("RGBA")
+            rx, ry, rw, rh = it["region"]
+            tex = sheet.crop((rx, ry, rx + rw, ry + rh))
+        else:
+            path = "assets/sprites/props/%s.png" % name
+            if not os.path.exists(path):
+                continue
+            tex = Image.open(path).convert("RGBA")
         h = int(round(float(it.get("h", 120.0))))
         sc = h / tex.height
         w = max(1, int(round(tex.width * sc)))

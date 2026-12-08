@@ -18,6 +18,10 @@ signal progress_changed()
 signal map_failed(map_id: String)
 signal lives_changed(map_id: String, lives: int)
 
+# Mode testing sementara: matikan kedua flag ini untuk mengembalikan progres normal.
+const TESTING_BYPASS_MAP_REQUIREMENTS := true
+const TESTING_UNLIMITED_MONEY := true
+
 # ------------------------------------------------------------- audio
 ## Musik latar + efek suara (WAV hasil sintesis di assets/audio/).
 var audio_on := true
@@ -146,6 +150,7 @@ var bank_picks: Dictionary = {}    # challenge_id -> id soal bank
 var puzzle_picks: Dictionary = {}  # challenge_id -> id puzzle bank
 var post_picks: Array = []         # id soal post-test yang diundi untuk peserta
 var penalized: Dictionary = {}     # challenge_id -> true (nyawa sudah dipotong)
+var hint_steps: Dictionary = {}    # challenge_id -> jumlah petunjuk yang sudah dibuka
 
 ## Status asesmen (post-test & SUS) pada sesi berjalan.
 var post_answers: Array = []       # jawaban post-test, -1 bila kosong
@@ -180,6 +185,7 @@ func reset() -> void:
 	puzzle_picks.clear()
 	post_picks.clear()
 	penalized.clear()
+	hint_steps.clear()
 	current_map = "kota"
 	coins = 0
 	earned.clear()            # peserta baru: riwayat pembayaran koin ikut direset
@@ -376,6 +382,8 @@ func map_unlocked(map_id: String) -> bool:
 	var m := Content.map_by_id(map_id)
 	if m.is_empty():
 		return false
+	if TESTING_BYPASS_MAP_REQUIREMENTS:
+		return true
 	var req_badge := str(m.get("req_badge", ""))
 	if req_badge != "" and not badges.has(req_badge):
 		return false
@@ -385,6 +393,8 @@ func map_unlocked(map_id: String) -> bool:
 	return true
 
 func unlock_hint(map_id: String) -> String:
+	if TESTING_BYPASS_MAP_REQUIREMENTS:
+		return ""
 	var m := Content.map_by_id(map_id)
 	var parts: Array[String] = []
 	var req_badge := str(m.get("req_badge", ""))
@@ -407,7 +417,8 @@ func complete_challenge(challenge_id: String, map_id: String) -> bool:
 	# termasuk setelah progres direset, karena `earned` tidak ikut dihapus.
 	if COINS_MAPS.has(map_id) and not earned.has(challenge_id):
 		earned[challenge_id] = true
-		coins += COINS_PER_CHALLENGE
+		if not TESTING_UNLIMITED_MONEY:
+			coins += COINS_PER_CHALLENGE
 		coins_changed.emit(coins)
 		sfx("sfx_coin")
 	challenge_completed.emit(challenge_id)
@@ -538,7 +549,7 @@ func save_game() -> void:
 		"player_code": player_code, "coins": coins, "items": items,
 		"map_lives": map_lives, "outro_seen": outro_seen, "bank_picks": bank_picks,
 		"puzzle_picks": puzzle_picks,
-		"post_picks": post_picks, "penalized": penalized,
+		"post_picks": post_picks, "penalized": penalized, "hint_steps": hint_steps,
 		"components": components, "ending_choice": ending_choice, "earned": earned,
 		"post_answers": post_answers, "post_done": post_done,
 		"sus_answers": sus_answers, "sus_done": sus_done,
@@ -577,6 +588,7 @@ func load_game() -> bool:
 	puzzle_picks = data.get("puzzle_picks", {})
 	post_picks = data.get("post_picks", [])
 	penalized = data.get("penalized", {})
+	hint_steps = data.get("hint_steps", {})
 	current_map = str(data.get("current_map", "kota"))
 	player_code = str(data.get("player_code", ""))
 	coins = int(data.get("coins", 0))
@@ -736,6 +748,8 @@ func can_afford(item_id: String) -> bool:
 	var it: Dictionary = SHOP.get(item_id, {})
 	if it.is_empty():
 		return false
+	if TESTING_UNLIMITED_MONEY:
+		return true
 	var price := int(it["price"])
 	if coins < price:
 		return false
@@ -747,8 +761,9 @@ func can_afford(item_id: String) -> bool:
 func buy_item(item_id: String) -> bool:
 	if not can_afford(item_id):
 		return false
-	coins -= int(SHOP[item_id]["price"])
-	coins_changed.emit(coins)
+	if not TESTING_UNLIMITED_MONEY:
+		coins -= int(SHOP[item_id]["price"])
+		coins_changed.emit(coins)
 	if is_component_item(item_id):
 		components[item_id] = true
 		components_changed.emit()

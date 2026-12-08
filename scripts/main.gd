@@ -1812,7 +1812,7 @@ func _choose_ending(id: String, nodes: Array) -> void:
 	_show_ending()
 
 func _on_enter_portal() -> void:
-	if not Game.is_map_cleared(current_map):
+	if not Game.TESTING_BYPASS_MAP_REQUIREMENTS and not Game.is_map_cleared(current_map):
 		Game.sfx("sfx_err")
 		_toast.text = "Gerbang terkunci — selesaikan semua tantangan wilayah ini"
 		_toast.modulate.a = 1.0
@@ -1828,12 +1828,14 @@ func _on_enter_portal() -> void:
 		else:
 			_show_ending_choice()
 		return
-	if not Game.map_unlocked(nxt):
+	if not Game.TESTING_BYPASS_MAP_REQUIREMENTS and not Game.map_unlocked(nxt):
 		_toast.text = "Terkunci — " + Game.unlock_hint(nxt)
 		_toast.modulate.a = 1.0
 		var tw2 := create_tween()
 		tw2.tween_property(_toast, "modulate:a", 0.0, 1.8).set_delay(1.0)
 		return
+	if _world != null and is_instance_valid(_world) and _world.player != null:
+		_world.player.can_move = false
 	_fade_in_then(func(): _load_map(nxt))
 	Game.sfx("sfx_portal")
 

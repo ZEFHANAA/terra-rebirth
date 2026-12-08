@@ -841,6 +841,7 @@ func _on_mcq(idx: int, btn: Button) -> void:
 func _show_free_hint() -> void:
 	var hint := _hint_text()
 	if not hint.is_empty():
+		_advance_hint_step()
 		_show_feedback(hint, UiKit.GOLD)
 
 func _refresh_lensa() -> void:
@@ -854,72 +855,58 @@ func _refresh_lensa() -> void:
 func _on_lensa() -> void:
 	if _done:
 		return
+	var hint := _hint_text()
+	if hint.is_empty():
+		_show_feedback("Semua petunjuk untuk soal ini sudah dibuka. Lensa tidak terpakai.", UiKit.MUTED)
+		return
 	if Game.item_count("lensa") <= 0:
 		_show_feedback("Kamu tidak punya Lensa Analisis. Beli dulu di pedagang Kota Unggul.", UiKit.DANGER)
 		_refresh_lensa()
 		return
-	var hint := _hint_text()
-	if hint.is_empty():
-		_show_feedback("Belum ada petunjuk untuk soal ini. Lensa tidak terpakai.", UiKit.MUTED)
-		return
 	if not Game.use_item("lensa"):
 		_refresh_lensa()
 		return
+	_advance_hint_step()
 	_refresh_lensa()
 	_show_feedback(hint, UiKit.GOLD)
 
-## Satu kalimat petunjuk sesuai jenis tantangan. String kosong berarti belum ada.
+func _advance_hint_step() -> void:
+	var challenge_id := str(_c.get("id", ""))
+	if challenge_id == "":
+		return
+	Game.hint_steps[challenge_id] = int(Game.hint_steps.get(challenge_id, 0)) + 1
+	Game.save_game()
+
+## Petunjuk bertahap sesuai tantangan. String kosong berarti semua petunjuk sudah dibuka.
 func _hint_text() -> String:
 	match str(_c.get("type", "")):
-		"wheel":
-			return _hint_wheel()
-		"relation":
-			return _hint_relation()
-		"scheduler":
-			return _hint_scheduler()
 		"wire":
 			var need := _wire_required()
 			if need.is_empty():
 				return ""
-			return "Petunjuk: salah satu sambungan wajib adalah antara “%s” dan “%s”." \
-				% [_wire_name(need[0][0]), _wire_name(need[0][1])]
+			return "Petunjuk: salah satu sambungan wajib adalah antara '%s' dan '%s'." % [_wire_name(need[0][0]), _wire_name(need[0][1])]
 		"craft":
 			var slots: Array = _c.get("slots", [])
 			if slots.is_empty():
 				return ""
-			return "Petunjuk: slot pertama adalah “%s”, dan slot terakhir “%s”." \
-				% [str(slots[0]), str(slots[slots.size() - 1])]
-		"order":
-			var items: Array = _c.get("items", [])
-			if items.is_empty():
-				return ""
-			return "Petunjuk: langkah pertama adalah “%s”." % str(items[0])
+			return "Petunjuk: slot pertama adalah '%s', dan slot terakhir '%s'." % [str(slots[0]), str(slots[slots.size() - 1])]
 		"cipher":
 			var ct := str(_c.get("ciphertext", ""))
 			var plain := str(_c.get("answer", ""))
 			var shift := int(_c.get("answer_shift", 0))
 			if ct.is_empty() or plain.is_empty():
 				return ""
-			return "Petunjuk: putar cakram %d langkah ke belakang; “%s” menjadi “%s”." \
-				% [shift, ct.substr(0, 1), plain.substr(0, 1)]
+			return "Petunjuk: putar cakram %d langkah ke belakang; '%s' menjadi '%s'." % [shift, ct.substr(0, 1), plain.substr(0, 1)]
 		"fill":
 			var accept: Array = _c.get("accept", [])
 			if accept.is_empty():
 				return ""
 			var word := str(accept[0])
-			return "Petunjuk: isian yang tepat berawalan “%s” dan panjangnya %d huruf." \
-				% [word.substr(0, 1).to_upper(), word.replace(" ", "").length()]
-		"build":
-			var parts: Array = _c.get("parts", [])
-			if parts.is_empty():
-				return ""
-			var first: Dictionary = parts[0]
-			return "Petunjuk: ada %d bagian; bagian “%s” diisi “%s”." \
-				% [parts.size(), str(first.get("pre", "")), str(first.get("answer", ""))]
+			return "Petunjuk: isian yang tepat berawalan '%s' dan panjangnya %d huruf." % [word.substr(0, 1).to_upper(), word.replace(" ", "").length()]
 	var opts: Array = _c.get("options", [])
 	var key := int(_c.get("answer", -1))
 	if key >= 0 and key < opts.size():
-		return "Petunjuk: jawaban yang paling tepat berkaitan dengan “%s”." % str(opts[key]).substr(0, 40)
+		return "Petunjuk: jawaban yang paling tepat berkaitan dengan '%s'." % str(opts[key]).substr(0, 40)
 	return ""
 
 func _hint_wheel() -> String:
