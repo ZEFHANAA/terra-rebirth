@@ -99,14 +99,23 @@ func _build_props() -> void:
 	if typeof(data) != TYPE_ARRAY:
 		return
 	for it in data:
-		var tex: Texture2D = load("res://assets/sprites/props/%s.png" % str(it.get("n", "tree_big")))
+		var tex: Texture2D
+		if it.has("region"):
+			var atlas_tex: Texture2D = load("res://assets/sprites/props/hutan_spritesheet_32.png")
+			var region: Array = it["region"]
+			var atlas := AtlasTexture.new()
+			atlas.atlas = atlas_tex
+			atlas.region = Rect2(float(region[0]), float(region[1]), float(region[2]), float(region[3]))
+			tex = atlas
+		else:
+			tex = load("res://assets/sprites/props/%s.png" % str(it.get("n", "tree_big")))
 		if tex == null:
 			continue
 		var h := float(it.get("h", 120.0))
 		var sc := h / float(tex.get_height())
 		var spr := Sprite2D.new()
 		spr.texture = tex
-		spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if str(it.get("n", "")) == "fountain" else CanvasItem.TEXTURE_FILTER_LINEAR
+		spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if str(it.get("n", "")) == "fountain" or it.has("region") else CanvasItem.TEXTURE_FILTER_LINEAR
 		spr.centered = true
 		spr.offset = Vector2(0, -tex.get_height() * 0.5)
 		spr.scale = Vector2(sc, sc)

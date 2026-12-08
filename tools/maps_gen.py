@@ -314,7 +314,7 @@ MAPS = [("kota", map_kota), ("hutan", map_hutan), ("pabrik", map_pabrik),
 
 ## Ukuran per-map dalam tile (w, h). Kota Unggul sengaja lebih besar karena
 ## menjadi hub: toko, beberapa NPC, dan area tutorial (Tabel 2.6).
-MAP_SIZE = {"kota": (60, 36)}
+MAP_SIZE = {"kota": (60, 36), "hutan": (52, 30)}
 
 # ------------------------------------------------------------------ dasar
 def cls(ch):

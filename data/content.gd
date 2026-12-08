@@ -236,7 +236,7 @@ const MAPS := [
 					"Aku menanam pohon di hulu sejak sebelum pabrik berdiri.",
 					"Sekarang aku mencatat setiap perubahan air, bukan menebang.",
 				]},
-			{"id": "arsip", "name": "Asisten Arsip", "role": "Penyusun tabel", "sprite": "characters_idle/11_pustakawan", "x": 11, "y": 9, "action": "info",
+			{"id": "arsip", "name": "Asisten Arsip", "role": "Penyusun tabel", "sprite": "characters_idle/11_pustakawan", "x": 14, "y": 13, "action": "info",
 				"story": [
 					"Aku menyalin ulang tabel sumber air setiap pagi.",
 					"Salah satu kolom yang keliru bisa membuat seluruh laporan salah.",
@@ -246,7 +246,7 @@ const MAPS := [
 					"Aku menyalin ulang tabel sumber air setiap pagi. Kolom id_sumber tidak pernah kembar, sedangkan nama dan pH bisa berulang.",
 					"Kalau kamu mau tahu di mana kunci relasi diletakkan, tanyakan pada Peneliti Hutan. Dia yang mengajari materi ini."
 				]},
-			{"id": "petani", "name": "Petani Hulu", "role": "Saksi pencemaran", "sprite": "characters_idle/04_petani", "x": 31, "y": 14, "action": "info",
+			{"id": "petani", "name": "Petani Hulu", "role": "Saksi pencemaran", "sprite": "characters_idle/04_petani", "x": 42, "y": 22, "action": "info",
 				"story": [
 					"Sawahku bergantung pada air hulu, dan air itu berubah warna.",
 					"Aku tidak bisa membaca data, jadi kuserahkan catatanku padamu.",
@@ -262,27 +262,27 @@ const MAPS := [
 			"Aku butuh seseorang yang bisa membaca relasi antartabel dan menyusun query. Tanpa itu, kami hanya menebak-nebak."
 		],
 		"objects": [
-			{"id": "hutan-cari-1", "label": "Papan Data", "x": 12, "y": 9, "challenge": "hutan-1",
+			{"id": "hutan-cari-1", "label": "Papan Data", "x": 12, "y": 7, "challenge": "hutan-1",
 				"text": [
 					"Papan ini mencatat sumber air, tetapi kolom lokasinya kosong. Tidak ada yang tahu baris mana milik titik mana.",
 					"Untuk memperbaikinya, kamu harus tahu kolom mana yang bisa menjadi primary key dan kolom mana yang menghubungkan kedua tabel."
 				]},
-			{"id": "hutan-cari-2", "label": "Buku Registri", "x": 15, "y": 13, "challenge": "hutan-2",
+			{"id": "hutan-cari-2", "label": "Buku Registri", "x": 36, "y": 9, "challenge": "hutan-2",
 				"text": [
 					"Registri ini mencatat daftar lokasi. Satu lokasi bisa memiliki banyak sumber air, tetapi satu sumber air hanya berada di satu lokasi.",
 					"Kalau kamu bisa menentukan di tabel mana kunci penghubungnya diletakkan, relasinya bisa dipulihkan."
 				]},
-			{"id": "hutan-cari-3", "label": "Catatan Lapangan", "x": 38, "y": 11, "challenge": "hutan-3",
+			{"id": "hutan-cari-3", "label": "Catatan Lapangan", "x": 34, "y": 21, "challenge": "hutan-3",
 				"text": [
 					"Catatan ini menyebut dua tabel yang terpisah: sumber air dan lokasi. Tidak ada query yang bisa menggabungkannya.",
 					"Kalau kamu bisa menulis query yang menghubungkan keduanya, daftar titik tercemar bisa disusun ulang."
 				]},
-			{"id": "hutan-terminal", "label": "Terminal Soal", "bank": true, "x": 21, "y": 17, "icon": "sign",
+			{"id": "hutan-terminal", "label": "Terminal Soal", "bank": true, "x": 28, "y": 27, "icon": "sign",
 				"text": [
 					"Terminal ini menampilkan soal acak dari bank soal Basis Data.",
 					"Setiap jawaban benar membuka soal baru sampai kuota ujian terpenuhi."
 				]},
-			{"id": "hutan-pompa", "label": "Pompa Rusak", "puzzle": true, "x": 24, "y": 17, "icon": "sign",
+			{"id": "hutan-pompa", "label": "Pompa Rusak", "puzzle": true, "x": 46, "y": 14, "icon": "sign",
 				"text": [
 					"Pompa penyaring air berhenti sejak banjir terakhir.",
 					"Susun langkah perbaikannya dengan benar; salah urutan, pompa jebol.",

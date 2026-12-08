@@ -87,7 +87,8 @@ def build(name, g):
                            for dx, dy in ((0, 1), (1, 0), (-1, 0), (0, -1)))
                 if not edge:
                     continue
-                if name in ("hutan",) or rnd.random() < 0.85:
+                keep_tree = rnd.random() < (0.42 if name == "hutan" else 0.85)
+                if keep_tree:
                     hh = (140 + rnd.random() * 55) if name == "hutan" else (128 + rnd.random() * 48)
                     put(items, "tree_big", x, y, hh, rnd)
             elif ch == "f":
@@ -134,12 +135,37 @@ def build(name, g):
                 put(items, k, x, y, H.get(k, 150), rnd)
 
     elif name == "hutan":
+        # Area sekitar titik interaksi dijaga lapang agar NPC dan quest
+        # tersebar serta mudah ditemukan pemain.
+        reserved = [(18, 6), (14, 13), (42, 22), (12, 7), (36, 9),
+                    (34, 21), (28, 27), (46, 14), (18, 18), (22, 2)]
+        items = [it for it in items if not any(
+            abs(it["x"] / T - (x + .5)) < 2.2 and abs(it["y"] / T - (y + 1)) < 2.2
+            for x, y in reserved)]
         for (x, y, w, h) in rects(g, "R"):
             put(items, "rubble", x, y, 50, rnd)
         # batang pohon tumbang: pakai pillar_broken sebagai kayu rebah
         for (x, y) in [(20, 6), (30, 16), (12, 17)]:
-            if open_cell(g, x, y):
+            if open_cell(g, x, y) and not any(abs(x - sx) <= 2 and abs(y - sy) <= 2 for sx, sy in reserved):
                 put(items, "pillar_broken", x, y, 60, rnd)
+        # Variasi flora dan perlengkapan hutan dari spritesheet 16 px.
+        atlas_props = [
+            ("semak", (0, 0, 16, 16), 48), ("semak_beri", (32, 0, 16, 16), 48),
+            ("pakis", (64, 0, 16, 16), 48), ("bunga", (128, 0, 16, 16), 48),
+            ("batu", (64, 16, 16, 16), 42), ("batu_besar", (96, 16, 32, 16), 42),
+            ("rumput", (128, 16, 16, 16), 44), ("papan_petunjuk", (160, 16, 32, 16), 48),
+            ("pagar", (32, 32, 32, 16), 48), ("bangku", (128, 32, 32, 16), 48),
+            ("buku", (160, 32, 32, 16), 48), ("peti", (0, 48, 32, 16), 48),
+            ("api_unggun", (32, 48, 32, 16), 48),
+        ]
+        decor_spots = [(5, 7), (9, 15), (25, 5), (31, 7), (48, 8),
+                       (6, 21), (25, 23), (33, 14), (48, 25), (16, 25),
+                       (39, 5), (8, 25), (34, 26)]
+        for idx, ((label, region, height), (x, y)) in enumerate(zip(atlas_props, decor_spots)):
+            if open_cell(g, x, y) and not any(abs(x - sx) <= 2 and abs(y - sy) <= 2 for sx, sy in reserved):
+                items.append({"t": "atlas", "n": label, "region": list(region),
+                              "x": x * T + T * .5, "y": (y + 1) * T,
+                              "h": float(height)})
 
     elif name == "pabrik":
         pool = ["machine", "conveyor", "pipe", "tank", "crates", "crate", "chimney"]
