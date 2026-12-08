@@ -1,0 +1,602 @@
+[
+  {
+    "id": "bd-01",
+    "prompt": "Pada tabel sumber_air, kolom apa yang bisa menjadi primary key agar setiap baris punya ID unik?",
+    "options": [
+      "PRIMARY KEY",
+      "FOREIGN KEY",
+      "CHECK",
+      "DEFAULT"
+    ],
+    "answer": 0,
+    "explain": "PRIMARY KEY mengidentifikasi setiap baris secara unik dan tidak menerima nilai NULL."
+  },
+  {
+    "id": "bd-02",
+    "prompt": "Kolom sumber_air.id_lokasi menunjuk ke lokasi.id_lokasi. Disebut apa hubungan kolom ini?",
+    "options": [
+      "Kunci kandidat",
+      "Kunci asing",
+      "Kunci utama gabungan",
+      "Indeks unik"
+    ],
+    "answer": 1,
+    "explain": "Foreign key menghubungkan baris sumber_air dengan baris lokasi yang dirujuk."
+  },
+  {
+    "id": "bd-03",
+    "prompt": "Satu lokasi bisa memiliki banyak sumber_air, tetapi satu sumber_air hanya punya satu lokasi. Apa jenis relasinya?",
+    "options": [
+      "Satu ke satu",
+      "Banyak ke banyak",
+      "Satu ke banyak",
+      "Banyak ke satu pada kedua arah"
+    ],
+    "answer": 2,
+    "explain": "Satu baris lokasi dapat terkait dengan banyak baris sumber_air, sedangkan tiap sumber air merujuk satu lokasi."
+  },
+  {
+    "id": "bd-04",
+    "prompt": "Jika satu sumber_air punya satu hasil_pemeriksaan dan setiap hasil hanya untuk satu sumber, apa jenis relasinya?",
+    "options": [
+      "Satu ke banyak",
+      "Banyak ke banyak",
+      "Banyak ke satu",
+      "Satu ke satu"
+    ],
+    "answer": 3,
+    "explain": "Masing-masing baris di kedua tabel berpasangan dengan tepat satu baris di tabel lain."
+  },
+  {
+    "id": "bd-05",
+    "prompt": "Satu mahasiswa bisa mengambil banyak mata kuliah dan satu mata kuliah bisa diikuti banyak mahasiswa. Bagaimana relasi ini dibuat dalam tabel?",
+    "options": [
+      "Tabel penghubung dengan dua foreign key",
+      "Satu kolom berisi daftar ID",
+      "Menggabungkan semua data dalam satu baris",
+      "Menyalin tabel mahasiswa untuk tiap mata kuliah"
+    ],
+    "answer": 0,
+    "explain": "Tabel penghubung menyimpan pasangan mahasiswa dan mata kuliah, sehingga mendukung banyak pasangan secara terstruktur."
+  },
+  {
+    "id": "bd-06",
+    "prompt": "Nama lokasi disimpan berulang di banyak baris sumber_air. Jika nama berubah, banyak baris harus diperbarui. Masalah apa yang dapat terjadi?",
+    "options": [
+      "Masalah pengurutan",
+      "Anomali pembaruan",
+      "Kunci asing ganda",
+      "Kueri agregat"
+    ],
+    "answer": 1,
+    "explain": "Data lokasi yang berulang dapat menimbulkan anomali pembaruan saat nama berubah dan tidak semua baris diperbarui."
+  },
+  {
+    "id": "bd-07",
+    "prompt": "Bentuk normal apa yang mengharuskan satu sel berisi satu nilai, bukan daftar nilai?",
+    "options": [
+      "Bentuk normal kedua",
+      "Bentuk normal ketiga",
+      "Bentuk normal pertama",
+      "Bentuk normal keempat"
+    ],
+    "answer": 2,
+    "explain": "Bentuk normal pertama mensyaratkan nilai atribut bersifat atomik dan tidak berupa kelompok berulang."
+  },
+  {
+    "id": "bd-08",
+    "prompt": "Kunci utama tabel adalah (id_sumber, tanggal), tetapi ph hanya bergantung pada id_sumber. Bentuk normal apa yang dilanggar?",
+    "options": [
+      "Bentuk normal pertama",
+      "Bentuk normal ketiga",
+      "Bentuk normal Boyce-Codd",
+      "Bentuk normal kedua"
+    ],
+    "answer": 3,
+    "explain": "Bentuk normal kedua melarang ketergantungan parsial atribut nonkunci pada sebagian kunci gabungan."
+  },
+  {
+    "id": "bd-09",
+    "prompt": "Query SQL mana yang menampilkan semua kolom dari tabel sumber_air?",
+    "options": [
+      "SELECT * FROM sumber_air;",
+      "GET * FROM sumber_air;",
+      "SHOW ALL sumber_air;",
+      "READ sumber_air;"
+    ],
+    "answer": 0,
+    "explain": "SELECT memilih kolom, sedangkan tanda bintang berarti seluruh kolom dari tabel yang disebut."
+  },
+  {
+    "id": "bd-10",
+    "prompt": "Klausa SQL mana yang memilih baris dengan ph kurang dari 6?",
+    "options": [
+      "ORDER BY ph < 6",
+      "WHERE ph < 6",
+      "GROUP BY ph < 6",
+      "HAVING ph < 6"
+    ],
+    "answer": 1,
+    "explain": "WHERE menyaring baris berdasarkan kondisi sebelum hasil dikembalikan."
+  },
+  {
+    "id": "bd-11",
+    "prompt": "Klausa apa yang mengurutkan nilai ph dari yang terkecil ke terbesar?",
+    "options": [
+      "GROUP BY ph ASC",
+      "WHERE ph ASC",
+      "ORDER BY ph ASC",
+      "SORT ph UP"
+    ],
+    "answer": 2,
+    "explain": "ORDER BY mengurutkan hasil, dan ASC menetapkan urutan menaik."
+  },
+  {
+    "id": "bd-12",
+    "prompt": "Klausa apa yang mengelompokkan baris berdasarkan id_lokasi?",
+    "options": [
+      "ORDER BY id_lokasi",
+      "WHERE id_lokasi",
+      "HAVING id_lokasi",
+      "GROUP BY id_lokasi"
+    ],
+    "answer": 3,
+    "explain": "GROUP BY membentuk kelompok baris dengan nilai id_lokasi yang sama untuk dihitung per lokasi."
+  },
+  {
+    "id": "bd-13",
+    "prompt": "Setelah menghitung jumlah sumber_air per lokasi, klausa apa yang memilih lokasi dengan jumlah lebih dari 5?",
+    "options": [
+      "HAVING COUNT(*) > 5",
+      "WHERE COUNT(*) > 5",
+      "ORDER BY COUNT(*) > 5",
+      "GROUP BY COUNT(*) > 5"
+    ],
+    "answer": 0,
+    "explain": "HAVING menyaring kelompok berdasarkan hasil agregasi, seperti nilai COUNT."
+  },
+  {
+    "id": "bd-14",
+    "prompt": "Query hanya perlu baris sumber_air yang memiliki pasangan di tabel lokasi. Jenis JOIN apa yang dipakai?",
+    "options": [
+      "LEFT JOIN",
+      "INNER JOIN",
+      "CROSS JOIN",
+      "FULL OUTER JOIN"
+    ],
+    "answer": 1,
+    "explain": "INNER JOIN hanya mengembalikan baris yang memiliki pasangan sesuai pada kedua tabel."
+  },
+  {
+    "id": "bd-15",
+    "prompt": "Query harus menampilkan semua lokasi, termasuk yang belum punya sumber_air. Jika lokasi ditulis di sebelah kiri, JOIN apa yang dipakai?",
+    "options": [
+      "INNER JOIN",
+      "RIGHT JOIN",
+      "LEFT JOIN",
+      "CROSS JOIN"
+    ],
+    "answer": 2,
+    "explain": "LEFT JOIN mempertahankan semua baris dari tabel kiri dan mengisi NULL untuk pasangan yang tidak ada."
+  },
+  {
+    "id": "bd-16",
+    "prompt": "Pada query sumber_air RIGHT JOIN lokasi, semua baris dari tabel mana tetap ditampilkan?",
+    "options": [
+      "sumber_air",
+      "Kedua tabel saja yang cocok",
+      "Tabel dengan lebih sedikit baris",
+      "lokasi"
+    ],
+    "answer": 3,
+    "explain": "RIGHT JOIN mempertahankan seluruh baris tabel di sisi kanan, yaitu lokasi."
+  },
+  {
+    "id": "bd-17",
+    "prompt": "Fungsi SQL apa yang menghitung jumlah semua baris di sumber_air?",
+    "options": [
+      "COUNT(*)",
+      "SUM(*)",
+      "AVG(*)",
+      "MAX(*)"
+    ],
+    "answer": 0,
+    "explain": "COUNT(*) menghitung jumlah baris tanpa bergantung pada nilai kolom tertentu."
+  },
+  {
+    "id": "bd-18",
+    "prompt": "Fungsi SQL apa yang menjumlahkan semua nilai pada kolom volume_liter?",
+    "options": [
+      "COUNT(volume_liter)",
+      "SUM(volume_liter)",
+      "AVG(volume_liter)",
+      "MIN(volume_liter)"
+    ],
+    "answer": 1,
+    "explain": "SUM menjumlahkan nilai numerik pada kolom yang diberikan."
+  },
+  {
+    "id": "bd-19",
+    "prompt": "Fungsi SQL apa yang menghitung rata-rata nilai ph?",
+    "options": [
+      "SUM(ph)",
+      "COUNT(ph)",
+      "AVG(ph)",
+      "MIN(ph)"
+    ],
+    "answer": 2,
+    "explain": "AVG menghitung rerata aritmetika dari nilai numerik non-NULL pada kolom."
+  },
+  {
+    "id": "bd-20",
+    "prompt": "Kata kunci apa yang menghilangkan nilai duplikat dari hasil query?",
+    "options": [
+      "UNIQUE ROW",
+      "GROUP ONLY",
+      "NO DUPLICATES",
+      "DISTINCT"
+    ],
+    "answer": 3,
+    "explain": "DISTINCT menghapus baris hasil yang memiliki nilai terpilih sama."
+  },
+  {
+    "id": "bd-21",
+    "prompt": "Bagaimana mencari baris yang nilai id_lokasi-nya NULL?",
+    "options": [
+      "WHERE id_lokasi IS NULL",
+      "WHERE id_lokasi = NULL",
+      "WHERE id_lokasi == NULL",
+      "WHERE id_lokasi EQUALS NULL"
+    ],
+    "answer": 0,
+    "explain": "NULL menandakan nilai tidak diketahui, sehingga harus diuji dengan IS NULL, bukan operator kesetaraan."
+  },
+  {
+    "id": "bd-22",
+    "prompt": "Jika ph bernilai NULL, apa hasil perbandingan ph > 6?",
+    "options": [
+      "Ekspresi selalu bernilai benar",
+      "Hasil perbandingan tidak diketahui",
+      "NULL dianggap angka nol",
+      "Kueri selalu gagal"
+    ],
+    "answer": 1,
+    "explain": "Perbandingan dengan NULL menghasilkan keadaan tidak diketahui, bukan benar atau salah biasa."
+  },
+  {
+    "id": "bd-23",
+    "prompt": "Bagaimana memastikan sumber_air.id_lokasi hanya berisi ID yang ada di tabel lokasi?",
+    "options": [
+      "Mengurutkan id_lokasi",
+      "Membuat kolom bertipe teks",
+      "Menambahkan kendala FOREIGN KEY",
+      "Menggunakan DISTINCT saat membaca"
+    ],
+    "answer": 2,
+    "explain": "Kendala foreign key menolak nilai rujukan yang tidak memiliki pasangan pada tabel lokasi."
+  },
+  {
+    "id": "bd-24",
+    "prompt": "Kendala SQL apa yang membatasi ph agar tetap di antara 0 dan 14?",
+    "options": [
+      "UNIQUE",
+      "FOREIGN KEY",
+      "DEFAULT",
+      "CHECK"
+    ],
+    "answer": 3,
+    "explain": "CHECK menegakkan syarat nilai pada setiap baris, termasuk batas rentang ph."
+  },
+  {
+    "id": "bd-25",
+    "prompt": "Atribut apa yang membuat kolom id_sumber tidak boleh berisi NULL?",
+    "options": [
+      "NOT NULL",
+      "DEFAULT NULL",
+      "AUTO TEXT",
+      "ALLOW EMPTY"
+    ],
+    "answer": 0,
+    "explain": "NOT NULL menolak penyimpanan nilai NULL pada kolom tersebut."
+  },
+  {
+    "id": "bd-26",
+    "prompt": "Apa manfaat indeks pada kolom id_lokasi jika kolom itu sering dipakai untuk mencari data?",
+    "options": [
+      "Mengurangi ukuran tabel menjadi nol",
+      "Mempercepat pencarian yang sesuai",
+      "Mengganti kebutuhan foreign key",
+      "Menjamin setiap nilai berbeda"
+    ],
+    "answer": 1,
+    "explain": "Indeks menyediakan struktur pencarian yang dapat mengurangi baris yang perlu diperiksa."
+  },
+  {
+    "id": "bd-27",
+    "prompt": "Apa dampak yang mungkin terjadi jika banyak indeks dibuat pada kolom yang sering berubah?",
+    "options": [
+      "Semua SELECT menjadi salah",
+      "Nilai NULL dihapus otomatis",
+      "Operasi tulis dapat lebih lambat",
+      "Foreign key berhenti bekerja"
+    ],
+    "answer": 2,
+    "explain": "Setiap perubahan data juga harus memperbarui indeks, sehingga operasi INSERT, UPDATE, atau DELETE dapat bertambah mahal."
+  },
+  {
+    "id": "bd-28",
+    "prompt": "CREATE TABLE termasuk kelompok perintah SQL yang mana?",
+    "options": [
+      "DML",
+      "DCL",
+      "TCL",
+      "DDL"
+    ],
+    "answer": 3,
+    "explain": "DDL mengubah definisi struktur basis data, termasuk membuat tabel."
+  },
+  {
+    "id": "bd-29",
+    "prompt": "INSERT termasuk kelompok perintah SQL yang mana?",
+    "options": [
+      "DML",
+      "DDL",
+      "DCL",
+      "TCL"
+    ],
+    "answer": 0,
+    "explain": "DML digunakan untuk membaca atau mengubah isi data, termasuk menambahkan baris."
+  },
+  {
+    "id": "bd-30",
+    "prompt": "Tipe data apa yang cocok untuk menyimpan angka ph dengan ketelitian desimal?",
+    "options": [
+      "VARCHAR",
+      "DECIMAL",
+      "DATE",
+      "BOOLEAN"
+    ],
+    "answer": 1,
+    "explain": "DECIMAL menyimpan angka dengan presisi desimal yang ditentukan, sesuai untuk nilai ukur."
+  },
+  {
+    "id": "bd-31",
+    "prompt": "Tipe data apa yang cocok untuk nama lokasi dengan panjang teks yang berbeda-beda?",
+    "options": [
+      "INTEGER",
+      "DATE",
+      "VARCHAR",
+      "BOOLEAN"
+    ],
+    "answer": 2,
+    "explain": "VARCHAR menyimpan teks dengan panjang variabel hingga batas yang ditentukan."
+  },
+  {
+    "id": "bd-32",
+    "prompt": "Fungsi apa yang menghitung hanya baris dengan nilai ph yang bukan NULL?",
+    "options": [
+      "COUNT(*)",
+      "SUM(ph)",
+      "AVG(ph)",
+      "COUNT(ph)"
+    ],
+    "answer": 3,
+    "explain": "COUNT(kolom) menghitung nilai kolom yang bukan NULL, berbeda dari COUNT(*)."
+  },
+  {
+    "id": "bd-33",
+    "prompt": "Bagaimana query dapat memilih sumber_air dengan ph di atas rata-rata semua nilai ph?",
+    "options": [
+      "Subquery yang menghasilkan AVG(ph)",
+      "ORDER BY yang menghitung rata-rata",
+      "DISTINCT yang menghitung rata-rata",
+      "FOREIGN KEY yang menghitung rata-rata"
+    ],
+    "answer": 0,
+    "explain": "Subquery dapat menghasilkan satu nilai AVG(ph), lalu kueri luar membandingkan ph tiap baris dengan nilai itu."
+  },
+  {
+    "id": "bd-34",
+    "prompt": "Jika subquery dipakai dengan tanda =, berapa banyak nilai yang sebaiknya dihasilkan?",
+    "options": [
+      "Menghasilkan banyak kolom dan baris",
+      "Menghasilkan satu nilai skalar",
+      "Tidak memiliki klausa FROM",
+      "Selalu mengubah data"
+    ],
+    "answer": 1,
+    "explain": "Operator kesetaraan skalar memerlukan satu nilai hasil agar dapat dibandingkan dengan satu ekspresi."
+  },
+  {
+    "id": "bd-35",
+    "prompt": "Setelah JOIN, dua tabel memiliki nama kolom yang sama. Bagaimana menulis nama kolom agar tidak rancu?",
+    "options": [
+      "Menghapus salah satu tabel",
+      "Menggunakan SELECT * saja",
+      "Memberi awalan nama tabel atau alias pada kolom",
+      "Mengganti semua kolom menjadi NULL"
+    ],
+    "answer": 2,
+    "explain": "Kualifikasi nama kolom dengan nama tabel atau alias menjelaskan kolom mana yang dimaksud."
+  },
+  {
+    "id": "bd-36",
+    "prompt": "Nilai primary key harus memenuhi syarat apa?",
+    "options": [
+      "Boleh duplikat jika namanya sama",
+      "Boleh NULL bila belum diketahui",
+      "Harus berupa teks",
+      "Harus unik dan tidak NULL"
+    ],
+    "answer": 3,
+    "explain": "Primary key menjadi identitas baris, maka nilainya harus unik dan selalu tersedia."
+  },
+  {
+    "id": "bd-37",
+    "prompt": "Kendala apa yang memastikan setiap nama lokasi berbeda?",
+    "options": [
+      "UNIQUE",
+      "CHECK NOT NULL",
+      "DEFAULT",
+      "INDEX biasa"
+    ],
+    "answer": 0,
+    "explain": "UNIQUE menolak nilai duplikat pada kolom atau gabungan kolom yang diberi kendala tersebut."
+  },
+  {
+    "id": "bd-38",
+    "prompt": "Kondisi mana yang memilih ph dari 6 sampai 8, termasuk nilai 6 dan 8?",
+    "options": [
+      "ph > 6 AND ph < 8",
+      "ph >= 6 AND ph <= 8",
+      "ph = 6 OR ph = 8",
+      "ph < 6 AND ph > 8"
+    ],
+    "answer": 1,
+    "explain": "Operator >= dan <= memasukkan nilai pada kedua batas rentang."
+  },
+  {
+    "id": "bd-39",
+    "prompt": "COUNT(DISTINCT id_lokasi) menghitung apa?",
+    "options": [
+      "Jumlah seluruh kolom tabel",
+      "Jumlah baris dengan lokasi NULL saja",
+      "Jumlah id_lokasi berbeda yang bukan NULL",
+      "Daftar lokasi menurut urutan abjad"
+    ],
+    "answer": 2,
+    "explain": "DISTINCT membuang pengulangan, lalu COUNT(kolom) menghitung nilai unik yang bukan NULL."
+  },
+  {
+    "id": "bd-40",
+    "prompt": "Jika query menampilkan nama lokasi dan jumlah sumber_air per lokasi, mengapa nama lokasi dicantumkan di GROUP BY?",
+    "options": [
+      "Agar hasil menjadi urut",
+      "Agar baris NULL berubah menjadi nol",
+      "Agar JOIN otomatis terjadi",
+      "Agar agregasi dihitung per nama lokasi"
+    ],
+    "answer": 3,
+    "explain": "GROUP BY membentuk kelompok menurut nilai nama lokasi sehingga agregat dihitung terpisah untuk tiap nama."
+  },
+  {
+    "id": "bd-41",
+    "prompt": "Tipe data apa yang menyimpan tanggal tanpa menyimpan jam?",
+    "options": [
+      "DATE",
+      "VARCHAR",
+      "BOOLEAN",
+      "INTEGER"
+    ],
+    "answer": 0,
+    "explain": "DATE merepresentasikan tanggal kalender tanpa komponen waktu."
+  },
+  {
+    "id": "bd-42",
+    "prompt": "Apa perbedaan DELETE FROM sumber_air dan DROP TABLE sumber_air?",
+    "options": [
+      "Keduanya selalu hanya menghapus satu baris",
+      "DELETE menghapus data baris, DROP menghapus definisi tabel",
+      "DELETE membuat tabel, DROP mengurutkan data",
+      "Tidak ada perbedaan"
+    ],
+    "answer": 1,
+    "explain": "DELETE menghapus baris dari tabel, sedangkan DROP TABLE menghapus objek tabel beserta definisinya."
+  },
+  {
+    "id": "bd-43",
+    "prompt": "Apa tujuan normalisasi tabel?",
+    "options": [
+      "Memperbanyak duplikasi agar kueri cepat",
+      "Menghilangkan seluruh foreign key",
+      "Mengurangi redundansi dan anomali data",
+      "Mengubah semua kolom menjadi teks"
+    ],
+    "answer": 2,
+    "explain": "Normalisasi mengatur pemisahan data untuk mengurangi pengulangan dan mencegah anomali penyisipan, pembaruan, serta penghapusan."
+  },
+  {
+    "id": "bd-44",
+    "prompt": "Pada LEFT JOIN lokasi dengan sumber_air, nilai kolom sumber_air seperti apa untuk lokasi yang tidak punya pasangan?",
+    "options": [
+      "Nol untuk semua kolom",
+      "Salinan lokasi sebelumnya",
+      "Baris tersebut dihilangkan",
+      "NULL pada kolom dari sisi sumber_air"
+    ],
+    "answer": 3,
+    "explain": "LEFT JOIN tetap menampilkan baris kiri, dan kolom sisi kanan bernilai NULL jika tidak ditemukan pasangan."
+  },
+  {
+    "id": "bd-45",
+    "prompt": "Fungsi SQL apa yang mencari nilai ph paling kecil?",
+    "options": [
+      "MIN(ph)",
+      "MAX(ph)",
+      "SUM(ph)",
+      "COUNT(ph)"
+    ],
+    "answer": 0,
+    "explain": "MIN mengembalikan nilai terkecil dari nilai kolom yang bukan NULL."
+  },
+  {
+    "id": "bd-46",
+    "prompt": "Mengapa foreign key dapat mencegah lokasi dihapus saat masih dirujuk oleh sumber_air?",
+    "options": [
+      "Foreign key selalu mengurutkan tabel",
+      "Kendala menjaga integritas referensial",
+      "Indeks mengubah semua nilai",
+      "Primary key menjadi NULL otomatis"
+    ],
+    "answer": 1,
+    "explain": "Integritas referensial mencegah rujukan menjadi yatim, kecuali aturan penghapusan seperti CASCADE ditetapkan."
+  },
+  {
+    "id": "bd-47",
+    "prompt": "Query mengelompokkan sumber_air berdasarkan id_lokasi. Klausa apa yang memilih kelompok dengan rata-rata ph di bawah 6?",
+    "options": [
+      "WHERE AVG(ph) < 6",
+      "ORDER BY AVG(ph) < 6",
+      "HAVING AVG(ph) < 6",
+      "DISTINCT AVG(ph) < 6"
+    ],
+    "answer": 2,
+    "explain": "HAVING menyaring kelompok setelah fungsi agregat dihitung."
+  },
+  {
+    "id": "bd-48",
+    "prompt": "Apa hasil SELECT DISTINCT id_lokasi jika beberapa baris memakai ID lokasi yang sama?",
+    "options": [
+      "Semua baris tetap berulang",
+      "Jumlah baris tiap lokasi",
+      "Hanya lokasi dengan ID terkecil",
+      "Nilai id_lokasi unik"
+    ],
+    "answer": 3,
+    "explain": "DISTINCT menghasilkan satu kemunculan untuk setiap nilai id_lokasi yang berbeda."
+  },
+  {
+    "id": "bd-49",
+    "prompt": "Kendala apa yang memastikan nilai ph tidak kurang dari 0?",
+    "options": [
+      "CHECK (ph >= 0)",
+      "UNIQUE (ph)",
+      "FOREIGN KEY (ph)",
+      "DEFAULT (ph >= 0)"
+    ],
+    "answer": 0,
+    "explain": "CHECK (ph >= 0) memvalidasi setiap nilai baru atau perubahan agar tidak berada di bawah nol."
+  },
+  {
+    "id": "bd-50",
+    "prompt": "Mengapa id_lokasi biasanya lebih baik sebagai primary key daripada nama_lokasi?",
+    "options": [
+      "Nama tidak pernah dapat dicari",
+      "ID stabil dan tidak bergantung pada perubahan nama",
+      "ID membuat nilai selalu berurutan tanpa celah",
+      "Nama hanya boleh berupa angka"
+    ],
+    "answer": 1,
+    "explain": "ID buatan yang stabil menghindari perubahan relasi ketika nama lokasi berubah."
+  }
+]

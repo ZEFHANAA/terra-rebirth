@@ -427,7 +427,7 @@ const MAPS := [
 			},
 			{
 				"id": "pabrik-3", "title": "Memilih Penjadwalan", "type": "order",
-				"prompt": "Empat proses tiba bersamaan. Berdasarkan burst time pada tabel, proses mana yang dijalankan pertama dengan algoritma SJF?",
+				"prompt": "Empat proses tiba bersamaan. Berdasarkan waktu kerja CPU (burst time) pada tabel, proses mana yang dijalankan pertama dengan SJF?",
 				"table": {
 					"head": ["Proses", "Burst time"],
 					"rows": [["P1", "8"], ["P2", "4"], ["P3", "2"], ["P4", "6"]]
@@ -528,7 +528,7 @@ const MAPS := [
 			},
 			{
 				"id": "candi-2", "title": "Memutar Cakram", "type": "cipher",
-				"prompt": "Dekripsi ciphertext pada prasasti dengan memutar cakram sandi ke arah yang benar.",
+				"prompt": "Dekripsi teks sandi pada prasasti dengan memutar cakram ke arah yang benar.",
 				"lesson": {"text": "Untuk membalik sandi yang digeser ke depan, putar cakram ke arah sebaliknya.", "prompt": "Simulasi: ciphertext U berubah menjadi R dengan cara apa?", "options": ["Geser 3 ke belakang", "Geser 3 ke depan", "Urutkan alfabet acak"], "answer": 0, "success": "Arah pembalikan benar. Pecahkan ciphertext prasasti.", "wrong": "U harus mundur tiga langkah menjadi R."},
 				"ciphertext": "UHELUWK",
 				"answer": "REBIRTH",
@@ -537,7 +537,7 @@ const MAPS := [
 			},
 			{
 				"id": "candi-3", "title": "Analisis Frekuensi", "type": "order",
-				"prompt": "Dalam ciphertext, huruf H paling sering muncul. Jika huruf E paling sering muncul dalam teks bahasa Indonesia, berapa pergeseran Caesar yang mungkin digunakan?",
+				"prompt": "Dalam teks sandi, huruf H paling sering muncul. Jika huruf E paling sering muncul dalam bahasa Indonesia, berapa pergeseran Caesar yang mungkin digunakan?",
 				"lesson": {"text": "Frekuensi huruf membantu memperkirakan substitusi pada pesan panjang.", "prompt": "Simulasi: susun langkah analisis frekuensi.", "options": ["Cari huruf paling sering -> bandingkan dengan E -> uji pergeseran", "Dekripsi tanpa mengamati pola", "Hash seluruh pesan"], "answer": 0, "success": "Metode analisis dipahami. Susun proses pemeriksaan ciphertext.", "wrong": "Amati pola kemunculan huruf sebelum mencoba pergeseran."},
 				"items": ["Hitung frekuensi setiap huruf", "Cari huruf ciphertext yang paling sering", "Bandingkan dengan huruf E", "Uji pergeseran pada beberapa kata"],
 				"explain": "Jika H mewakili E, maka setiap huruf telah digeser 3 ke depan (E→F→G→H). Analisis frekuensi memanfaatkan kenyataan bahwa pola kemunculan huruf pada teks asli masih terbawa ke ciphertext."
@@ -753,14 +753,14 @@ const MAPS := [
 			},
 			{
 				"id": "source-2", "title": "Ujian Sandi", "type": "mcq",
-				"prompt": "Ciphertext VXPEHU didekripsi menjadi SUMBER dengan sandi Caesar. Berapa posisi pergeseran yang digunakan saat enkripsi?",
+				"prompt": "Teks sandi VXPEHU didekripsi menjadi SUMBER dengan sandi Caesar. Berapa posisi pergeseran yang dipakai saat mengenkripsi?",
 				"options": ["2", "3", "4", "5"],
 				"answer": 1,
 				"explain": "S→V, U→X, M→P, B→E, E→H, R→U: setiap huruf digeser 3 ke depan. Dengan mengurangkan 3, ciphertext kembali menjadi SUMBER."
 			},
 			{
 				"id": "source-3", "title": "Ujian Sistem", "type": "mcq",
-				"prompt": "Proses P1 memegang resource X dan menunggu Y. Proses P2 memegang Y dan menunggu X. Tindakan apa yang dapat memulihkan sistem dari deadlock?",
+				"prompt": "Proses P1 memegang sumber daya X dan menunggu Y. Proses P2 memegang Y dan menunggu X. Tindakan apa yang dapat menghentikan kondisi saling menunggu (deadlock)?",
 				"options": [
 					"Membebaskan salah satu resource dan menetapkan urutan permintaan resource yang sama untuk semua proses",
 					"Menambahkan proses baru agar antrean lebih panjang",

@@ -3,7 +3,7 @@ const BANK := {
 	"Basis Data": [
 		{
 			"id": "bd-01",
-			"prompt": "Pada tabel sumber_air, kolom id_sumber harus membedakan setiap baris. Kendala apa yang paling tepat?",
+			"prompt": "Pada tabel sumber_air, kolom apa yang bisa menjadi primary key agar setiap baris punya ID unik?",
 			"options": [
 				"PRIMARY KEY",
 				"FOREIGN KEY",
@@ -15,7 +15,7 @@ const BANK := {
 		},
 		{
 			"id": "bd-02",
-			"prompt": "Pada tabel sumber_air, id_lokasi merujuk ke id_lokasi pada tabel lokasi. Apa fungsi kolom tersebut?",
+			"prompt": "Kolom sumber_air.id_lokasi menunjuk ke lokasi.id_lokasi. Disebut apa hubungan kolom ini?",
 			"options": [
 				"Kunci kandidat",
 				"Kunci asing",
@@ -27,7 +27,7 @@ const BANK := {
 		},
 		{
 			"id": "bd-03",
-			"prompt": "Satu lokasi dapat memiliki banyak sumber air, tetapi tiap sumber air hanya berada di satu lokasi. Apa kardinalitas relasinya?",
+			"prompt": "Satu lokasi bisa memiliki banyak sumber_air, tetapi satu sumber_air hanya punya satu lokasi. Apa jenis relasinya?",
 			"options": [
 				"Satu ke satu",
 				"Banyak ke banyak",
@@ -39,7 +39,7 @@ const BANK := {
 		},
 		{
 			"id": "bd-04",
-			"prompt": "Setiap sumber air memiliki tepat satu hasil pemeriksaan terbaru yang disimpan dalam tabel terpisah, dan setiap hasil hanya untuk satu sumber. Relasi yang sesuai ialah?",
+			"prompt": "Jika satu sumber_air punya satu hasil_pemeriksaan dan setiap hasil hanya untuk satu sumber, apa jenis relasinya?",
 			"options": [
 				"Satu ke banyak",
 				"Banyak ke banyak",
@@ -51,7 +51,7 @@ const BANK := {
 		},
 		{
 			"id": "bd-05",
-			"prompt": "Mahasiswa dapat mengikuti banyak mata kuliah dan setiap mata kuliah diikuti banyak mahasiswa. Bagaimana relasi ini biasanya dimodelkan?",
+			"prompt": "Satu mahasiswa bisa mengambil banyak mata kuliah dan satu mata kuliah bisa diikuti banyak mahasiswa. Bagaimana relasi ini dibuat dalam tabel?",
 			"options": [
 				"Tabel penghubung dengan dua foreign key",
 				"Satu kolom berisi daftar ID",
@@ -63,7 +63,7 @@ const BANK := {
 		},
 		{
 			"id": "bd-06",
-			"prompt": "Tabel sumber_air menyimpan nama_lokasi berulang untuk banyak sumber. Perubahan nama lokasi harus dilakukan di banyak baris. Apa masalah desain ini?",
+			"prompt": "Nama lokasi disimpan berulang di banyak baris sumber_air. Jika nama berubah, banyak baris harus diperbarui. Masalah apa yang dapat terjadi?",
 			"options": [
 				"Masalah pengurutan",
 				"Anomali pembaruan",
@@ -75,7 +75,7 @@ const BANK := {
 		},
 		{
 			"id": "bd-07",
-			"prompt": "Agar setiap nilai kolom berisi satu nilai atomik dan tidak ada daftar nilai dalam satu sel, bentuk normal dasar apa yang diterapkan?",
+			"prompt": "Bentuk normal apa yang mengharuskan satu sel berisi satu nilai, bukan daftar nilai?",
 			"options": [
 				"Bentuk normal kedua",
 				"Bentuk normal ketiga",
@@ -87,7 +87,7 @@ const BANK := {
 		},
 		{
 			"id": "bd-08",
-			"prompt": "Sebuah tabel memiliki kunci utama gabungan (id_sumber, tanggal). Kolom ph bergantung hanya pada id_sumber. Ketergantungan ini melanggar bentuk normal apa?",
+			"prompt": "Kunci utama tabel adalah (id_sumber, tanggal), tetapi ph hanya bergantung pada id_sumber. Bentuk normal apa yang dilanggar?",
 			"options": [
 				"Bentuk normal pertama",
 				"Bentuk normal ketiga",
@@ -99,7 +99,7 @@ const BANK := {
 		},
 		{
 			"id": "bd-09",
-			"prompt": "Perintah SQL apa yang mengambil semua kolom dari tabel sumber_air?",
+			"prompt": "Query SQL mana yang menampilkan semua kolom dari tabel sumber_air?",
 			"options": [
 				"SELECT * FROM sumber_air;",
 				"GET * FROM sumber_air;",
@@ -111,7 +111,7 @@ const BANK := {
 		},
 		{
 			"id": "bd-10",
-			"prompt": "Klausa apa yang membatasi hasil agar hanya memuat sumber_air dengan ph kurang dari 6?",
+			"prompt": "Klausa SQL mana yang memilih baris dengan ph kurang dari 6?",
 			"options": [
 				"ORDER BY ph < 6",
 				"WHERE ph < 6",
@@ -123,7 +123,7 @@ const BANK := {
 		},
 		{
 			"id": "bd-11",
-			"prompt": "Bagaimana mengurutkan sumber air dari nilai ph terendah ke tertinggi?",
+			"prompt": "Klausa apa yang mengurutkan nilai ph dari yang terkecil ke terbesar?",
 			"options": [
 				"GROUP BY ph ASC",
 				"WHERE ph ASC",
@@ -135,7 +135,7 @@ const BANK := {
 		},
 		{
 			"id": "bd-12",
-			"prompt": "Kueri perlu menghitung jumlah sumber air pada setiap lokasi. Klausa apa yang mengelompokkan baris berdasarkan lokasi?",
+			"prompt": "Klausa apa yang mengelompokkan baris berdasarkan id_lokasi?",
 			"options": [
 				"ORDER BY id_lokasi",
 				"WHERE id_lokasi",
@@ -147,7 +147,7 @@ const BANK := {
 		},
 		{
 			"id": "bd-13",
-			"prompt": "Setelah menghitung jumlah sumber air per lokasi, bagaimana memilih hanya lokasi dengan jumlah lebih dari lima?",
+			"prompt": "Setelah menghitung jumlah sumber_air per lokasi, klausa apa yang memilih lokasi dengan jumlah lebih dari 5?",
 			"options": [
 				"HAVING COUNT(*) > 5",
 				"WHERE COUNT(*) > 5",
@@ -159,7 +159,7 @@ const BANK := {
 		},
 		{
 			"id": "bd-14",
-			"prompt": "Kueri menggabungkan sumber_air dengan lokasi dan hanya membutuhkan sumber air yang memiliki pasangan lokasi cocok. JOIN apa yang sesuai?",
+			"prompt": "Query hanya perlu baris sumber_air yang memiliki pasangan di tabel lokasi. Jenis JOIN apa yang dipakai?",
 			"options": [
 				"LEFT JOIN",
 				"INNER JOIN",
@@ -171,7 +171,7 @@ const BANK := {
 		},
 		{
 			"id": "bd-15",
-			"prompt": "Kueri harus menampilkan semua lokasi, termasuk lokasi yang belum memiliki sumber air. JOIN apa yang tepat jika lokasi berada di sisi kiri?",
+			"prompt": "Query harus menampilkan semua lokasi, termasuk yang belum punya sumber_air. Jika lokasi ditulis di sebelah kiri, JOIN apa yang dipakai?",
 			"options": [
 				"INNER JOIN",
 				"RIGHT JOIN",
@@ -183,7 +183,7 @@ const BANK := {
 		},
 		{
 			"id": "bd-16",
-			"prompt": "Dalam sumber_air RIGHT JOIN lokasi, tabel mana yang seluruh barisnya dipertahankan?",
+			"prompt": "Pada query sumber_air RIGHT JOIN lokasi, semua baris dari tabel mana tetap ditampilkan?",
 			"options": [
 				"sumber_air",
 				"Kedua tabel saja yang cocok",
@@ -195,7 +195,7 @@ const BANK := {
 		},
 		{
 			"id": "bd-17",
-			"prompt": "Fungsi agregat apa yang menghitung banyak baris dalam tabel sumber_air?",
+			"prompt": "Fungsi SQL apa yang menghitung jumlah semua baris di sumber_air?",
 			"options": [
 				"COUNT(*)",
 				"SUM(*)",
@@ -207,7 +207,7 @@ const BANK := {
 		},
 		{
 			"id": "bd-18",
-			"prompt": "Kolom volume_liter berisi jumlah numerik. Fungsi apa yang menjumlahkan seluruh nilainya?",
+			"prompt": "Fungsi SQL apa yang menjumlahkan semua nilai pada kolom volume_liter?",
 			"options": [
 				"COUNT(volume_liter)",
 				"SUM(volume_liter)",
@@ -219,7 +219,7 @@ const BANK := {
 		},
 		{
 			"id": "bd-19",
-			"prompt": "Fungsi apa yang menghitung nilai ph rata-rata pada tabel hasil_pemeriksaan?",
+			"prompt": "Fungsi SQL apa yang menghitung rata-rata nilai ph?",
 			"options": [
 				"SUM(ph)",
 				"COUNT(ph)",
@@ -231,7 +231,7 @@ const BANK := {
 		},
 		{
 			"id": "bd-20",
-			"prompt": "Nama lokasi berulang pada tabel sumber_air. Kata kunci apa yang mengembalikan daftar nama tanpa duplikasi?",
+			"prompt": "Kata kunci apa yang menghilangkan nilai duplikat dari hasil query?",
 			"options": [
 				"UNIQUE ROW",
 				"GROUP ONLY",
@@ -243,7 +243,7 @@ const BANK := {
 		},
 		{
 			"id": "bd-21",
-			"prompt": "Nilai id_lokasi pada sebuah baris belum diketahui dan disimpan sebagai NULL. Kondisi SQL mana yang benar untuk mencari baris itu?",
+			"prompt": "Bagaimana mencari baris yang nilai id_lokasi-nya NULL?",
 			"options": [
 				"WHERE id_lokasi IS NULL",
 				"WHERE id_lokasi = NULL",
@@ -255,7 +255,7 @@ const BANK := {
 		},
 		{
 			"id": "bd-22",
-			"prompt": "Apa akibat umum NULL pada ekspresi ph > 6?",
+			"prompt": "Jika ph bernilai NULL, apa hasil perbandingan ph > 6?",
 			"options": [
 				"Ekspresi selalu bernilai benar",
 				"Hasil perbandingan tidak diketahui",
@@ -267,7 +267,7 @@ const BANK := {
 		},
 		{
 			"id": "bd-23",
-			"prompt": "Bagaimana memastikan id_lokasi pada sumber_air hanya merujuk ke lokasi yang benar-benar ada?",
+			"prompt": "Bagaimana memastikan sumber_air.id_lokasi hanya berisi ID yang ada di tabel lokasi?",
 			"options": [
 				"Mengurutkan id_lokasi",
 				"Membuat kolom bertipe teks",
@@ -279,7 +279,7 @@ const BANK := {
 		},
 		{
 			"id": "bd-24",
-			"prompt": "Kendala apa yang mencegah nilai ph berada di luar rentang 0 sampai 14?",
+			"prompt": "Kendala SQL apa yang membatasi ph agar tetap di antara 0 dan 14?",
 			"options": [
 				"UNIQUE",
 				"FOREIGN KEY",
@@ -291,7 +291,7 @@ const BANK := {
 		},
 		{
 			"id": "bd-25",
-			"prompt": "Kolom id_sumber harus selalu terisi. Properti kolom apa yang menolak nilai NULL?",
+			"prompt": "Atribut apa yang membuat kolom id_sumber tidak boleh berisi NULL?",
 			"options": [
 				"NOT NULL",
 				"DEFAULT NULL",
@@ -303,7 +303,7 @@ const BANK := {
 		},
 		{
 			"id": "bd-26",
-			"prompt": "Pencarian sering memfilter sumber_air berdasarkan id_lokasi. Apa manfaat utama membuat indeks pada kolom itu?",
+			"prompt": "Apa manfaat indeks pada kolom id_lokasi jika kolom itu sering dipakai untuk mencari data?",
 			"options": [
 				"Mengurangi ukuran tabel menjadi nol",
 				"Mempercepat pencarian yang sesuai",
@@ -315,7 +315,7 @@ const BANK := {
 		},
 		{
 			"id": "bd-27",
-			"prompt": "Apa biaya yang mungkin muncul jika indeks ditambahkan pada banyak kolom yang sering diperbarui?",
+			"prompt": "Apa dampak yang mungkin terjadi jika banyak indeks dibuat pada kolom yang sering berubah?",
 			"options": [
 				"Semua SELECT menjadi salah",
 				"Nilai NULL dihapus otomatis",
@@ -327,7 +327,7 @@ const BANK := {
 		},
 		{
 			"id": "bd-28",
-			"prompt": "Perintah CREATE TABLE termasuk kelompok perintah SQL apa?",
+			"prompt": "CREATE TABLE termasuk kelompok perintah SQL yang mana?",
 			"options": [
 				"DML",
 				"DCL",
@@ -339,7 +339,7 @@ const BANK := {
 		},
 		{
 			"id": "bd-29",
-			"prompt": "Perintah INSERT untuk menambahkan baris termasuk kelompok apa?",
+			"prompt": "INSERT termasuk kelompok perintah SQL yang mana?",
 			"options": [
 				"DML",
 				"DDL",
@@ -351,7 +351,7 @@ const BANK := {
 		},
 		{
 			"id": "bd-30",
-			"prompt": "Kolom ph menyimpan angka desimal yang memerlukan ketelitian tetap. Tipe data mana paling sesuai?",
+			"prompt": "Tipe data apa yang cocok untuk menyimpan angka ph dengan ketelitian desimal?",
 			"options": [
 				"VARCHAR",
 				"DECIMAL",
@@ -363,7 +363,7 @@ const BANK := {
 		},
 		{
 			"id": "bd-31",
-			"prompt": "Kolom nama pada tabel lokasi menyimpan teks dengan panjang bervariasi. Tipe data apa yang sesuai?",
+			"prompt": "Tipe data apa yang cocok untuk nama lokasi dengan panjang teks yang berbeda-beda?",
 			"options": [
 				"INTEGER",
 				"DATE",
@@ -375,7 +375,7 @@ const BANK := {
 		},
 		{
 			"id": "bd-32",
-			"prompt": "Untuk menghitung jumlah baris sumber_air yang memiliki nilai ph, fungsi mana menghitung hanya nilai ph yang bukan NULL?",
+			"prompt": "Fungsi apa yang menghitung hanya baris dengan nilai ph yang bukan NULL?",
 			"options": [
 				"COUNT(*)",
 				"SUM(ph)",
@@ -387,7 +387,7 @@ const BANK := {
 		},
 		{
 			"id": "bd-33",
-			"prompt": "Kueri memilih sumber air dengan ph lebih tinggi daripada rata-rata seluruh nilai ph. Teknik apa yang cocok untuk menghitung rata-rata di dalam kondisi?",
+			"prompt": "Bagaimana query dapat memilih sumber_air dengan ph di atas rata-rata semua nilai ph?",
 			"options": [
 				"Subquery yang menghasilkan AVG(ph)",
 				"ORDER BY yang menghitung rata-rata",
@@ -399,7 +399,7 @@ const BANK := {
 		},
 		{
 			"id": "bd-34",
-			"prompt": "Apa syarat umum agar subquery yang dipakai dengan operator = dapat digunakan sebagai satu nilai pembanding?",
+			"prompt": "Jika subquery dipakai dengan tanda =, berapa banyak nilai yang sebaiknya dihasilkan?",
 			"options": [
 				"Menghasilkan banyak kolom dan baris",
 				"Menghasilkan satu nilai skalar",
@@ -411,7 +411,7 @@ const BANK := {
 		},
 		{
 			"id": "bd-35",
-			"prompt": "Tabel sumber_air memiliki dua kolom dengan nama sama seperti kolom pada tabel lokasi setelah JOIN. Apa cara tepat menghindari ambiguitas?",
+			"prompt": "Setelah JOIN, dua tabel memiliki nama kolom yang sama. Bagaimana menulis nama kolom agar tidak rancu?",
 			"options": [
 				"Menghapus salah satu tabel",
 				"Menggunakan SELECT * saja",
@@ -423,7 +423,7 @@ const BANK := {
 		},
 		{
 			"id": "bd-36",
-			"prompt": "Tabel lokasi berisi id_lokasi sebagai primary key. Apa syarat nilai primary key?",
+			"prompt": "Nilai primary key harus memenuhi syarat apa?",
 			"options": [
 				"Boleh duplikat jika namanya sama",
 				"Boleh NULL bila belum diketahui",
@@ -435,7 +435,7 @@ const BANK := {
 		},
 		{
 			"id": "bd-37",
-			"prompt": "Nama lokasi harus berbeda untuk setiap lokasi. Kendala apa yang dapat menegakkan aturan itu selain primary key?",
+			"prompt": "Kendala apa yang memastikan setiap nama lokasi berbeda?",
 			"options": [
 				"UNIQUE",
 				"CHECK NOT NULL",
@@ -447,7 +447,7 @@ const BANK := {
 		},
 		{
 			"id": "bd-38",
-			"prompt": "Kueri menampilkan sumber_air dengan ph antara 6 dan 8, termasuk kedua batas. Kondisi mana yang tepat?",
+			"prompt": "Kondisi mana yang memilih ph dari 6 sampai 8, termasuk nilai 6 dan 8?",
 			"options": [
 				"ph > 6 AND ph < 8",
 				"ph >= 6 AND ph <= 8",
@@ -459,7 +459,7 @@ const BANK := {
 		},
 		{
 			"id": "bd-39",
-			"prompt": "Apa hasil penggunaan COUNT(DISTINCT id_lokasi) pada tabel sumber_air?",
+			"prompt": "COUNT(DISTINCT id_lokasi) menghitung apa?",
 			"options": [
 				"Jumlah seluruh kolom tabel",
 				"Jumlah baris dengan lokasi NULL saja",
@@ -471,7 +471,7 @@ const BANK := {
 		},
 		{
 			"id": "bd-40",
-			"prompt": "Kueri menampilkan nama lokasi dan jumlah sumber air untuk setiap lokasi. Mengapa nama lokasi biasanya dicantumkan pada GROUP BY?",
+			"prompt": "Jika query menampilkan nama lokasi dan jumlah sumber_air per lokasi, mengapa nama lokasi dicantumkan di GROUP BY?",
 			"options": [
 				"Agar hasil menjadi urut",
 				"Agar baris NULL berubah menjadi nol",
@@ -483,7 +483,7 @@ const BANK := {
 		},
 		{
 			"id": "bd-41",
-			"prompt": "Sebuah tabel pemeriksaan menyimpan tanggal pemeriksaan. Kolom SQL apa yang paling sesuai untuk menyimpan tanggal tanpa waktu?",
+			"prompt": "Tipe data apa yang menyimpan tanggal tanpa menyimpan jam?",
 			"options": [
 				"DATE",
 				"VARCHAR",
@@ -495,7 +495,7 @@ const BANK := {
 		},
 		{
 			"id": "bd-42",
-			"prompt": "Apa perbedaan utama DELETE FROM sumber_air dan DROP TABLE sumber_air?",
+			"prompt": "Apa perbedaan DELETE FROM sumber_air dan DROP TABLE sumber_air?",
 			"options": [
 				"Keduanya selalu hanya menghapus satu baris",
 				"DELETE menghapus data baris, DROP menghapus definisi tabel",
@@ -507,7 +507,7 @@ const BANK := {
 		},
 		{
 			"id": "bd-43",
-			"prompt": "Apa tujuan utama normalisasi dalam perancangan basis data relasional?",
+			"prompt": "Apa tujuan normalisasi tabel?",
 			"options": [
 				"Memperbanyak duplikasi agar kueri cepat",
 				"Menghilangkan seluruh foreign key",
@@ -519,7 +519,7 @@ const BANK := {
 		},
 		{
 			"id": "bd-44",
-			"prompt": "Dalam LEFT JOIN lokasi ke sumber_air, lokasi tanpa pasangan sumber akan memiliki nilai kolom sumber_air seperti apa?",
+			"prompt": "Pada LEFT JOIN lokasi dengan sumber_air, nilai kolom sumber_air seperti apa untuk lokasi yang tidak punya pasangan?",
 			"options": [
 				"Nol untuk semua kolom",
 				"Salinan lokasi sebelumnya",
@@ -531,7 +531,7 @@ const BANK := {
 		},
 		{
 			"id": "bd-45",
-			"prompt": "Kueri ingin menampilkan ph terendah dari tabel sumber_air. Fungsi agregat apa yang digunakan?",
+			"prompt": "Fungsi SQL apa yang mencari nilai ph paling kecil?",
 			"options": [
 				"MIN(ph)",
 				"MAX(ph)",
@@ -543,7 +543,7 @@ const BANK := {
 		},
 		{
 			"id": "bd-46",
-			"prompt": "Mengapa foreign key pada sumber_air.id_lokasi dapat membatasi penghapusan baris lokasi yang masih dirujuk?",
+			"prompt": "Mengapa foreign key dapat mencegah lokasi dihapus saat masih dirujuk oleh sumber_air?",
 			"options": [
 				"Foreign key selalu mengurutkan tabel",
 				"Kendala menjaga integritas referensial",
@@ -555,7 +555,7 @@ const BANK := {
 		},
 		{
 			"id": "bd-47",
-			"prompt": "Kueri perlu mengelompokkan sumber air per id_lokasi dan hanya menampilkan kelompok dengan nilai ph rata-rata di bawah 6. Klausa mana menyaring kelompok itu?",
+			"prompt": "Query mengelompokkan sumber_air berdasarkan id_lokasi. Klausa apa yang memilih kelompok dengan rata-rata ph di bawah 6?",
 			"options": [
 				"WHERE AVG(ph) < 6",
 				"ORDER BY AVG(ph) < 6",
@@ -567,7 +567,7 @@ const BANK := {
 		},
 		{
 			"id": "bd-48",
-			"prompt": "Apa keluaran SELECT DISTINCT id_lokasi dari tabel sumber_air jika beberapa baris memakai lokasi yang sama?",
+			"prompt": "Apa hasil SELECT DISTINCT id_lokasi jika beberapa baris memakai ID lokasi yang sama?",
 			"options": [
 				"Semua baris tetap berulang",
 				"Jumlah baris tiap lokasi",
@@ -579,7 +579,7 @@ const BANK := {
 		},
 		{
 			"id": "bd-49",
-			"prompt": "Nilai ph tidak boleh kurang dari 0. Kendala tabel mana yang paling tepat untuk aturan ini?",
+			"prompt": "Kendala apa yang memastikan nilai ph tidak kurang dari 0?",
 			"options": [
 				"CHECK (ph >= 0)",
 				"UNIQUE (ph)",
@@ -591,7 +591,7 @@ const BANK := {
 		},
 		{
 			"id": "bd-50",
-			"prompt": "Sebuah tabel lokasi memiliki id_lokasi sebagai kunci utama. Apa alasan memilih ID daripada nama_lokasi sebagai kunci?",
+			"prompt": "Mengapa id_lokasi biasanya lebih baik sebagai primary key daripada nama_lokasi?",
 			"options": [
 				"Nama tidak pernah dapat dicari",
 				"ID stabil dan tidak bergantung pada perubahan nama",
@@ -605,7 +605,7 @@ const BANK := {
 	"Sistem Operasi": [
 		{
 			"id": "so-01",
-			"prompt": "Proses yang baru dibuat dan belum masuk antrean siap berada pada keadaan apa?",
+			"prompt": "Proses yang baru dibuat dan belum siap dijalankan berada pada keadaan apa?",
 			"options": [
 				"New",
 				"Ready",
@@ -617,7 +617,7 @@ const BANK := {
 		},
 		{
 			"id": "so-02",
-			"prompt": "Proses yang menunggu giliran CPU dan dapat segera dijadwalkan berada pada keadaan apa?",
+			"prompt": "Proses yang siap memakai CPU dan sedang menunggu giliran berada pada keadaan apa?",
 			"options": [
 				"Waiting",
 				"Ready",
@@ -629,7 +629,7 @@ const BANK := {
 		},
 		{
 			"id": "so-03",
-			"prompt": "Proses yang sedang menjalankan instruksi pada CPU berada pada keadaan apa?",
+			"prompt": "Proses yang sedang menjalankan instruksi di CPU berada pada keadaan apa?",
 			"options": [
 				"Ready",
 				"Waiting",
@@ -641,7 +641,7 @@ const BANK := {
 		},
 		{
 			"id": "so-04",
-			"prompt": "Proses pengendali mesin yang menunggu hasil operasi disk berada pada keadaan apa?",
+			"prompt": "Proses yang menunggu operasi disk selesai berada pada keadaan apa?",
 			"options": [
 				"Ready",
 				"Running",
@@ -653,7 +653,7 @@ const BANK := {
 		},
 		{
 			"id": "so-05",
-			"prompt": "Apa yang terjadi ketika proses menyelesaikan eksekusinya secara normal?",
+			"prompt": "Keadaan apa yang dicapai proses setelah selesai berjalan?",
 			"options": [
 				"Berpindah ke Terminated",
 				"Berpindah ke Ready",
@@ -665,7 +665,7 @@ const BANK := {
 		},
 		{
 			"id": "so-06",
-			"prompt": "Proses Ready yang dipilih penjadwal untuk memakai CPU mengalami transisi ke keadaan apa?",
+			"prompt": "Proses Ready yang dipilih untuk memakai CPU berpindah ke keadaan apa?",
 			"options": [
 				"Waiting",
 				"Running",
@@ -677,7 +677,7 @@ const BANK := {
 		},
 		{
 			"id": "so-07",
-			"prompt": "Apa transisi umum ketika proses Running meminta operasi I/O yang belum selesai?",
+			"prompt": "Jika proses Running meminta I/O dan harus menunggu, ke keadaan apa proses berpindah?",
 			"options": [
 				"Running ke New",
 				"Running ke Terminated",
@@ -689,7 +689,7 @@ const BANK := {
 		},
 		{
 			"id": "so-08",
-			"prompt": "Apa transisi proses ketika operasi I/O yang ditunggunya selesai?",
+			"prompt": "Jika operasi I/O selesai, proses berpindah dari Waiting ke keadaan apa?",
 			"options": [
 				"Waiting ke Terminated",
 				"Waiting ke Running",
@@ -701,7 +701,7 @@ const BANK := {
 		},
 		{
 			"id": "so-09",
-			"prompt": "Informasi apa yang lazim disimpan dalam PCB untuk melanjutkan proses setelah jeda?",
+			"prompt": "Informasi apa yang disimpan di PCB agar proses bisa dilanjutkan setelah berhenti sementara?",
 			"options": [
 				"Nilai register dan program counter",
 				"Isi seluruh berkas disk",
@@ -713,7 +713,7 @@ const BANK := {
 		},
 		{
 			"id": "so-10",
-			"prompt": "Apa fungsi utama dispatcher dalam sistem operasi?",
+			"prompt": "Apa tugas dispatcher saat proses akan memakai CPU?",
 			"options": [
 				"Memilih proses baru untuk antrean disk",
 				"Memberikan kendali CPU kepada proses terpilih",
@@ -725,7 +725,7 @@ const BANK := {
 		},
 		{
 			"id": "so-11",
-			"prompt": "Penjadwalan FCFS memilih proses berdasarkan prinsip apa?",
+			"prompt": "FCFS memilih proses berdasarkan apa?",
 			"options": [
 				"Waktu eksekusi tersingkat",
 				"Prioritas paling rendah",
@@ -737,7 +737,7 @@ const BANK := {
 		},
 		{
 			"id": "so-12",
-			"prompt": "Dalam penjadwalan SJF non-preemptive, proses mana yang dipilih berikutnya?",
+			"prompt": "Pada SJF non-preemptive, proses mana yang dipilih lebih dulu?",
 			"options": [
 				"Proses yang terakhir datang",
 				"Proses dengan prioritas terendah",
@@ -749,7 +749,7 @@ const BANK := {
 		},
 		{
 			"id": "so-13",
-			"prompt": "Apa ciri utama penjadwalan Round Robin?",
+			"prompt": "Bagaimana proses mendapat giliran CPU pada Round Robin?",
 			"options": [
 				"Setiap proses mendapat jatah CPU bergiliran",
 				"Proses dijalankan menurut urutan selesai I/O",
@@ -761,7 +761,7 @@ const BANK := {
 		},
 		{
 			"id": "so-14",
-			"prompt": "Apa risiko jika penjadwalan prioritas selalu mendahulukan proses berprioritas tinggi?",
+			"prompt": "Apa akibatnya jika proses berprioritas tinggi selalu didahulukan?",
 			"options": [
 				"Semua proses selesai bersamaan",
 				"Proses berprioritas rendah dapat mengalami starvation",
@@ -785,7 +785,7 @@ const BANK := {
 		},
 		{
 			"id": "so-16",
-			"prompt": "Apa yang menjadi ciri penjadwalan non-preemptive?",
+			"prompt": "Apa yang terjadi pada proses dalam penjadwalan non-preemptive?",
 			"options": [
 				"CPU berpindah setiap satu instruksi",
 				"Semua proses berjalan serentak pada satu inti",
@@ -797,7 +797,7 @@ const BANK := {
 		},
 		{
 			"id": "so-17",
-			"prompt": "Dalam Round Robin, apa yang terjadi ketika jatah waktu proses habis sementara proses belum selesai?",
+			"prompt": "Pada Round Robin, ke mana proses kembali jika jatah waktunya habis sebelum selesai?",
 			"options": [
 				"Proses dipindah ke akhir antrean siap",
 				"Proses langsung dihapus",
@@ -809,7 +809,7 @@ const BANK := {
 		},
 		{
 			"id": "so-18",
-			"prompt": "Apa dampak umum time quantum yang terlalu kecil pada Round Robin?",
+			"prompt": "Apa dampak time quantum yang terlalu singkat pada Round Robin?",
 			"options": [
 				"Waktu tunggu semua proses menjadi nol",
 				"Context switch menjadi lebih sering",
@@ -821,7 +821,7 @@ const BANK := {
 		},
 		{
 			"id": "so-19",
-			"prompt": "Apa yang dimaksud context switch?",
+			"prompt": "Apa yang terjadi saat context switch?",
 			"options": [
 				"Menyalin berkas dari disk ke printer",
 				"Mengubah proses menjadi thread baru",
@@ -833,7 +833,7 @@ const BANK := {
 		},
 		{
 			"id": "so-20",
-			"prompt": "Pernyataan mana yang tepat tentang thread dan proses?",
+			"prompt": "Bagaimana thread dalam satu proses biasanya menggunakan ruang alamat?",
 			"options": [
 				"Thread selalu memiliki ruang alamat terpisah dari proses",
 				"Proses tidak dapat memiliki lebih dari satu thread",
@@ -845,7 +845,7 @@ const BANK := {
 		},
 		{
 			"id": "so-21",
-			"prompt": "Mengapa beberapa thread dalam pengendali pabrik perlu sinkronisasi?",
+			"prompt": "Mengapa thread yang memakai data bersama perlu sinkronisasi?",
 			"options": [
 				"Agar akses bersama ke data berlangsung terkoordinasi",
 				"Agar setiap thread memakai CPU khusus",
@@ -857,7 +857,7 @@ const BANK := {
 		},
 		{
 			"id": "so-22",
-			"prompt": "Apa tujuan utama mutual exclusion pada bagian kritis?",
+			"prompt": "Apa tujuan mutual exclusion pada bagian kritis?",
 			"options": [
 				"Membuat semua proses berjalan paralel",
 				"Membatasi akses bersamaan ke bagian kritis",
@@ -869,7 +869,7 @@ const BANK := {
 		},
 		{
 			"id": "so-23",
-			"prompt": "Bagian kode yang mengakses data bersama dan memerlukan pengendalian akses disebut apa?",
+			"prompt": "Apa nama bagian kode yang memakai data bersama dan harus mengatur akses?",
 			"options": [
 				"Antrean siap",
 				"Program counter",
@@ -881,7 +881,7 @@ const BANK := {
 		},
 		{
 			"id": "so-24",
-			"prompt": "Operasi semaphore wait biasanya digunakan untuk apa?",
+			"prompt": "Apa yang dilakukan operasi wait pada semaphore?",
 			"options": [
 				"Mengakhiri semua proses yang menunggu",
 				"Menggandakan nilai semaphore tanpa syarat",
@@ -893,7 +893,7 @@ const BANK := {
 		},
 		{
 			"id": "so-25",
-			"prompt": "Untuk apa mutex paling umum digunakan?",
+			"prompt": "Apa kegunaan mutex?",
 			"options": [
 				"Melindungi bagian kritis dengan kepemilikan kunci eksklusif",
 				"Menyimpan halaman memori ke disk",
@@ -905,7 +905,7 @@ const BANK := {
 		},
 		{
 			"id": "so-26",
-			"prompt": "Kondisi apa yang menjelaskan race condition?",
+			"prompt": "Kapan race condition dapat terjadi?",
 			"options": [
 				"Proses selalu berjalan sesuai urutan kedatangan",
 				"Hasil bergantung pada urutan atau waktu akses bersamaan ke data",
@@ -917,7 +917,7 @@ const BANK := {
 		},
 		{
 			"id": "so-27",
-			"prompt": "Apa syarat Coffman yang berarti sumber daya hanya dapat dipakai satu proses pada satu waktu?",
+			"prompt": "Apa arti syarat mutual exclusion dalam deadlock?",
 			"options": [
 				"Hold and wait",
 				"Circular wait",
@@ -929,7 +929,7 @@ const BANK := {
 		},
 		{
 			"id": "so-28",
-			"prompt": "Apa arti syarat hold and wait dalam deadlock?",
+			"prompt": "Apa arti hold and wait dalam deadlock?",
 			"options": [
 				"Proses melepaskan semua sumber daya sebelum meminta lagi",
 				"Sumber daya dapat dipakai banyak proses sekaligus",
@@ -941,7 +941,7 @@ const BANK := {
 		},
 		{
 			"id": "so-29",
-			"prompt": "Apa arti syarat no preemption dalam deadlock?",
+			"prompt": "Apa arti no preemption dalam deadlock?",
 			"options": [
 				"Sumber daya tidak dapat diambil paksa; proses harus melepasnya sendiri",
 				"Setiap proses harus menunggu dalam lingkaran",
@@ -953,31 +953,31 @@ const BANK := {
 		},
 		{
 			"id": "so-30",
-			"prompt": "Kapan syarat circular wait terpenuhi?",
+			"prompt": "Deadlock terjadi saat proses saling menunggu. Kapan circular wait terjadi?",
 			"options": [
-				"Semua proses meminta CPU secara berurutan",
-				"Ada rantai proses melingkar yang masing-masing menunggu sumber daya proses berikutnya",
-				"Semua proses berada dalam keadaan Ready",
-				"Setiap proses melepaskan sumber daya sebelum meminta"
+				"Semua proses menunggu CPU",
+				"Proses membentuk lingkaran dan saling menunggu sumber daya",
+				"Semua proses siap berjalan",
+				"Proses melepaskan semua sumber daya"
 			],
 			"answer": 1,
-			"explain": "Circular wait membentuk siklus: setiap proses menunggu sumber daya yang dipegang proses lain dalam rantai tersebut."
+			"explain": "Circular wait berarti proses-proses membentuk lingkaran dan saling menunggu sumber daya."
 		},
 		{
 			"id": "so-31",
-			"prompt": "Apa pembeda umum starvation dari deadlock?",
+			"prompt": "Apa bedanya starvation dan deadlock?",
 			"options": [
-				"Starvation hanya terjadi pada sistem berkas",
-				"Starvation selalu menghentikan seluruh CPU",
-				"Starvation menunda proses tanpa batas sementara sistem lain mungkin tetap berjalan",
-				"Starvation berarti proses sudah Terminated"
+				"Starvation hanya terjadi pada berkas",
+				"Starvation menghentikan seluruh komputer",
+				"Satu proses terus tertunda, tetapi proses lain masih bisa berjalan",
+				"Starvation berarti proses sudah selesai"
 			],
 			"answer": 2,
-			"explain": "Starvation adalah penundaan berkepanjangan pada proses tertentu, meskipun proses lain masih dapat membuat kemajuan."
+			"explain": "Starvation membuat satu proses menunggu sangat lama. Proses lain masih dapat berjalan."
 		},
 		{
 			"id": "so-32",
-			"prompt": "Apa fungsi utama paging dalam manajemen memori?",
+			"prompt": "Apa yang dilakukan paging pada memori?",
 			"options": [
 				"Mengurutkan proses berdasarkan prioritas",
 				"Menyimpan berkas menurut nama",
@@ -989,7 +989,7 @@ const BANK := {
 		},
 		{
 			"id": "so-33",
-			"prompt": "Apa ciri segmentasi memori?",
+			"prompt": "Bagaimana segmentasi membagi memori program?",
 			"options": [
 				"Membagi program menjadi bagian logis dengan ukuran yang dapat berbeda",
 				"Membagi semua data menjadi sektor disk sama besar",
@@ -1001,15 +1001,15 @@ const BANK := {
 		},
 		{
 			"id": "so-34",
-			"prompt": "Apa manfaat utama memori virtual?",
+			"prompt": "Apa manfaat memori virtual?",
 			"options": [
-				"Menghilangkan kebutuhan terhadap memori utama",
-				"Memungkinkan proses menggunakan ruang alamat yang lebih besar daripada memori fisik tersedia",
-				"Menjamin semua proses berjalan tanpa page fault",
-				"Mengganti seluruh fungsi sistem berkas"
+				"Tidak perlu memakai RAM",
+				"Program dapat memakai ruang memori lebih besar daripada RAM yang tersedia",
+				"Page fault tidak mungkin terjadi",
+				"Sistem berkas tidak diperlukan"
 			],
 			"answer": 1,
-			"explain": "Memori virtual memberi proses ruang alamat logis yang dapat melebihi kapasitas RAM dengan memanfaatkan penyimpanan sekunder."
+			"explain": "Memori virtual membantu program memakai ruang alamat yang lebih besar dari RAM."
 		},
 		{
 			"id": "so-35",
@@ -1025,7 +1025,7 @@ const BANK := {
 		},
 		{
 			"id": "so-36",
-			"prompt": "Apa yang dimaksud swapping?",
+			"prompt": "Apa yang dimaksud dengan swapping?",
 			"options": [
 				"Mengganti nama dua berkas",
 				"Menukar urutan prioritas proses",
@@ -1037,15 +1037,15 @@ const BANK := {
 		},
 		{
 			"id": "so-37",
-			"prompt": "Apa penyebab fragmentasi internal pada alokasi memori berukuran tetap?",
+			"prompt": "Kapan terjadi fragmentasi internal?",
 			"options": [
-				"Ruang teralokasi lebih besar daripada kebutuhan sehingga sebagian ruang di dalamnya terbuang",
-				"Ruang bebas tersebar di banyak celah kecil di antara blok terpakai",
-				"Semua halaman proses berada di disk",
-				"Proses tidak memiliki ruang alamat"
+				"Blok memori lebih besar dari kebutuhan, sehingga sebagian ruang di dalamnya terbuang",
+				"Ruang kosong tersebar di antara blok memori",
+				"Semua halaman program berada di disk",
+				"Program tidak memiliki alamat memori"
 			],
 			"answer": 0,
-			"explain": "Fragmentasi internal adalah ruang terbuang di dalam blok yang sudah dialokasikan karena ukuran blok melebihi kebutuhan."
+			"explain": "Fragmentasi internal adalah ruang kosong yang tersisa di dalam blok memori yang sudah diberikan."
 		},
 		{
 			"id": "so-38",
@@ -1061,7 +1061,7 @@ const BANK := {
 		},
 		{
 			"id": "so-39",
-			"prompt": "Apa fungsi sistem berkas pada sistem operasi?",
+			"prompt": "Apa tugas sistem berkas?",
 			"options": [
 				"Memilih proses yang memakai CPU",
 				"Menerjemahkan instruksi aplikasi",
@@ -1073,43 +1073,43 @@ const BANK := {
 		},
 		{
 			"id": "so-40",
-			"prompt": "Apa tujuan buffering pada operasi I/O?",
+			"prompt": "Mengapa sistem operasi memakai buffer saat memindahkan data?",
 			"options": [
-				"Meniadakan pengendali perangkat",
-				"Membuat semua perangkat memiliki kecepatan sama",
-				"Mencegah aplikasi mengakses berkas",
-				"Menampung data sementara untuk mengatasi perbedaan laju atau waktu transfer"
+				"Untuk menghapus perangkat",
+				"Untuk menyamakan kecepatan semua perangkat",
+				"Untuk mencegah aplikasi membuka berkas",
+				"Untuk menampung data sementara saat kecepatan perangkat berbeda"
 			],
 			"answer": 3,
-			"explain": "Buffer menampung data sementara agar komponen dengan laju transfer berbeda dapat bertukar data secara lebih teratur."
+			"explain": "Buffer menampung data sementara saat perangkat memiliki kecepatan berbeda."
 		},
 		{
 			"id": "so-41",
-			"prompt": "Mengapa instruksi istimewa dibatasi pada kernel mode?",
+			"prompt": "Mengapa hanya sistem operasi yang boleh menjalankan instruksi khusus dalam kernel mode?",
 			"options": [
-				"Untuk melindungi sistem dan perangkat dari akses langsung yang tidak terkendali",
-				"Untuk membuat aplikasi tidak dapat memakai CPU",
-				"Untuk menghapus kebutuhan terhadap system call",
-				"Untuk mencegah sistem operasi mengakses memori"
+				"Agar aplikasi tidak merusak sistem atau perangkat",
+				"Agar aplikasi tidak dapat memakai CPU",
+				"Agar system call tidak dibutuhkan",
+				"Agar sistem operasi tidak dapat memakai memori"
 			],
 			"answer": 0,
-			"explain": "Kernel mode memberi hak istimewa kepada sistem operasi, sedangkan pembatasan melindungi sumber daya dari aplikasi yang berjalan di user mode."
+			"explain": "Pembatasan kernel mode melindungi sistem dan perangkat dari aplikasi."
 		},
 		{
 			"id": "so-42",
-			"prompt": "Apa karakteristik utama user mode?",
+			"prompt": "Apa batasan aplikasi yang berjalan dalam user mode?",
 			"options": [
-				"Aplikasi memiliki kendali penuh atas perangkat keras",
-				"Aplikasi berjalan dengan hak terbatas dan meminta layanan melalui sistem operasi",
-				"Aplikasi dapat mengubah tabel halaman kernel tanpa izin",
-				"Aplikasi selalu berjalan lebih cepat daripada kernel"
+				"Aplikasi mengendalikan semua perangkat",
+				"Hak aplikasi terbatas; layanan khusus diminta lewat sistem operasi",
+				"Aplikasi bebas mengubah data kernel",
+				"Aplikasi selalu lebih cepat dari sistem operasi"
 			],
 			"answer": 1,
-			"explain": "User mode membatasi hak aplikasi agar tidak dapat menjalankan operasi istimewa secara langsung."
+			"explain": "User mode membatasi akses aplikasi. Aplikasi meminta layanan khusus melalui sistem operasi."
 		},
 		{
 			"id": "so-43",
-			"prompt": "Apa yang dimaksud system call?",
+			"prompt": "Apa yang diminta program lewat system call?",
 			"options": [
 				"Panggilan fungsi yang hanya menghubungkan dua berkas",
 				"Sinyal perangkat keras untuk mematikan CPU",
@@ -1121,7 +1121,7 @@ const BANK := {
 		},
 		{
 			"id": "so-44",
-			"prompt": "Pengendali mesin meminta sistem operasi membuka berkas konfigurasi. Mekanisme standar yang digunakan program adalah apa?",
+			"prompt": "Jika program perlu membuka berkas, mekanisme apa yang digunakan untuk meminta layanan sistem operasi?",
 			"options": [
 				"Mengubah status CPU menjadi Terminated",
 				"Menulis langsung ke sektor disk tanpa izin",
@@ -1133,31 +1133,31 @@ const BANK := {
 		},
 		{
 			"id": "so-45",
-			"prompt": "Apa ciri multiprogramming?",
+			"prompt": "Apa yang dilakukan sistem operasi dalam multiprogramming?",
 			"options": [
-				"Beberapa program disimpan di memori agar CPU dapat beralih saat program menunggu I/O",
-				"Satu program memakai seluruh CPU sampai komputer dimatikan",
-				"Setiap program harus memakai satu CPU tersendiri",
-				"Program dijalankan hanya setelah semua I/O selesai"
+				"Menyimpan beberapa program di memori dan menjalankan program lain saat satu program menunggu I/O",
+				"Menjalankan satu program sampai komputer dimatikan",
+				"Memberi setiap program CPU sendiri",
+				"Menunggu semua I/O selesai sebelum menjalankan program"
 			],
 			"answer": 0,
-			"explain": "Multiprogramming menjaga beberapa program di memori dan beralih ke program lain saat program aktif menunggu, sehingga utilisasi CPU meningkat."
+			"explain": "Saat satu program menunggu I/O, CPU dapat menjalankan program lain yang sudah ada di memori."
 		},
 		{
 			"id": "so-46",
-			"prompt": "Apa tujuan utama multitasking pada sistem interaktif?",
+			"prompt": "Apa tujuan multitasking?",
 			"options": [
-				"Menjalankan hanya satu aplikasi dalam satu sesi",
-				"Memberi kesan beberapa tugas berjalan bersamaan melalui pembagian waktu CPU",
-				"Menghilangkan pergantian konteks",
-				"Menjamin setiap proses memakai seluruh CPU"
+				"Menjalankan hanya satu aplikasi",
+				"Membagi waktu CPU agar beberapa tugas terasa berjalan bersamaan",
+				"Menghilangkan pergantian proses",
+				"Memberi seluruh CPU ke setiap proses"
 			],
 			"answer": 1,
-			"explain": "Multitasking membagi waktu CPU di antara beberapa tugas agar sistem responsif dan tugas tampak berjalan serentak."
+			"explain": "Multitasking membagi waktu CPU di antara beberapa tugas agar komputer dapat merespons semuanya."
 		},
 		{
 			"id": "so-47",
-			"prompt": "Mesin berhenti merespons karena dua proses masing-masing menahan satu sumber daya dan menunggu sumber daya milik proses lain. Keadaan ini paling tepat disebut apa?",
+			"prompt": "Dua proses saling menunggu resource yang sedang dipegang satu sama lain. Keadaan ini disebut apa?",
 			"options": [
 				"Starvation",
 				"Page fault",
@@ -1169,7 +1169,7 @@ const BANK := {
 		},
 		{
 			"id": "so-48",
-			"prompt": "Apa pendekatan yang dapat mengurangi starvation pada penjadwalan prioritas?",
+			"prompt": "Bagaimana mencegah proses berprioritas rendah terus menunggu tanpa giliran?",
 			"options": [
 				"Mematikan semua proses berprioritas rendah",
 				"Menghapus antrean siap secara berkala",
@@ -1181,19 +1181,19 @@ const BANK := {
 		},
 		{
 			"id": "so-49",
-			"prompt": "Apa hubungan umum antara PCB dan context switch?",
+			"prompt": "Apa hubungan PCB dengan context switch (pergantian proses)?",
 			"options": [
-				"PCB menyimpan konteks proses yang disimpan atau dipulihkan saat context switch",
-				"PCB mengubah data proses menjadi berkas saat context switch",
+				"PCB menyimpan informasi proses agar dapat dihentikan sementara dan dilanjutkan lagi",
+				"PCB mengubah proses menjadi berkas",
 				"PCB mencegah CPU berganti proses",
-				"PCB hanya menyimpan isi halaman disk"
+				"PCB hanya menyimpan data di disk"
 			],
 			"answer": 0,
-			"explain": "Sistem operasi menyimpan dan memulihkan konteks proses melalui informasi yang dicatat dalam PCB saat context switch."
+			"explain": "Saat proses berganti, sistem operasi menyimpan informasi proses di PCB agar dapat dilanjutkan lagi."
 		},
 		{
 			"id": "so-50",
-			"prompt": "Pada paging, apa peran page table?",
+			"prompt": "Apa tugas page table dalam paging?",
 			"options": [
 				"Menentukan urutan kedatangan proses",
 				"Memetakan nomor page virtual ke frame fisik",
@@ -1207,7 +1207,7 @@ const BANK := {
 	"Kriptografi": [
 		{
 			"id": "kr-01",
-			"prompt": "Pada Caesar cipher dengan pergeseran tiga huruf ke depan, kata KRIPTO dienkripsi menjadi...",
+			"prompt": "Jika Caesar cipher menggeser setiap huruf 3 langkah ke depan, menjadi apa kata KRIPTO?",
 			"options": [
 				"MULSWR",
 				"NULSWR",
@@ -1219,7 +1219,7 @@ const BANK := {
 		},
 		{
 			"id": "kr-02",
-			"prompt": "Kata BELAJAR dienkripsi dengan Caesar cipher yang menggeser empat huruf ke depan. Hasilnya adalah...",
+			"prompt": "Kata BELAJAR digeser 4 huruf ke depan dengan Caesar cipher. Apa hasilnya?",
 			"options": [
 				"EIPENEV",
 				"FIPENEV",
@@ -1231,7 +1231,7 @@ const BANK := {
 		},
 		{
 			"id": "kr-03",
-			"prompt": "Teks VHODPDW adalah hasil enkripsi Caesar dengan pergeseran tiga huruf ke depan. Teks aslinya adalah...",
+			"prompt": "Teks VHODPDW dibuat dengan menggeser huruf 3 langkah ke depan. Apa teks aslinya?",
 			"options": [
 				"SELAMAT",
 				"SELAMAP",
@@ -1243,7 +1243,7 @@ const BANK := {
 		},
 		{
 			"id": "kr-04",
-			"prompt": "Berapa banyak kunci pergeseran berbeda yang bermakna pada Caesar cipher alfabet Latin 26 huruf jika pergeseran nol diabaikan?",
+			"prompt": "Berapa kunci pergeseran Caesar yang berbeda jika pergeseran 0 tidak dihitung?",
 			"options": [
 				"52 kunci",
 				"676 kunci",
@@ -1255,19 +1255,19 @@ const BANK := {
 		},
 		{
 			"id": "kr-05",
-			"prompt": "Berapa banyak kemungkinan kunci pada substitution cipher yang memetakan seluruh 26 huruf alfabet secara acak?",
+			"prompt": "Sandi substitusi mengganti huruf dengan huruf lain. Apa yang dibutuhkan untuk membaca pesannya?",
 			"options": [
-				"25 faktorial",
-				"26 pangkat 26",
-				"2 pangkat 26",
-				"26 faktorial"
+				"Aturan penggantian huruf (kunci)",
+				"Nilai hash pesan",
+				"Alamat server",
+				"Nama berkas"
 			],
-			"answer": 3,
-			"explain": "Kuncinya adalah permutasi dari 26 huruf, sehingga jumlah kemungkinannya 26 faktorial."
+			"answer": 0,
+			"explain": "Kunci berisi aturan huruf pengganti yang dipakai untuk membaca teks sandi."
 		},
 		{
 			"id": "kr-06",
-			"prompt": "Teknik yang paling efektif membongkar substitution cipher pada teks panjang berbahasa alami adalah...",
+			"prompt": "Cara apa yang paling membantu membongkar substitution cipher pada teks panjang?",
 			"options": [
 				"Membaca header berkas ciphertext",
 				"Analisis frekuensi kemunculan huruf",
@@ -1279,7 +1279,7 @@ const BANK := {
 		},
 		{
 			"id": "kr-07",
-			"prompt": "Ciri utama cipher transposisi adalah...",
+			"prompt": "Apa yang diubah oleh cipher transposisi saat mengenkripsi pesan?",
 			"options": [
 				"Panjang pesan selalu bertambah",
 				"Kuncinya selalu bilangan prima",
@@ -1291,7 +1291,7 @@ const BANK := {
 		},
 		{
 			"id": "kr-08",
-			"prompt": "Kelemahan cipher transposisi murni terhadap analisis frekuensi adalah...",
+			"prompt": "Mengapa analisis frekuensi masih dapat membantu membongkar cipher transposisi?",
 			"options": [
 				"Sebaran frekuensi huruf asli tetap terlihat pada ciphertext",
 				"Ciphertext selalu lebih panjang dari plaintext",
@@ -1303,7 +1303,7 @@ const BANK := {
 		},
 		{
 			"id": "kr-09",
-			"prompt": "Dengan A bernilai 0, plaintext RAHASIA dienkripsi memakai Vigenere berkunci KUNCI. Ciphertext yang dihasilkan adalah...",
+			"prompt": "Dengan A=0, enkripsi RAHASIA memakai Vigenere dan kunci KUNCI. Apa ciphertext-nya?",
 			"options": [
 				"BVUCASU",
 				"BUUCASV",
@@ -1315,7 +1315,7 @@ const BANK := {
 		},
 		{
 			"id": "kr-10",
-			"prompt": "Mengapa Vigenere klasik melemah jika kata kuncinya pendek dan diulang?",
+			"prompt": "Mengapa kunci Vigenere yang pendek dan diulang membuat pesan lebih mudah dianalisis?",
 			"options": [
 				"Kunci menjadi terlalu panjang untuk disimpan",
 				"Setiap huruf memakai pergeseran yang sama",
@@ -1327,7 +1327,7 @@ const BANK := {
 		},
 		{
 			"id": "kr-11",
-			"prompt": "Pada cipher polialfabetik seperti Vigenere, satu huruf plaintext yang sama...",
+			"prompt": "Pada cipher Vigenere, apa yang bisa terjadi pada dua huruf plaintext yang sama?",
 			"options": [
 				"Tidak pernah ikut dienkripsi",
 				"Selalu dihapus dari ciphertext",
@@ -1339,7 +1339,7 @@ const BANK := {
 		},
 		{
 			"id": "kr-12",
-			"prompt": "Enkripsi simetris berarti...",
+			"prompt": "Apa arti enkripsi simetris?",
 			"options": [
 				"Prosesnya sama sekali tidak memakai kunci",
 				"Kunci hanya dipegang oleh penerima",
@@ -1351,7 +1351,7 @@ const BANK := {
 		},
 		{
 			"id": "kr-13",
-			"prompt": "Masalah utama kriptografi simetris pada jaringan dengan banyak pengguna adalah...",
+			"prompt": "Apa masalah utama saat banyak orang memakai enkripsi simetris?",
 			"options": [
 				"Kebutuhan mendistribusikan kunci rahasia ke setiap pasangan pihak",
 				"Terlalu lambat untuk berkas biner",
@@ -1363,7 +1363,7 @@ const BANK := {
 		},
 		{
 			"id": "kr-14",
-			"prompt": "Jika 10 pengguna berkomunikasi berpasangan dengan enkripsi simetris dan setiap pasangan memakai kunci berbeda, berapa kunci yang dibutuhkan?",
+			"prompt": "Jika 10 orang perlu berkomunikasi berpasangan dan tiap pasangan punya kunci sendiri, berapa kunci yang diperlukan?",
 			"options": [
 				"100 kunci",
 				"45 kunci",
@@ -1375,7 +1375,7 @@ const BANK := {
 		},
 		{
 			"id": "kr-15",
-			"prompt": "Agar hanya Rani yang dapat membaca pesan, pengirim mengenkripsinya dengan...",
+			"prompt": "Agar hanya Rani yang dapat membaca pesan, kunci apa yang digunakan untuk mengenkripsinya?",
 			"options": [
 				"Kunci publik pengirim",
 				"Kunci publik Rani",
@@ -1387,7 +1387,7 @@ const BANK := {
 		},
 		{
 			"id": "kr-16",
-			"prompt": "Mengapa kunci privat tidak boleh dibagikan kepada siapa pun?",
+			"prompt": "Mengapa kunci privat harus dirahasiakan?",
 			"options": [
 				"Kunci itu hanya berlaku pada cipher simetris",
 				"Kunci itu otomatis kedaluwarsa setiap jam",
@@ -1399,7 +1399,7 @@ const BANK := {
 		},
 		{
 			"id": "kr-17",
-			"prompt": "Pada skema hibrida seperti TLS, kriptografi asimetris terutama dipakai untuk...",
+			"prompt": "Dalam TLS, untuk apa kriptografi asimetris terutama digunakan?",
 			"options": [
 				"Menghitung hash dari password pengguna",
 				"Memampatkan data sebelum dikirim",
@@ -1411,7 +1411,7 @@ const BANK := {
 		},
 		{
 			"id": "kr-18",
-			"prompt": "Sifat deterministik pada fungsi hash berarti...",
+			"prompt": "Apa arti fungsi hash bersifat deterministik?",
 			"options": [
 				"Masukan berbeda pasti menghasilkan digest berbeda",
 				"Digest dapat dikembalikan menjadi masukan",
@@ -1423,7 +1423,7 @@ const BANK := {
 		},
 		{
 			"id": "kr-19",
-			"prompt": "Sifat satu arah pada fungsi hash berarti...",
+			"prompt": "Apa arti fungsi hash bersifat satu arah?",
 			"options": [
 				"Digest tidak boleh disimpan",
 				"Hash hanya berlaku untuk satu berkas",
@@ -1435,7 +1435,7 @@ const BANK := {
 		},
 		{
 			"id": "kr-20",
-			"prompt": "Efek avalanche pada fungsi hash terlihat ketika...",
+			"prompt": "Apa yang terjadi pada hasil hash jika satu bit input diubah?",
 			"options": [
 				"Hanya bit terakhir digest yang berubah",
 				"Panjang digest bertambah setiap perubahan",
@@ -1447,7 +1447,7 @@ const BANK := {
 		},
 		{
 			"id": "kr-21",
-			"prompt": "Keluaran fungsi hash kriptografis memiliki panjang yang...",
+			"prompt": "Apakah panjang hasil hash bergantung pada panjang data yang dimasukkan?",
 			"options": [
 				"Selalu sama dengan panjang masukan",
 				"Menjadi dua kali panjang masukan",
@@ -1459,7 +1459,7 @@ const BANK := {
 		},
 		{
 			"id": "kr-22",
-			"prompt": "SHA-256 menghasilkan digest sepanjang...",
+			"prompt": "Berapa panjang hasil hash SHA-256?",
 			"options": [
 				"160 bit atau 40 digit heksadesimal",
 				"512 bit atau 128 digit heksadesimal",
@@ -1471,7 +1471,7 @@ const BANK := {
 		},
 		{
 			"id": "kr-23",
-			"prompt": "Panjang digest algoritma MD5 adalah...",
+			"prompt": "Berapa panjang hasil hash MD5?",
 			"options": [
 				"128 bit atau 32 digit heksadesimal",
 				"160 bit atau 40 digit heksadesimal",
@@ -1483,7 +1483,7 @@ const BANK := {
 		},
 		{
 			"id": "kr-24",
-			"prompt": "Mengapa MD5 tidak lagi disarankan untuk tanda tangan digital atau pemeriksaan integritas?",
+			"prompt": "Mengapa MD5 tidak aman untuk tanda tangan digital atau memeriksa integritas data?",
 			"options": [
 				"MD5 hanya dapat mengolah teks ASCII",
 				"Serangan kolisi terhadap MD5 sudah praktis dilakukan",
@@ -1495,7 +1495,7 @@ const BANK := {
 		},
 		{
 			"id": "kr-25",
-			"prompt": "Sifat collision resistance pada fungsi hash berarti...",
+			"prompt": "Apa arti collision resistance pada fungsi hash?",
 			"options": [
 				"Panjang digest selalu tetap",
 				"Sulit menemukan dua masukan berbeda dengan digest sama",
@@ -1507,7 +1507,7 @@ const BANK := {
 		},
 		{
 			"id": "kr-26",
-			"prompt": "Fungsi salt pada penyimpanan password adalah...",
+			"prompt": "Mengapa salt ditambahkan saat menyimpan password?",
 			"options": [
 				"Menggantikan fungsi hash sepenuhnya",
 				"Mengenkripsi password dengan kunci publik",
@@ -1519,7 +1519,7 @@ const BANK := {
 		},
 		{
 			"id": "kr-27",
-			"prompt": "Nilai salt pada penyimpanan password sebaiknya...",
+			"prompt": "Bagaimana salt sebaiknya dibuat untuk tiap password?",
 			"options": [
 				"Dikirim ke pengguna setiap kali login",
 				"Dihapus setelah proses hashing selesai",
@@ -1531,7 +1531,7 @@ const BANK := {
 		},
 		{
 			"id": "kr-28",
-			"prompt": "Algoritma yang dirancang khusus untuk hashing password dan sengaja dibuat lambat adalah...",
+			"prompt": "Algoritma apa yang dirancang untuk menyimpan password dengan proses hashing yang lambat?",
 			"options": [
 				"MD5 dan DES",
 				"Caesar dan Vigenere",
@@ -1543,19 +1543,19 @@ const BANK := {
 		},
 		{
 			"id": "kr-29",
-			"prompt": "Mengapa password disimpan dengan fungsi hash, bukan enkripsi yang dapat didekripsi?",
+			"prompt": "Mengapa password biasanya disimpan sebagai hash, bukan dienkripsi?",
 			"options": [
-				"Hash satu arah sehingga password asli tidak dapat dipulihkan dari basis data",
-				"Enkripsi tidak dapat menangani karakter khusus",
-				"Hash menghasilkan ciphertext yang lebih pendek",
-				"Enkripsi selalu membutuhkan sertifikat"
+				"Hash tidak dapat diubah kembali menjadi password asli",
+				"Hash membuat password terlihat di layar",
+				"Hash menghilangkan kebutuhan login",
+				"Hash menyimpan password sebagai gambar"
 			],
 			"answer": 0,
-			"explain": "Verifikasi cukup membandingkan hash dari password yang diketik, sehingga bentuk yang dapat didekripsi hanya menambah risiko."
+			"explain": "Saat login, sistem membandingkan hash password yang dimasukkan dengan hash yang tersimpan."
 		},
 		{
 			"id": "kr-30",
-			"prompt": "Tanda tangan digital dibuat dan diverifikasi dengan...",
+			"prompt": "Kunci apa yang dipakai untuk membuat tanda tangan digital, dan kunci apa untuk memeriksanya?",
 			"options": [
 				"Kunci privat penanda, lalu kunci publik penanda",
 				"Kunci publik penanda, lalu kunci privat penanda",
@@ -1567,7 +1567,7 @@ const BANK := {
 		},
 		{
 			"id": "kr-31",
-			"prompt": "Tanda tangan digital menjamin...",
+			"prompt": "Apa yang dapat dibuktikan oleh tanda tangan digital?",
 			"options": [
 				"Integritas pesan dan keaslian penanda, tetapi bukan kerahasiaan isi",
 				"Kerahasiaan isi pesan sekaligus keaslian penanda",
@@ -1579,19 +1579,19 @@ const BANK := {
 		},
 		{
 			"id": "kr-32",
-			"prompt": "Fungsi utama sertifikat digital adalah...",
+			"prompt": "Apa fungsi sertifikat digital?",
 			"options": [
-				"Mempercepat enkripsi simetris pada jaringan",
-				"Menyimpan password pengguna dalam bentuk terenkripsi",
-				"Menggantikan fungsi hash pada protokol TLS",
-				"Mengikat kunci publik dengan identitas pemilik melalui tanda tangan otoritas sertifikasi"
+				"Mempercepat enkripsi",
+				"Menyimpan password",
+				"Menggantikan fungsi hash",
+				"Menghubungkan kunci publik dengan identitas pemilik"
 			],
 			"answer": 3,
-			"explain": "Sertifikat menghubungkan identitas dengan kunci publik dan ditandatangani pihak tepercaya sehingga kunci itu dapat dipercaya."
+			"explain": "Sertifikat menunjukkan bahwa kunci publik terkait dengan identitas pemiliknya."
 		},
 		{
 			"id": "kr-33",
-			"prompt": "Pihak yang memverifikasi identitas pemohon lalu menandatangani sertifikat digital disebut...",
+			"prompt": "Pihak apa yang memeriksa identitas pemohon dan menandatangani sertifikat digital?",
 			"options": [
 				"Certificate Authority",
 				"Internet Service Provider",
@@ -1603,7 +1603,7 @@ const BANK := {
 		},
 		{
 			"id": "kr-34",
-			"prompt": "Browser menampilkan peringatan sertifikat tidak valid ketika...",
+			"prompt": "Mengapa browser bisa memberi peringatan bahwa sertifikat situs tidak valid?",
 			"options": [
 				"Sertifikat kedaluwarsa atau namanya tidak cocok dengan domain",
 				"Server memakai HTTP versi dua",
@@ -1615,7 +1615,7 @@ const BANK := {
 		},
 		{
 			"id": "kr-35",
-			"prompt": "Apa yang membedakan HTTPS dari HTTP biasa?",
+			"prompt": "Apa yang membuat HTTPS lebih aman daripada HTTP biasa?",
 			"options": [
 				"Versi HTTP yang lebih cepat karena tanpa enkripsi",
 				"Protokol surel yang terenkripsi ujung ke ujung",
@@ -1627,7 +1627,7 @@ const BANK := {
 		},
 		{
 			"id": "kr-36",
-			"prompt": "Pada handshake TLS, rahasia sesi yang disepakati dipakai untuk...",
+			"prompt": "Dalam TLS, untuk apa rahasia sesi yang disepakati digunakan?",
 			"options": [
 				"Menghapus kebutuhan autentikasi klien",
 				"Menurunkan kunci simetris yang melindungi data berikutnya",
@@ -1639,19 +1639,19 @@ const BANK := {
 		},
 		{
 			"id": "kr-37",
-			"prompt": "Ikon gembok pada bilah alamat browser menandakan bahwa...",
+			"prompt": "Apa arti ikon gembok pada alamat situs?",
 			"options": [
-				"Data pengguna tidak mungkin dicuri pihak lain",
-				"Server tidak menyimpan catatan akses sama sekali",
-				"Koneksi terenkripsi dan sertifikat valid, tetapi situs belum tentu tepercaya",
-				"Situs dijamin bebas malware dan penipuan"
+				"Data pasti tidak bisa dicuri",
+				"Situs pasti bebas penipuan",
+				"Koneksi terenkripsi, tetapi situs belum tentu tepercaya",
+				"Situs tidak menyimpan data"
 			],
 			"answer": 2,
-			"explain": "Gembok hanya menyatakan kanal terlindungi dan sertifikat valid, bukan jaminan pengelola situs dapat dipercaya."
+			"explain": "Gembok menunjukkan koneksi terenkripsi dan sertifikat valid, tetapi tidak menjamin situsnya tepercaya."
 		},
 		{
 			"id": "kr-38",
-			"prompt": "Meskipun memakai HTTPS, informasi yang masih dapat terlihat oleh pengamat jaringan adalah...",
+			"prompt": "Informasi apa yang masih bisa terlihat oleh pengamat jaringan saat memakai HTTPS?",
 			"options": [
 				"Alamat IP tujuan dan sebagian metadata koneksi",
 				"Isi formulir yang dikirim pengguna",
@@ -1663,7 +1663,7 @@ const BANK := {
 		},
 		{
 			"id": "kr-39",
-			"prompt": "Pasangan tujuan keamanan dan mekanismenya yang tepat adalah...",
+			"prompt": "Pasangan tujuan keamanan dan cara yang tepat untuk mencapainya adalah apa?",
 			"options": [
 				"Kerahasiaan dengan enkripsi, integritas dengan hash atau MAC, autentikasi dengan sertifikat",
 				"Kerahasiaan dengan hash, integritas dengan enkripsi",
@@ -1675,7 +1675,7 @@ const BANK := {
 		},
 		{
 			"id": "kr-40",
-			"prompt": "HMAC dipakai untuk...",
+			"prompt": "Apa yang diperiksa HMAC pada sebuah pesan?",
 			"options": [
 				"Menyandikan pesan agar tidak terbaca tanpa kunci",
 				"Menghasilkan bilangan prima untuk algoritma RSA",
@@ -1687,7 +1687,7 @@ const BANK := {
 		},
 		{
 			"id": "kr-41",
-			"prompt": "Dalam known-plaintext attack, penyerang memiliki...",
+			"prompt": "Dalam known-plaintext attack, informasi apa yang sudah dimiliki penyerang?",
 			"options": [
 				"Akses fisik ke pusat data",
 				"Pasangan plaintext dan ciphertext yang bersesuaian",
@@ -1699,7 +1699,7 @@ const BANK := {
 		},
 		{
 			"id": "kr-42",
-			"prompt": "Mengapa cipher modern tetap aman meski penyerang memiliki banyak pasangan plaintext dan ciphertext?",
+			"prompt": "Mengapa cipher modern tetap sulit dibobol meski penyerang tahu beberapa pasangan plaintext dan ciphertext?",
 			"options": [
 				"Plaintext selalu dirahasiakan pengirim",
 				"Kunci tidak dapat disimpulkan secara praktis dari pasangan tersebut",
@@ -1711,31 +1711,31 @@ const BANK := {
 		},
 		{
 			"id": "kr-43",
-			"prompt": "Jika panjang kunci simetris dinaikkan dari 64 bit menjadi 128 bit, jumlah kemungkinan kunci menjadi...",
+			"prompt": "Mengapa kunci 128 bit lebih sulit ditebak daripada kunci 64 bit?",
 			"options": [
-				"2 pangkat 64 kali lebih banyak",
-				"2 kali lebih banyak",
-				"64 kali lebih banyak",
-				"128 kali lebih banyak"
+				"Ada jauh lebih banyak kemungkinan kunci",
+				"Kunci selalu bekerja dua kali lebih cepat",
+				"Kunci hanya berisi angka",
+				"Kunci tidak perlu dirahasiakan"
 			],
 			"answer": 0,
-			"explain": "Setiap tambahan satu bit menggandakan ruang kunci, sehingga 64 bit tambahan berarti 2 pangkat 64 kali lipat."
+			"explain": "Kunci yang lebih panjang memiliki jauh lebih banyak kemungkinan, sehingga lebih sulit ditebak."
 		},
 		{
 			"id": "kr-44",
-			"prompt": "Perbedaan utama steganografi dan kriptografi adalah...",
+			"prompt": "Apa perbedaan kriptografi dan steganografi?",
 			"options": [
-				"Steganografi menyamarkan isi, kriptografi menyembunyikan keberadaan",
-				"Steganografi hanya untuk gambar, kriptografi hanya untuk teks",
-				"Keduanya sama dan hanya berbeda nama",
-				"Steganografi menyembunyikan keberadaan pesan, kriptografi menyamarkan isinya"
+				"Steganografi menyamarkan isi; kriptografi menyembunyikan keberadaan pesan",
+				"Steganografi hanya untuk gambar",
+				"Keduanya sama",
+				"Steganografi menyembunyikan keberadaan pesan; kriptografi membuat isi pesan sulit dibaca"
 			],
 			"answer": 3,
-			"explain": "Kriptografi membuat pesan tidak terbaca, sedangkan steganografi membuat keberadaan pesan tidak disadari."
+			"explain": "Kriptografi mengacak isi pesan. Steganografi menyembunyikan pesan di media lain."
 		},
 		{
 			"id": "kr-45",
-			"prompt": "Contoh teknik steganografi pada citra digital adalah...",
+			"prompt": "Bagaimana pesan dapat disembunyikan di dalam gambar digital?",
 			"options": [
 				"Menggeser setiap huruf tiga langkah ke depan",
 				"Menghitung SHA-256 dari nilai piksel",
@@ -1747,19 +1747,19 @@ const BANK := {
 		},
 		{
 			"id": "kr-46",
-			"prompt": "Base64 adalah...",
+			"prompt": "Apa fungsi Base64? Apakah Base64 merahasiakan data?",
 			"options": [
-				"Protokol keamanan pengganti TLS",
-				"Skema encoding untuk merepresentasikan data biner sebagai teks, bukan enkripsi",
-				"Fungsi hash satu arah yang menyerupai SHA",
-				"Algoritma enkripsi simetris berkunci 64 bit"
+				"Mengganti TLS",
+				"Mengubah data biner menjadi teks; bukan untuk merahasiakan data",
+				"Menghitung hash",
+				"Mengenkripsi dengan kunci"
 			],
 			"answer": 1,
-			"explain": "Base64 hanya mengubah representasi data tanpa memakai kunci, sehingga tidak memberikan kerahasiaan."
+			"explain": "Base64 mengubah data menjadi bentuk teks. Data itu tetap bisa dibaca tanpa kunci."
 		},
 		{
 			"id": "kr-47",
-			"prompt": "Tiga byte data yang di-encode dengan Base64 menghasilkan...",
+			"prompt": "Berapa karakter Base64 yang dihasilkan dari 3 byte data?",
 			"options": [
 				"Empat karakter, sehingga ukuran naik sekitar 33 persen",
 				"Tiga karakter, sehingga ukuran tetap",
@@ -1771,7 +1771,7 @@ const BANK := {
 		},
 		{
 			"id": "kr-48",
-			"prompt": "Mengapa nonce atau IV harus unik untuk setiap operasi enkripsi pada mode yang mensyaratkannya?",
+			"prompt": "Mengapa nonce atau IV harus berbeda pada setiap enkripsi yang mewajibkannya?",
 			"options": [
 				"Agar hash dapat dibalik menjadi plaintext",
 				"Agar pola plaintext tidak terulang pada ciphertext dan keamanan mode terjaga",
@@ -1783,45 +1783,45 @@ const BANK := {
 		},
 		{
 			"id": "kr-49",
-			"prompt": "Apa risiko memakai ulang IV pada mode stream atau CTR?",
+			"prompt": "Apa risiko memakai IV yang sama berulang kali pada mode stream atau CTR?",
 			"options": [
-				"Panjang ciphertext bertambah dua kali",
-				"Keystream terpakai ulang sehingga XOR dua ciphertext membocorkan hubungan plaintext",
-				"Ciphertext menjadi tidak dapat didekripsi sama sekali",
+				"Teks sandi menjadi dua kali lebih panjang",
+				"Pola kunci terulang dan dapat membocorkan hubungan antara dua pesan",
+				"Pesan tidak bisa dibuka lagi",
 				"Kunci privat berubah menjadi kunci publik"
 			],
 			"answer": 1,
-			"explain": "Dengan IV sama, dua pesan memakai keystream identik sehingga XOR ciphertext-nya menyisakan hubungan plaintext."
+			"explain": "IV yang sama dapat mengulang aliran kunci dan memberi petunjuk tentang isi pesan."
 		},
 		{
 			"id": "kr-50",
-			"prompt": "Praktik pengelolaan kunci yang tepat adalah...",
+			"prompt": "Bagaimana cara aman mengelola kunci kriptografi?",
 			"options": [
-				"Menuliskan kunci di kode sumber agar mudah dipakai",
-				"Memakai satu kunci untuk semua sistem selamanya",
-				"Mengirim kunci privat melalui surel tanpa enkripsi",
-				"Menyimpan kunci di HSM atau pengelola rahasia, merotasinya berkala, dan mencabut sertifikat bila kunci privat bocor"
+				"Menulis kunci di kode program",
+				"Memakai satu kunci selamanya",
+				"Mengirim kunci privat lewat email biasa",
+				"Simpan di tempat aman, ganti berkala, dan cabut jika bocor"
 			],
 			"answer": 3,
-			"explain": "Penyimpanan terbatas, rotasi, dan pencabutan membatasi dampak bila kunci bocor atau tidak lagi layak dipakai."
+			"explain": "Batasi akses ke kunci, ganti secara berkala, dan cabut kunci yang bocor."
 		}
 	],
 	"Internet of Things": [
 		{
 			"id": "iot-01",
-			"prompt": "Pengertian Internet of Things (IoT) yang paling tepat adalah ...",
+			"prompt": "Apa yang dimaksud Internet of Things (IoT)?",
 			"options": [
-				"kumpulan komputer pribadi yang menjalankan sistem operasi untuk komputasi umum",
-				"protokol transfer berkas untuk pertukaran arsip antarserver pusat data",
-				"jaringan perangkat fisik yang terhubung ke internet dan saling bertukar data dengan sedikit campur tangan manusia",
-				"layanan cloud untuk menyimpan dan membagikan berkas foto pengguna"
+				"Komputer pribadi untuk kerja umum",
+				"Protokol untuk mengirim berkas",
+				"Perangkat fisik yang terhubung dan bertukar data melalui jaringan",
+				"Tempat menyimpan foto di internet"
 			],
 			"answer": 2,
-			"explain": "IoT menghubungkan benda fisik ke internet sehingga data dapat dikirim dan diolah tanpa intervensi manusia terus-menerus. Fokusnya adalah pertukaran data antarperangkat, bukan perangkat komputasi pribadi atau protokol transfer berkas."
+			"explain": "IoT menghubungkan benda seperti sensor dan alat rumah tangga agar dapat bertukar data."
 		},
 		{
 			"id": "iot-02",
-			"prompt": "Urutan lapisan arsitektur IoT tiga lapis, dimulai dari yang paling dekat dengan objek fisik, adalah ...",
+			"prompt": "Dalam arsitektur IoT tiga lapis, urutan lapisan dari perangkat fisik ke aplikasi adalah apa?",
 			"options": [
 				"aplikasi, jaringan, persepsi",
 				"jaringan, persepsi, aplikasi",
@@ -1833,7 +1833,7 @@ const BANK := {
 		},
 		{
 			"id": "iot-03",
-			"prompt": "Perangkat berikut yang termasuk sensor adalah ...",
+			"prompt": "Perangkat mana yang mengukur kondisi lingkungan dan termasuk sensor?",
 			"options": [
 				"motor servo untuk menggerakkan lengan katup",
 				"DHT22 untuk mengukur suhu dan kelembapan",
@@ -1845,7 +1845,7 @@ const BANK := {
 		},
 		{
 			"id": "iot-04",
-			"prompt": "Perangkat berikut yang termasuk aktuator adalah ...",
+			"prompt": "Perangkat mana yang melakukan tindakan fisik dan termasuk aktuator?",
 			"options": [
 				"termistor pada modul pengukur suhu",
 				"fotodioda pada rangkaian penerima cahaya",
@@ -1857,7 +1857,7 @@ const BANK := {
 		},
 		{
 			"id": "iot-05",
-			"prompt": "Tujuan utama kalibrasi sensor pada node IoT adalah ...",
+			"prompt": "Mengapa sensor perlu dikalibrasi?",
 			"options": [
 				"memperbesar jangkauan sinyal radio yang digunakan perangkat",
 				"menambah kapasitas penyimpanan data pada setiap sensor terpasang",
@@ -1869,7 +1869,7 @@ const BANK := {
 		},
 		{
 			"id": "iot-06",
-			"prompt": "Sebuah sensor pH menunjukkan nilai 7,4 saat dicelupkan ke larutan buffer bersertifikat pH 7,0. Koreksi offset satu titik yang tepat adalah ...",
+			"prompt": "Sensor pH membaca 7,4 pada larutan acuan 7,0. Koreksi apa yang perlu diterapkan ke pembacaannya?",
 			"options": [
 				"kurangi setiap pembacaan sebesar 0,4 pH",
 				"tambah setiap pembacaan sebesar 0,4 pH",
@@ -1881,7 +1881,7 @@ const BANK := {
 		},
 		{
 			"id": "iot-07",
-			"prompt": "Fungsi analog-to-digital converter (ADC) pada node IoT adalah ...",
+			"prompt": "Apa tugas ADC pada perangkat IoT?",
 			"options": [
 				"mengubah kode digital menjadi tegangan analog keluaran",
 				"memperkuat arus keluaran pada pin GPIO",
@@ -1893,7 +1893,7 @@ const BANK := {
 		},
 		{
 			"id": "iot-08",
-			"prompt": "ADC 10 bit dengan tegangan referensi 5 V memiliki resolusi satu langkah sekitar ...",
+			"prompt": "ADC 10-bit mengubah tegangan 0?5 V menjadi angka. Jika 5 V dibagi 1024 tingkat, berapa tegangan untuk satu tingkat?",
 			"options": [
 				"2,44 mV",
 				"9,77 mV",
@@ -1901,11 +1901,11 @@ const BANK := {
 				"4,88 mV"
 			],
 			"answer": 3,
-			"explain": "Satu langkah sama dengan tegangan referensi dibagi jumlah kode, yaitu 5 V dibagi 1024 sekitar 4,88 mV. Nilai 19,5 mV adalah resolusi ADC 8 bit pada referensi yang sama."
+			"explain": "Hitung 5 V ? 1024. Hasilnya sekitar 4,88 mV."
 		},
 		{
 			"id": "iot-09",
-			"prompt": "Perbedaan mendasar mikrokontroler dibandingkan mikroprosesor adalah ...",
+			"prompt": "Apa perbedaan utama mikrokontroler dan mikroprosesor?",
 			"options": [
 				"mikrokontroler selalu menjalankan sistem operasi penuh",
 				"CPU, memori, dan peripheral menyatu dalam satu chip",
@@ -1917,7 +1917,7 @@ const BANK := {
 		},
 		{
 			"id": "iot-10",
-			"prompt": "Kebutuhan menjalankan sistem operasi Linux sekaligus mengolah citra kamera paling tepat dipenuhi oleh ...",
+			"prompt": "Perangkat apa yang cocok untuk menjalankan Linux sekaligus mengolah gambar kamera?",
 			"options": [
 				"mikrokontroler delapan bit seperti ATmega328",
 				"modul relay empat kanal dengan optocoupler",
@@ -1929,7 +1929,7 @@ const BANK := {
 		},
 		{
 			"id": "iot-11",
-			"prompt": "Pin GPIO pada papan mikrokontroler adalah pin yang ...",
+			"prompt": "Apa yang dapat dilakukan pin GPIO pada mikrokontroler?",
 			"options": [
 				"hanya mengeluarkan tegangan catu daya tetap untuk seluruh modul",
 				"khusus menghubungkan antena radio ke mikrokontroler",
@@ -1941,19 +1941,19 @@ const BANK := {
 		},
 		{
 			"id": "iot-12",
-			"prompt": "Pin GPIO bertegangan 3,3 V akan mengendalikan relay 12 V. Rangkaian yang diperlukan adalah ...",
+			"prompt": "Pin GPIO 3,3 V perlu mengendalikan relay 12 V. Komponen apa yang aman dipasang di antaranya?",
 			"options": [
-				"penghubung langsung dari pin GPIO ke kumparan relay 12 V",
-				"transistor sebagai penguat arus dan dioda flyback pada kumparan",
-				"kapasitor seri pada jalur sinyal GPIO untuk menguatkan arus",
-				"pembagi resistor untuk menaikkan tegangan GPIO hingga 12 V"
+				"Kabel langsung ke relay",
+				"Transistor dan dioda pelindung",
+				"Kapasitor seri",
+				"Pembagi resistor untuk menaikkan tegangan"
 			],
 			"answer": 1,
-			"explain": "Kumparan relay 12 V menarik arus lebih besar daripada kemampuan pin GPIO, sehingga perlu transistor sebagai penguat. Dioda flyback melindungi rangkaian dari lonjakan tegangan saat arus kumparan terputus."
+			"explain": "Transistor mengendalikan arus relay. Dioda melindungi rangkaian dari lonjakan saat relay dimatikan."
 		},
 		{
 			"id": "iot-13",
-			"prompt": "MQTT menjalankan pertukaran pesan di atas protokol transport ...",
+			"prompt": "MQTT mengirim pesan menggunakan protokol transport apa?",
 			"options": [
 				"UDP",
 				"TCP",
@@ -1965,19 +1965,19 @@ const BANK := {
 		},
 		{
 			"id": "iot-14",
-			"prompt": "Pengiriman pesan MQTT dengan QoS 1 menjamin bahwa ...",
+			"prompt": "Apa arti QoS 1 pada pengiriman pesan MQTT?",
 			"options": [
-				"pesan terkirim minimal satu kali sehingga duplikasi mungkin terjadi",
-				"pesan terkirim tepat satu kali tanpa kemungkinan pesan duplikat",
-				"pesan dikirim tanpa jaminan pengiriman dan tanpa konfirmasi penerima",
-				"pesan hanya disimpan broker dan tidak diteruskan ke subscriber"
+				"Pesan dikirim setidaknya satu kali; duplikat bisa terjadi",
+				"Pesan pasti hanya dikirim satu kali",
+				"Pesan tidak perlu dikonfirmasi",
+				"Pesan hanya disimpan di broker"
 			],
 			"answer": 0,
-			"explain": "QoS 1 berarti pesan dikirim minimal satu kali, sehingga pengiriman ulang dapat menimbulkan duplikasi di sisi penerima. Jaminan tepat satu kali baru dipenuhi pada QoS 2."
+			"explain": "QoS 1 memastikan pesan diterima setidaknya sekali. Pesan duplikat masih mungkin muncul."
 		},
 		{
 			"id": "iot-15",
-			"prompt": "Pada pola publish-subscribe, publisher dan subscriber ...",
+			"prompt": "Dalam publish-subscribe, bagaimana publisher mengirim pesan ke subscriber?",
 			"options": [
 				"harus terhubung langsung dengan koneksi titik ke titik tanpa perantara",
 				"tidak saling mengetahui alamat karena berinteraksi lewat broker",
@@ -1989,19 +1989,19 @@ const BANK := {
 		},
 		{
 			"id": "iot-16",
-			"prompt": "Pada filter topik MQTT, tanda pagar berfungsi mencocokkan ...",
+			"prompt": "Dalam filter topik MQTT, tanda # mencocokkan bagian yang mana?",
 			"options": [
-				"semua level topik di bawah tingkat tempatnya berada",
-				"tepat satu tingkat topik pada posisi tempat wildcard dipasang",
-				"hanya topik yang memiliki nama sama persis dengan filter",
-				"hanya pesan yang dikirim menggunakan tingkat QoS paling tinggi"
+				"Semua tingkat topik setelah posisinya",
+				"Hanya satu tingkat topik",
+				"Hanya nama yang sama persis",
+				"Hanya pesan QoS tertinggi"
 			],
 			"answer": 0,
-			"explain": "Tanda pagar adalah wildcard multi-level sehingga langganan mencakup seluruh sub-topik di bawahnya. Wildcard satu level dilambangkan tanda tambah, bukan tanda pagar."
+			"explain": "Tanda # cocok dengan semua tingkat topik setelah posisinya, misalnya sensor/#."
 		},
 		{
 			"id": "iot-17",
-			"prompt": "Fungsi utama broker MQTT adalah ...",
+			"prompt": "Apa tugas broker MQTT?",
 			"options": [
 				"menerima pesan lalu menyaring dan meneruskannya ke subscriber",
 				"mengubah besaran fisik menjadi data digital dari sensor lapangan",
@@ -2013,7 +2013,7 @@ const BANK := {
 		},
 		{
 			"id": "iot-18",
-			"prompt": "Pesan retained pada broker MQTT akan ...",
+			"prompt": "Apa yang terjadi pada pesan retained ketika subscriber baru berlangganan?",
 			"options": [
 				"dihapus otomatis oleh broker setelah sepuluh detik tanpa aktivitas",
 				"disimpan sebagai nilai terakhir dan dikirim ke subscriber baru",
@@ -2025,7 +2025,7 @@ const BANK := {
 		},
 		{
 			"id": "iot-19",
-			"prompt": "Topik MQTT dipisahkan oleh karakter ... dan bersifat peka huruf besar-kecil.",
+			"prompt": "Tanda apa yang memisahkan tingkat pada topik MQTT?",
 			"options": [
 				"titik (.)",
 				"garis miring (/)",
@@ -2037,7 +2037,7 @@ const BANK := {
 		},
 		{
 			"id": "iot-20",
-			"prompt": "Topik MQTT yang paling tepat untuk suhu di ruang 2 lantai 3 sebuah gedung adalah ...",
+			"prompt": "Mana contoh topik MQTT yang tepat untuk suhu ruang 2 di lantai 3?",
 			"options": [
 				"gedung/lantai3/ruang2/suhu",
 				"gedung lantai3 ruang2 suhu",
@@ -2049,7 +2049,7 @@ const BANK := {
 		},
 		{
 			"id": "iot-21",
-			"prompt": "CoAP yang dirancang untuk node IoT terbatas berjalan di atas protokol transport ...",
+			"prompt": "CoAP menggunakan protokol transport apa?",
 			"options": [
 				"TCP",
 				"UDP",
@@ -2061,31 +2061,31 @@ const BANK := {
 		},
 		{
 			"id": "iot-22",
-			"prompt": "Lima ratus node sensor baterai mengirim data kecil sekali per menit. Pilihan protokol paling hemat sumber daya adalah ...",
+			"prompt": "Banyak sensor baterai hanya mengirim data kecil sesekali. Protokol mana yang ringan untuk kebutuhan ini?",
 			"options": [
-				"SNMP dengan polling seluruh node baterai setiap detik",
-				"MQTT atau CoAP karena header ringan dan sesi hemat daya",
-				"HTTP dengan koneksi baru bagi tiap node untuk setiap pesan",
-				"FTP dengan mengunggah berkas log besar secara berkala"
+				"SNMP dengan pemeriksaan tiap detik",
+				"MQTT atau CoAP",
+				"HTTP dengan koneksi baru setiap pesan",
+				"FTP untuk mengirim berkas besar"
 			],
 			"answer": 1,
-			"explain": "MQTT dan CoAP memakai header ringan serta sesi efisien sehingga cocok untuk ratusan node baterai. HTTP polling membuka koneksi berulang dengan header besar sehingga boros daya dan bandwidth."
+			"explain": "MQTT dan CoAP cocok untuk pesan kecil dan perangkat dengan sumber daya terbatas."
 		},
 		{
 			"id": "iot-23",
-			"prompt": "Node sensor di sawah berjarak 5 km dari gateway hanya mengirim data beberapa kali sehari dan harus bertahan bertahun-tahun dengan satu baterai. Teknologi paling tepat adalah ...",
+			"prompt": "Sensor di sawah berjarak 5 km dari gateway dan harus hemat baterai. Teknologi mana yang cocok?",
 			"options": [
-				"LoRa, karena jangkauan jauh dan daya sangat rendah",
-				"WiFi, karena laju data tinggi dan jangkauan jauh",
-				"Bluetooth LE, karena jangkauan mencapai lima kilometer",
-				"Zigbee, karena cocok untuk tautan sejauh lima kilometer"
+				"LoRa: jarak jauh dan hemat daya",
+				"WiFi: cepat dan jarak jauh",
+				"Bluetooth LE: jangkauan 5 km",
+				"Zigbee: jangkauan 5 km"
 			],
 			"answer": 0,
-			"explain": "LoRa dirancang untuk tautan jauh berdaya sangat rendah dengan laju data kecil, cocok untuk sawah yang jarang mengirim data. WiFi, Bluetooth LE, dan Zigbee tidak menjangkau kilometer dengan daya baterai sekecil itu."
+			"explain": "LoRa dapat mengirim data jarak jauh dengan daya rendah."
 		},
 		{
 			"id": "iot-24",
-			"prompt": "Pasangan teknologi nirkabel dan karakteristiknya yang tepat adalah ...",
+			"prompt": "Pasangan teknologi nirkabel dan cirinya yang benar adalah yang mana?",
 			"options": [
 				"Zigbee memakai standar IEEE 802.15.4 dan membentuk jaringan mesh",
 				"LoRa menyediakan laju data tinggi untuk streaming video definisi tinggi",
@@ -2097,7 +2097,7 @@ const BANK := {
 		},
 		{
 			"id": "iot-25",
-			"prompt": "Edge computing pada sistem IoT bertujuan untuk ...",
+			"prompt": "Apa tujuan edge computing pada sistem IoT?",
 			"options": [
 				"memusatkan seluruh pemrosesan data pada pusat data cloud yang jauh",
 				"menghapus kebutuhan sensor dan aktuator pada lokasi pengukuran",
@@ -2109,7 +2109,7 @@ const BANK := {
 		},
 		{
 			"id": "iot-26",
-			"prompt": "Pekerjaan yang paling tepat dijalankan di cloud, bukan di edge, adalah ...",
+			"prompt": "Pekerjaan mana yang lebih cocok dilakukan di cloud daripada di edge?",
 			"options": [
 				"mematikan aktuator lokal saat sensor mendeteksi bahaya mendadak",
 				"menyaring derau sinyal sensor sebelum nilai dikirim ke cloud",
@@ -2121,55 +2121,55 @@ const BANK := {
 		},
 		{
 			"id": "iot-27",
-			"prompt": "Gateway pada arsitektur IoT berfungsi untuk ...",
+			"prompt": "Apa tugas gateway dalam sistem IoT?",
 			"options": [
-				"menjembatani protokol jaringan lokal ke jaringan lain dan melakukan prapemrosesan",
-				"melakukan pengukuran suhu secara langsung di lokasi perangkat",
-				"mengubah tegangan baterai menjadi catu stabil untuk aktuator",
-				"mencatat semua pesan MQTT secara lokal tanpa menerjemahkan protokol"
+				"Menghubungkan perangkat atau jaringan yang memakai protokol berbeda",
+				"Mengukur suhu",
+				"Mengisi daya aktuator",
+				"Menyimpan semua pesan tanpa meneruskan data"
 			],
 			"answer": 0,
-			"explain": "Gateway menjembatani jaringan lokal perangkat dengan jaringan lain dan sering melakukan prapemrosesan data. Pengukuran fisik, catu daya, dan penyimpanan tanpa batas bukan fungsi utamanya."
+			"explain": "Gateway menghubungkan jaringan perangkat ke jaringan lain dan dapat menerjemahkan data."
 		},
 		{
 			"id": "iot-28",
-			"prompt": "PLC dengan antarmuka Modbus RTU perlu mengirim data ke broker MQTT. Perangkat yang diperlukan adalah ...",
+			"prompt": "PLC memakai Modbus RTU dan server menerima MQTT. Perangkat apa yang menghubungkan keduanya?",
 			"options": [
-				"sensor tambahan dengan keluaran berupa tegangan analog",
-				"gateway yang menerjemahkan Modbus menjadi pesan MQTT",
-				"aktuator dengan antarmuka lebar pulsa PWM",
-				"modul ADC dengan resolusi dua belas bit"
+				"Sensor analog",
+				"Gateway penerjemah Modbus ke MQTT",
+				"Aktuator PWM",
+				"ADC 12-bit"
 			],
 			"answer": 1,
-			"explain": "Gateway menerjemahkan protokol Modbus RTU menjadi pesan MQTT yang dipahami broker. Sensor analog, aktuator PWM, dan modul ADC tidak melakukan penerjemahan protokol."
+			"explain": "Gateway menerjemahkan data Modbus agar dapat dikirim sebagai pesan MQTT."
 		},
 		{
 			"id": "iot-29",
-			"prompt": "Latensi pada sistem IoT didefinisikan sebagai ...",
+			"prompt": "Apa arti latensi pada sistem IoT?",
 			"options": [
-				"jumlah data yang dapat dikirim jaringan dalam satu satuan waktu",
-				"banyaknya paket jaringan yang hilang selama proses pengiriman",
-				"selang waktu dari data dikirim hingga diterima dan diproses tujuan",
-				"jumlah daya listrik yang dipakai perangkat per jam operasional"
+				"Jumlah data per detik",
+				"Jumlah paket yang hilang",
+				"Waktu dari data dikirim sampai diterima dan diproses",
+				"Daya yang dipakai per jam"
 			],
 			"answer": 2,
-			"explain": "Latensi adalah waktu tunda sejak data dikirim sampai diterima dan diproses di tujuan. Jumlah data per satuan waktu adalah bandwidth, bukan latensi."
+			"explain": "Latensi adalah jeda waktu sejak data dikirim sampai diterima atau diproses."
 		},
 		{
 			"id": "iot-30",
-			"prompt": "Alarm asap harus berbunyi kurang dari 2 detik setelah asap terdeteksi. Rancangan pemrosesan paling tepat adalah ...",
+			"prompt": "Alarm asap harus berbunyi dalam kurang dari 2 detik. Di mana data sebaiknya diperiksa?",
 			"options": [
-				"mengirim seluruh data mentah ke cloud lalu menunggu hasil",
-				"menyimpan data ke basis data dulu setiap menit",
-				"mengunggah data hanya ketika perangkat sedang diisi daya",
-				"memproses ambang di edge atau gateway lokal"
+				"Kirim semua data ke cloud lalu tunggu",
+				"Simpan data setiap menit",
+				"Kirim saat perangkat diisi daya",
+				"Di perangkat atau gateway lokal (edge)"
 			],
 			"answer": 3,
-			"explain": "Membandingkan ambang di edge atau gateway lokal memangkas waktu tunda karena keputusan tidak menunggu perjalanan data ke cloud. Mengirim semua data ke cloud lebih lambat dan rawan gagal saat jaringan terputus."
+			"explain": "Pemeriksaan lokal lebih cepat karena data tidak perlu pergi ke cloud dan kembali."
 		},
 		{
 			"id": "iot-31",
-			"prompt": "Sebuah node mengirim satu pesan berukuran 200 byte setiap 5 detik. Laju data rata-rata yang dibutuhkan adalah ...",
+			"prompt": "Pesan 200 byte dikirim tiap 5 detik. Jika 1 byte = 8 bit, berapa laju data rata-ratanya?",
 			"options": [
 				"40 bit per detik",
 				"1600 bit per detik",
@@ -2177,11 +2177,11 @@ const BANK := {
 				"320 bit per detik"
 			],
 			"answer": 3,
-			"explain": "Satu pesan 200 byte setara 1600 bit, lalu dibagi selang 5 detik sehingga diperoleh 320 bit per detik. Angka 1600 bit per detik keliru karena belum dibagi waktu."
+			"explain": "Ubah 200 byte menjadi 1600 bit, lalu bagi 5 detik: 1600 ? 5 = 320 bit per detik."
 		},
 		{
 			"id": "iot-32",
-			"prompt": "Cara paling efektif menghemat bandwidth pada node sensor adalah ...",
+			"prompt": "Bagaimana sensor dapat menghemat bandwidth saat mengirim data?",
 			"options": [
 				"mengirim pembacaan baru hanya jika perubahan nilai melewati ambang tertentu",
 				"mengirim semua pembacaan sensor mentah setiap detik tanpa jeda",
@@ -2193,7 +2193,7 @@ const BANK := {
 		},
 		{
 			"id": "iot-33",
-			"prompt": "Mode deep sleep pada mikrokontroler node sensor bertujuan untuk ...",
+			"prompt": "Mengapa mikrokontroler menggunakan mode deep sleep?",
 			"options": [
 				"mempercepat pengambilan sampel seluruh sensor yang terhubung",
 				"memperbesar resolusi ADC hingga dua kali lipat saat sistem tidur",
@@ -2205,7 +2205,7 @@ const BANK := {
 		},
 		{
 			"id": "iot-34",
-			"prompt": "Baterai berkapasitas 2000 mAh menyuplai node dengan arus rata-rata 10 mA. Perangkat akan bertahan sekitar ...",
+			"prompt": "Baterai 2000 mAh memasok arus 10 mA. Lama pakai = kapasitas ? arus. Kira-kira berapa jam baterai bertahan?",
 			"options": [
 				"20 jam",
 				"100 jam",
@@ -2213,11 +2213,11 @@ const BANK := {
 				"2000 jam"
 			],
 			"answer": 2,
-			"explain": "Usia pakai sama dengan kapasitas baterai dibagi arus rata-rata, yaitu 2000 mAh dibagi 10 mA sama dengan 200 jam. Angka 20 jam keliru karena pembaginya sepuluh kali lebih besar."
+			"explain": "Bagi 2000 mAh dengan 10 mA. Hasilnya sekitar 200 jam."
 		},
 		{
 			"id": "iot-35",
-			"prompt": "Sinyal sensor mengandung komponen hingga 50 Hz. Laju pengambilan sampel minimum agar tidak terjadi aliasing adalah ...",
+			"prompt": "Frekuensi tertinggi sensor adalah 50 Hz. Laju sampling harus minimal dua kali frekuensi itu. Berapa sampel per detik yang diperlukan?",
 			"options": [
 				"25 sampel per detik",
 				"100 sampel per detik",
@@ -2225,11 +2225,11 @@ const BANK := {
 				"200 sampel per detik"
 			],
 			"answer": 1,
-			"explain": "Teorema Nyquist menuntut laju sampel minimal dua kali frekuensi tertinggi, sehingga 50 Hz memerlukan 100 sampel per detik. Laju 50 sampel per detik hanya menyamai frekuensi sinyal dan belum aman."
+			"explain": "Dua kali 50 Hz adalah 100 Hz, jadi perlu sedikitnya 100 sampel per detik."
 		},
 		{
 			"id": "iot-36",
-			"prompt": "Pengambilan sampel yang terlalu jarang menyebabkan ...",
+			"prompt": "Apa akibat mengambil sampel terlalu jarang?",
 			"options": [
 				"peningkatan resolusi ADC secara otomatis pada tiap pembacaan",
 				"penurunan latensi jaringan secara drastis karena paket berkurang",
@@ -2241,19 +2241,19 @@ const BANK := {
 		},
 		{
 			"id": "iot-37",
-			"prompt": "Data time series pada sistem IoT dicirikan oleh ...",
+			"prompt": "Apa ciri data time series (data yang dicatat dari waktu ke waktu)?",
 			"options": [
-				"kumpulan citra yang diurutkan menurut ukuran berkas pada penyimpanan",
-				"daftar perangkat yang diurutkan berdasarkan alamat IP jaringan",
-				"catatan konfigurasi perangkat yang jarang mengalami perubahan nilai",
-				"deretan nilai yang diurutkan waktu dan disertai stempel waktu"
+				"Kumpulan gambar menurut ukuran",
+				"Daftar perangkat menurut alamat IP",
+				"Pengaturan yang jarang berubah",
+				"Nilai yang disimpan bersama waktu pencatatannya"
 			],
 			"answer": 3,
-			"explain": "Data time series adalah deretan nilai yang berurutan waktu dan selalu disertai stempel waktu. Tanpa urutan waktu, tren dan pola data sensor sulit dianalisis."
+			"explain": "Data time series menyimpan nilai dan waktu, misalnya suhu yang dicatat setiap menit."
 		},
 		{
 			"id": "iot-38",
-			"prompt": "Agar penyimpanan data time series tidak membengkak, strategi yang lazim dipakai adalah ...",
+			"prompt": "Bagaimana menghemat ruang penyimpanan untuk data time series yang lama?",
 			"options": [
 				"menyimpan data mentah terbaru dan agregat untuk data lama",
 				"menghapus seluruh data lama tanpa menyimpan agregat",
@@ -2265,7 +2265,7 @@ const BANK := {
 		},
 		{
 			"id": "iot-39",
-			"prompt": "Fungsi utama dashboard monitoring pada sistem IoT adalah ...",
+			"prompt": "Apa yang ditampilkan dashboard monitoring IoT?",
 			"options": [
 				"menggantikan seluruh basis data yang menyimpan riwayat pengukuran",
 				"menampilkan data dan status perangkat secara visual agar mudah dipantau",
@@ -2277,7 +2277,7 @@ const BANK := {
 		},
 		{
 			"id": "iot-40",
-			"prompt": "Grafik dashboard menampilkan lonjakan nilai sensor yang tidak wajar. Langkah pertama yang wajar adalah ...",
+			"prompt": "Jika grafik menunjukkan lonjakan sensor yang tidak wajar, apa yang sebaiknya diperiksa lebih dulu?",
 			"options": [
 				"menghapus seluruh riwayat data pengukuran",
 				"mengganti broker dengan protokol komunikasi lain",
@@ -2289,19 +2289,19 @@ const BANK := {
 		},
 		{
 			"id": "iot-41",
-			"prompt": "Sistem hidroponik memakai ambang pH 6,5 sampai 8,5. Sensor membaca pH 6,2, sehingga sistem sebaiknya ...",
+			"prompt": "Rentang pH normal adalah 6,5?8,5. Sensor membaca 6,2. Apa yang harus dilakukan sistem?",
 			"options": [
-				"menyatakan nilai normal karena belum melewati ambang atas 8,5",
-				"memicu peringatan karena nilai berada di atas batas maksimum pH",
-				"memicu peringatan karena nilai berada di bawah ambang bawah",
-				"menunda pembacaan sampai nilai pH kembali tepat menjadi 7,0"
+				"Anggap normal karena di bawah 8,5",
+				"Peringatkan karena melewati batas atas",
+				"Peringatkan karena di bawah batas 6,5",
+				"Tunggu sampai pH tepat 7,0"
 			],
 			"answer": 2,
-			"explain": "Ambang bawah adalah 6,5 sehingga pH 6,2 sudah keluar rentang dan harus memicu peringatan kondisi terlalu asam. Membandingkan hanya dengan batas atas 8,5 akan melewatkan kondisi ini."
+			"explain": "Nilai 6,2 lebih rendah dari batas bawah 6,5, jadi sistem perlu memberi peringatan."
 		},
 		{
 			"id": "iot-42",
-			"prompt": "Histeresis pada aturan alarm IoT berfungsi untuk ...",
+			"prompt": "Mengapa aturan alarm memakai histeresis?",
 			"options": [
 				"mencegah alarm berulang saat nilai berosilasi di sekitar ambang",
 				"mempercepat pengiriman notifikasi setiap detik menuju layanan cloud",
@@ -2313,7 +2313,7 @@ const BANK := {
 		},
 		{
 			"id": "iot-43",
-			"prompt": "Praktik paling berbahaya bagi keamanan perangkat IoT adalah ...",
+			"prompt": "Kebiasaan apa yang paling berbahaya bagi keamanan perangkat IoT?",
 			"options": [
 				"mengganti kredensial saat perangkat dipasang",
 				"mengaktifkan enkripsi TLS pada jalur komunikasi",
@@ -2325,31 +2325,31 @@ const BANK := {
 		},
 		{
 			"id": "iot-44",
-			"prompt": "Enkripsi TLS pada komunikasi antara node dan broker berfungsi untuk ...",
+			"prompt": "Apa yang dilindungi TLS saat perangkat mengirim data ke broker?",
 			"options": [
-				"mempercepat pengiriman pesan hingga dua kali lipat di jaringan lokal",
-				"mengurangi kebutuhan daya baterai pada setiap node yang terpasang",
-				"menjaga kerahasiaan dan keutuhan data agar tidak disadap atau diubah",
-				"menambah jumlah koneksi paralel yang dapat dilayani broker"
+				"Kecepatan pengiriman",
+				"Daya baterai",
+				"Kerahasiaan dan keutuhan data saat dikirim",
+				"Jumlah koneksi broker"
 			],
 			"answer": 2,
-			"explain": "TLS mengenkripsi dan memverifikasi keutuhan data antara node dan broker sehingga penyadapan serta perubahan isi pesan dapat dideteksi. TLS tidak mempercepat pengiriman atau menghemat daya."
+			"explain": "TLS membantu mencegah pihak lain membaca atau mengubah data selama pengiriman."
 		},
 		{
 			"id": "iot-45",
-			"prompt": "Pembaruan firmware lewat udara yang aman wajib ...",
+			"prompt": "Apa yang harus diperiksa sebelum firmware baru dipasang dari jaringan?",
 			"options": [
-				"menerima berkas firmware dari sumber mana pun tanpa pemeriksaan",
-				"memverifikasi tanda tangan digital citra firmware sebelum dipasang",
-				"mematikan pencatatan versi firmware pada perangkat",
-				"menonaktifkan mekanisme pemulihan saat pembaruan gagal"
+				"Terima berkas tanpa pemeriksaan",
+				"Periksa tanda tangan digital firmware",
+				"Matikan pencatatan versi",
+				"Matikan pemulihan jika gagal"
 			],
 			"answer": 1,
-			"explain": "Tanda tangan digital memastikan citra firmware berasal dari pembuat resmi dan belum diubah pihak lain. Menerima berkas tanpa pemeriksaan membuka peluang penyisipan kode berbahaya."
+			"explain": "Tanda tangan digital membantu memastikan firmware berasal dari sumber tepercaya dan tidak diubah."
 		},
 		{
 			"id": "iot-46",
-			"prompt": "Manfaat skema partisi A/B pada pembaruan firmware adalah ...",
+			"prompt": "Apa manfaat partisi A/B saat memperbarui firmware?",
 			"options": [
 				"perangkat dapat kembali ke versi lama bila pembaruan gagal",
 				"ukuran berkas firmware terpasang menjadi dua kali lebih kecil",
@@ -2361,7 +2361,7 @@ const BANK := {
 		},
 		{
 			"id": "iot-47",
-			"prompt": "Jaringan 192.168.10.0/24 menyediakan alamat host yang dapat dipakai sebanyak ...",
+			"prompt": "Jaringan /24 memiliki 256 alamat. Dua alamat dipakai khusus untuk jaringan dan siaran. Berapa alamat host yang bisa dipakai?",
 			"options": [
 				"126",
 				"255",
@@ -2369,11 +2369,11 @@ const BANK := {
 				"254"
 			],
 			"answer": 3,
-			"explain": "Pada prefiks /24 tersedia 256 alamat dan dua di antaranya dipakai sebagai alamat jaringan serta broadcast, sehingga 254 alamat dapat dipakai host. Angka 255 hanya hasil pengurangan satu alamat."
+			"explain": "Kurangi 2 alamat khusus dari 256. Tersisa 254 alamat host."
 		},
 		{
 			"id": "iot-48",
-			"prompt": "Alamat 192.168.10.45 dengan mask 255.255.255.0 berada pada jaringan ...",
+			"prompt": "Untuk jaringan /24, tiga bagian pertama alamat menunjukkan jaringan. Alamat 192.168.10.45 masuk ke jaringan mana?",
 			"options": [
 				"192.168.10.0/24",
 				"192.168.0.0/16",
@@ -2381,11 +2381,11 @@ const BANK := {
 				"10.0.0.0/8"
 			],
 			"answer": 0,
-			"explain": "Mask 255.255.255.0 berarti 24 bit pertama adalah bagian jaringan sehingga alamat tersebut berada di 192.168.10.0/24. Penulisan 192.168.10.45/32 hanya menunjuk satu host, bukan sebuah jaringan."
+			"explain": "Mask /24 memakai tiga bagian pertama sebagai jaringan, sehingga alamat jaringannya 192.168.10.0/24."
 		},
 		{
 			"id": "iot-49",
-			"prompt": "Interoperabilitas antarperangkat IoT meningkat apabila ...",
+			"prompt": "Bagaimana produsen dapat membuat perangkat IoT dari merek berbeda saling bekerja?",
 			"options": [
 				"setiap produsen memakai protokol tertutup yang berbeda satu sama lain",
 				"perangkat hanya dapat dikendalikan melalui aplikasi vendor tertentu",
@@ -2397,7 +2397,7 @@ const BANK := {
 		},
 		{
 			"id": "iot-50",
-			"prompt": "Standar seperti Matter bertujuan untuk ...",
+			"prompt": "Apa tujuan standar seperti Matter?",
 			"options": [
 				"mengunci semua perangkat agar hanya memakai ekosistem satu vendor",
 				"menggantikan semua sensor analog yang digunakan di lokasi lapangan",

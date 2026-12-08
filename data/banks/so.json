@@ -1,0 +1,602 @@
+[
+  {
+    "id": "so-01",
+    "prompt": "Proses yang baru dibuat dan belum siap dijalankan berada pada keadaan apa?",
+    "options": [
+      "New",
+      "Ready",
+      "Running",
+      "Waiting"
+    ],
+    "answer": 0,
+    "explain": "Keadaan New menandakan proses sedang dibuat dan belum siap dijalankan."
+  },
+  {
+    "id": "so-02",
+    "prompt": "Proses yang siap memakai CPU dan sedang menunggu giliran berada pada keadaan apa?",
+    "options": [
+      "Waiting",
+      "Ready",
+      "Terminated",
+      "New"
+    ],
+    "answer": 1,
+    "explain": "Proses Ready memiliki sumber daya selain CPU yang diperlukan dan menunggu jatah CPU."
+  },
+  {
+    "id": "so-03",
+    "prompt": "Proses yang sedang menjalankan instruksi di CPU berada pada keadaan apa?",
+    "options": [
+      "Ready",
+      "Waiting",
+      "Running",
+      "Terminated"
+    ],
+    "answer": 2,
+    "explain": "Running berarti proses sedang menggunakan CPU untuk menjalankan instruksi."
+  },
+  {
+    "id": "so-04",
+    "prompt": "Proses yang menunggu operasi disk selesai berada pada keadaan apa?",
+    "options": [
+      "Ready",
+      "Running",
+      "New",
+      "Waiting"
+    ],
+    "answer": 3,
+    "explain": "Proses yang menunggu peristiwa I/O belum dapat berjalan, sehingga berada pada keadaan Waiting."
+  },
+  {
+    "id": "so-05",
+    "prompt": "Keadaan apa yang dicapai proses setelah selesai berjalan?",
+    "options": [
+      "Berpindah ke Terminated",
+      "Berpindah ke Ready",
+      "Berpindah ke Waiting",
+      "Kembali ke New"
+    ],
+    "answer": 0,
+    "explain": "Setelah eksekusi selesai, proses keluar dari sistem dan memasuki keadaan Terminated."
+  },
+  {
+    "id": "so-06",
+    "prompt": "Proses Ready yang dipilih untuk memakai CPU berpindah ke keadaan apa?",
+    "options": [
+      "Waiting",
+      "Running",
+      "New",
+      "Terminated"
+    ],
+    "answer": 1,
+    "explain": "Dispatcher memberikan CPU kepada proses terpilih, sehingga proses berpindah dari Ready ke Running."
+  },
+  {
+    "id": "so-07",
+    "prompt": "Jika proses Running meminta I/O dan harus menunggu, ke keadaan apa proses berpindah?",
+    "options": [
+      "Running ke New",
+      "Running ke Terminated",
+      "Running ke Waiting",
+      "Running ke Ready"
+    ],
+    "answer": 2,
+    "explain": "Proses yang menunggu penyelesaian I/O meninggalkan CPU dan masuk ke Waiting."
+  },
+  {
+    "id": "so-08",
+    "prompt": "Jika operasi I/O selesai, proses berpindah dari Waiting ke keadaan apa?",
+    "options": [
+      "Waiting ke Terminated",
+      "Waiting ke Running",
+      "Waiting ke New",
+      "Waiting ke Ready"
+    ],
+    "answer": 3,
+    "explain": "Setelah peristiwa I/O selesai, proses siap bersaing kembali untuk memperoleh CPU."
+  },
+  {
+    "id": "so-09",
+    "prompt": "Informasi apa yang disimpan di PCB agar proses bisa dilanjutkan setelah berhenti sementara?",
+    "options": [
+      "Nilai register dan program counter",
+      "Isi seluruh berkas disk",
+      "Urutan tombol pengguna",
+      "Daftar alamat situs jaringan"
+    ],
+    "answer": 0,
+    "explain": "PCB menyimpan konteks eksekusi seperti register dan program counter agar proses dapat dilanjutkan."
+  },
+  {
+    "id": "so-10",
+    "prompt": "Apa tugas dispatcher saat proses akan memakai CPU?",
+    "options": [
+      "Memilih proses baru untuk antrean disk",
+      "Memberikan kendali CPU kepada proses terpilih",
+      "Menghapus seluruh proses yang menunggu",
+      "Mengubah berkas menjadi instruksi mesin"
+    ],
+    "answer": 1,
+    "explain": "Dispatcher melakukan peralihan ke proses yang dipilih penjadwal, termasuk memulihkan konteksnya."
+  },
+  {
+    "id": "so-11",
+    "prompt": "FCFS memilih proses berdasarkan apa?",
+    "options": [
+      "Waktu eksekusi tersingkat",
+      "Prioritas paling rendah",
+      "Urutan kedatangan",
+      "Batas waktu paling jauh"
+    ],
+    "answer": 2,
+    "explain": "FCFS menjalankan proses sesuai urutan kedatangannya di antrean siap."
+  },
+  {
+    "id": "so-12",
+    "prompt": "Pada SJF non-preemptive, proses mana yang dipilih lebih dulu?",
+    "options": [
+      "Proses yang terakhir datang",
+      "Proses dengan prioritas terendah",
+      "Proses dengan waktu tunggu terlama",
+      "Proses dengan perkiraan burst CPU terpendek"
+    ],
+    "answer": 3,
+    "explain": "SJF memilih proses dengan perkiraan durasi penggunaan CPU terpendek dari proses yang siap."
+  },
+  {
+    "id": "so-13",
+    "prompt": "Bagaimana proses mendapat giliran CPU pada Round Robin?",
+    "options": [
+      "Setiap proses mendapat jatah CPU bergiliran",
+      "Proses dijalankan menurut urutan selesai I/O",
+      "Hanya proses berprioritas tertinggi yang masuk memori",
+      "Proses dengan burst terpanjang dijalankan dahulu"
+    ],
+    "answer": 0,
+    "explain": "Round Robin membagikan CPU secara bergiliran kepada proses siap."
+  },
+  {
+    "id": "so-14",
+    "prompt": "Apa akibatnya jika proses berprioritas tinggi selalu didahulukan?",
+    "options": [
+      "Semua proses selesai bersamaan",
+      "Proses berprioritas rendah dapat mengalami starvation",
+      "CPU tidak dapat menjalankan interupsi",
+      "PCB proses hilang saat menunggu"
+    ],
+    "answer": 1,
+    "explain": "Proses berprioritas rendah dapat terus tertunda jika proses berprioritas tinggi selalu datang."
+  },
+  {
+    "id": "so-15",
+    "prompt": "Apa arti penjadwalan preemptive?",
+    "options": [
+      "Proses tidak pernah menunggu I/O",
+      "Sistem hanya menjalankan satu proses",
+      "Sistem dapat mengambil CPU dari proses yang sedang berjalan",
+      "Proses menentukan sendiri urutan semua proses"
+    ],
+    "answer": 2,
+    "explain": "Pada penjadwalan preemptive, sistem operasi dapat menghentikan sementara proses Running untuk memberi CPU kepada proses lain."
+  },
+  {
+    "id": "so-16",
+    "prompt": "Apa yang terjadi pada proses dalam penjadwalan non-preemptive?",
+    "options": [
+      "CPU berpindah setiap satu instruksi",
+      "Semua proses berjalan serentak pada satu inti",
+      "Proses dihentikan saat ada proses baru",
+      "Proses mempertahankan CPU sampai selesai atau menunggu"
+    ],
+    "answer": 3,
+    "explain": "Dalam skema non-preemptive, proses yang berjalan tetap memakai CPU sampai selesai atau memblokir diri."
+  },
+  {
+    "id": "so-17",
+    "prompt": "Pada Round Robin, ke mana proses kembali jika jatah waktunya habis sebelum selesai?",
+    "options": [
+      "Proses dipindah ke akhir antrean siap",
+      "Proses langsung dihapus",
+      "Proses berpindah ke keadaan New",
+      "Sistem menambah prioritas proses tanpa batas"
+    ],
+    "answer": 0,
+    "explain": "Proses yang belum selesai biasanya dipreempt dan ditempatkan kembali di akhir antrean siap."
+  },
+  {
+    "id": "so-18",
+    "prompt": "Apa dampak time quantum yang terlalu singkat pada Round Robin?",
+    "options": [
+      "Waktu tunggu semua proses menjadi nol",
+      "Context switch menjadi lebih sering",
+      "Sistem berubah menjadi FCFS",
+      "Proses tidak dapat masuk keadaan Ready"
+    ],
+    "answer": 1,
+    "explain": "Quantum kecil meningkatkan frekuensi pergantian proses dan biaya context switch."
+  },
+  {
+    "id": "so-19",
+    "prompt": "Apa yang terjadi saat context switch?",
+    "options": [
+      "Menyalin berkas dari disk ke printer",
+      "Mengubah proses menjadi thread baru",
+      "Menyimpan konteks proses saat ini dan memulihkan konteks proses lain",
+      "Mengganti seluruh isi memori utama"
+    ],
+    "answer": 2,
+    "explain": "Context switch mengganti proses yang memakai CPU dengan menyimpan dan memulihkan konteks eksekusi."
+  },
+  {
+    "id": "so-20",
+    "prompt": "Bagaimana thread dalam satu proses biasanya menggunakan ruang alamat?",
+    "options": [
+      "Thread selalu memiliki ruang alamat terpisah dari proses",
+      "Proses tidak dapat memiliki lebih dari satu thread",
+      "Thread memiliki PCB yang selalu lebih besar daripada proses",
+      "Thread dalam satu proses umumnya berbagi ruang alamat proses"
+    ],
+    "answer": 3,
+    "explain": "Thread dalam proses yang sama berbagi ruang alamat dan sumber daya proses, tetapi memiliki konteks eksekusi masing-masing."
+  },
+  {
+    "id": "so-21",
+    "prompt": "Mengapa thread yang memakai data bersama perlu sinkronisasi?",
+    "options": [
+      "Agar akses bersama ke data berlangsung terkoordinasi",
+      "Agar setiap thread memakai CPU khusus",
+      "Agar seluruh operasi I/O dihapus",
+      "Agar sistem tidak memakai memori"
+    ],
+    "answer": 0,
+    "explain": "Sinkronisasi mengoordinasikan akses thread ke data atau sumber daya bersama dan mencegah hasil yang tidak konsisten."
+  },
+  {
+    "id": "so-22",
+    "prompt": "Apa tujuan mutual exclusion pada bagian kritis?",
+    "options": [
+      "Membuat semua proses berjalan paralel",
+      "Membatasi akses bersamaan ke bagian kritis",
+      "Menghapus antrean proses siap",
+      "Menaikkan prioritas setiap thread"
+    ],
+    "answer": 1,
+    "explain": "Mutual exclusion memastikan hanya satu eksekutor pada satu waktu memasuki bagian kritis yang melindungi sumber daya bersama."
+  },
+  {
+    "id": "so-23",
+    "prompt": "Apa nama bagian kode yang memakai data bersama dan harus mengatur akses?",
+    "options": [
+      "Antrean siap",
+      "Program counter",
+      "Critical section",
+      "Page table"
+    ],
+    "answer": 2,
+    "explain": "Critical section adalah bagian program yang mengakses sumber daya bersama dan harus dilindungi dari akses yang bertentangan."
+  },
+  {
+    "id": "so-24",
+    "prompt": "Apa yang dilakukan operasi wait pada semaphore?",
+    "options": [
+      "Mengakhiri semua proses yang menunggu",
+      "Menggandakan nilai semaphore tanpa syarat",
+      "Menghapus isi PCB",
+      "Meminta atau menunggu izin mengakses sumber daya"
+    ],
+    "answer": 3,
+    "explain": "Operasi wait meminta satu unit sumber daya; bila tidak tersedia, proses dapat diblokir sampai izin tersedia."
+  },
+  {
+    "id": "so-25",
+    "prompt": "Apa kegunaan mutex?",
+    "options": [
+      "Melindungi bagian kritis dengan kepemilikan kunci eksklusif",
+      "Menyimpan halaman memori ke disk",
+      "Menentukan proses dengan burst terpendek",
+      "Mengatur nama berkas dalam direktori"
+    ],
+    "answer": 0,
+    "explain": "Mutex mengunci bagian kritis agar hanya pemegang kunci yang dapat mengaksesnya pada satu waktu."
+  },
+  {
+    "id": "so-26",
+    "prompt": "Kapan race condition dapat terjadi?",
+    "options": [
+      "Proses selalu berjalan sesuai urutan kedatangan",
+      "Hasil bergantung pada urutan atau waktu akses bersamaan ke data",
+      "CPU tidak memiliki antrean proses",
+      "Disk gagal membaca seluruh sektor"
+    ],
+    "answer": 1,
+    "explain": "Race condition terjadi ketika hasil operasi pada data bersama bergantung pada urutan eksekusi yang tidak terkendali."
+  },
+  {
+    "id": "so-27",
+    "prompt": "Apa arti syarat mutual exclusion dalam deadlock?",
+    "options": [
+      "Hold and wait",
+      "Circular wait",
+      "Mutual exclusion",
+      "No preemption"
+    ],
+    "answer": 2,
+    "explain": "Mutual exclusion berarti setidaknya satu sumber daya bersifat tidak dapat dibagi dan hanya dapat digunakan satu proses pada satu waktu."
+  },
+  {
+    "id": "so-28",
+    "prompt": "Apa arti hold and wait dalam deadlock?",
+    "options": [
+      "Proses melepaskan semua sumber daya sebelum meminta lagi",
+      "Sumber daya dapat dipakai banyak proses sekaligus",
+      "Sistem mengambil paksa sumber daya dari proses",
+      "Proses memegang sumber daya sambil menunggu sumber daya lain"
+    ],
+    "answer": 3,
+    "explain": "Hold and wait terjadi ketika proses mempertahankan sumber daya yang sudah dimiliki sambil menunggu sumber daya tambahan."
+  },
+  {
+    "id": "so-29",
+    "prompt": "Apa arti no preemption dalam deadlock?",
+    "options": [
+      "Sumber daya tidak dapat diambil paksa; proses harus melepasnya sendiri",
+      "Setiap proses harus menunggu dalam lingkaran",
+      "Sumber daya selalu tersedia tanpa batas",
+      "Proses hanya boleh memiliki satu instruksi"
+    ],
+    "answer": 0,
+    "explain": "No preemption berarti sumber daya tidak dapat direbut paksa dari proses yang memilikinya."
+  },
+  {
+    "id": "so-30",
+    "prompt": "Deadlock terjadi saat proses saling menunggu. Kapan circular wait terjadi?",
+    "options": [
+      "Semua proses menunggu CPU",
+      "Proses membentuk lingkaran dan saling menunggu sumber daya",
+      "Semua proses siap berjalan",
+      "Proses melepaskan semua sumber daya"
+    ],
+    "answer": 1,
+    "explain": "Circular wait berarti proses-proses membentuk lingkaran dan saling menunggu sumber daya."
+  },
+  {
+    "id": "so-31",
+    "prompt": "Apa bedanya starvation dan deadlock?",
+    "options": [
+      "Starvation hanya terjadi pada berkas",
+      "Starvation menghentikan seluruh komputer",
+      "Satu proses terus tertunda, tetapi proses lain masih bisa berjalan",
+      "Starvation berarti proses sudah selesai"
+    ],
+    "answer": 2,
+    "explain": "Starvation membuat satu proses menunggu sangat lama. Proses lain masih dapat berjalan."
+  },
+  {
+    "id": "so-32",
+    "prompt": "Apa yang dilakukan paging pada memori?",
+    "options": [
+      "Mengurutkan proses berdasarkan prioritas",
+      "Menyimpan berkas menurut nama",
+      "Mencegah seluruh penggunaan memori virtual",
+      "Membagi memori logis dan fisik menjadi unit berukuran tetap"
+    ],
+    "answer": 3,
+    "explain": "Paging membagi ruang alamat menjadi page dan memori fisik menjadi frame berukuran tetap."
+  },
+  {
+    "id": "so-33",
+    "prompt": "Bagaimana segmentasi membagi memori program?",
+    "options": [
+      "Membagi program menjadi bagian logis dengan ukuran yang dapat berbeda",
+      "Membagi semua data menjadi sektor disk sama besar",
+      "Menghapus alamat logis dari proses",
+      "Menjalankan setiap segmen pada CPU berbeda"
+    ],
+    "answer": 0,
+    "explain": "Segmentasi membagi ruang alamat berdasarkan unit logis seperti kode, data, atau stack yang ukurannya dapat berbeda."
+  },
+  {
+    "id": "so-34",
+    "prompt": "Apa manfaat memori virtual?",
+    "options": [
+      "Tidak perlu memakai RAM",
+      "Program dapat memakai ruang memori lebih besar daripada RAM yang tersedia",
+      "Page fault tidak mungkin terjadi",
+      "Sistem berkas tidak diperlukan"
+    ],
+    "answer": 1,
+    "explain": "Memori virtual membantu program memakai ruang alamat yang lebih besar dari RAM."
+  },
+  {
+    "id": "so-35",
+    "prompt": "Kapan page fault terjadi?",
+    "options": [
+      "Ketika proses selesai menulis berkas",
+      "Ketika CPU berganti ke mode kernel",
+      "Ketika halaman yang diminta tidak tersedia di memori fisik",
+      "Ketika proses memperoleh jatah CPU"
+    ],
+    "answer": 2,
+    "explain": "Page fault terjadi saat proses mengakses halaman yang belum berada di memori fisik, sehingga sistem perlu menanganinya."
+  },
+  {
+    "id": "so-36",
+    "prompt": "Apa yang dimaksud dengan swapping?",
+    "options": [
+      "Mengganti nama dua berkas",
+      "Menukar urutan prioritas proses",
+      "Membagi satu halaman menjadi beberapa thread",
+      "Memindahkan proses atau bagiannya antara RAM dan penyimpanan sekunder"
+    ],
+    "answer": 3,
+    "explain": "Swapping memindahkan proses atau bagian memorinya keluar-masuk RAM untuk mengelola penggunaan memori."
+  },
+  {
+    "id": "so-37",
+    "prompt": "Kapan terjadi fragmentasi internal?",
+    "options": [
+      "Blok memori lebih besar dari kebutuhan, sehingga sebagian ruang di dalamnya terbuang",
+      "Ruang kosong tersebar di antara blok memori",
+      "Semua halaman program berada di disk",
+      "Program tidak memiliki alamat memori"
+    ],
+    "answer": 0,
+    "explain": "Fragmentasi internal adalah ruang kosong yang tersisa di dalam blok memori yang sudah diberikan."
+  },
+  {
+    "id": "so-38",
+    "prompt": "Apa penyebab fragmentasi eksternal?",
+    "options": [
+      "Setiap blok memiliki ruang sisa di dalamnya",
+      "Ruang bebas terpecah menjadi celah-celah kecil di antara alokasi",
+      "Memori virtual tidak memiliki halaman",
+      "CPU menjalankan terlalu banyak instruksi"
+    ],
+    "answer": 1,
+    "explain": "Fragmentasi eksternal terjadi ketika ruang bebas tersebar sebagai celah kecil sehingga sulit memenuhi permintaan blok besar."
+  },
+  {
+    "id": "so-39",
+    "prompt": "Apa tugas sistem berkas?",
+    "options": [
+      "Memilih proses yang memakai CPU",
+      "Menerjemahkan instruksi aplikasi",
+      "Mengatur penyimpanan, penamaan, dan pengambilan berkas",
+      "Mengalokasikan jatah waktu Round Robin"
+    ],
+    "answer": 2,
+    "explain": "Sistem berkas mengatur bagaimana data disimpan, diberi nama, diorganisasi, dan diakses pada media penyimpanan."
+  },
+  {
+    "id": "so-40",
+    "prompt": "Mengapa sistem operasi memakai buffer saat memindahkan data?",
+    "options": [
+      "Untuk menghapus perangkat",
+      "Untuk menyamakan kecepatan semua perangkat",
+      "Untuk mencegah aplikasi membuka berkas",
+      "Untuk menampung data sementara saat kecepatan perangkat berbeda"
+    ],
+    "answer": 3,
+    "explain": "Buffer menampung data sementara saat perangkat memiliki kecepatan berbeda."
+  },
+  {
+    "id": "so-41",
+    "prompt": "Mengapa hanya sistem operasi yang boleh menjalankan instruksi khusus dalam kernel mode?",
+    "options": [
+      "Agar aplikasi tidak merusak sistem atau perangkat",
+      "Agar aplikasi tidak dapat memakai CPU",
+      "Agar system call tidak dibutuhkan",
+      "Agar sistem operasi tidak dapat memakai memori"
+    ],
+    "answer": 0,
+    "explain": "Pembatasan kernel mode melindungi sistem dan perangkat dari aplikasi."
+  },
+  {
+    "id": "so-42",
+    "prompt": "Apa batasan aplikasi yang berjalan dalam user mode?",
+    "options": [
+      "Aplikasi mengendalikan semua perangkat",
+      "Hak aplikasi terbatas; layanan khusus diminta lewat sistem operasi",
+      "Aplikasi bebas mengubah data kernel",
+      "Aplikasi selalu lebih cepat dari sistem operasi"
+    ],
+    "answer": 1,
+    "explain": "User mode membatasi akses aplikasi. Aplikasi meminta layanan khusus melalui sistem operasi."
+  },
+  {
+    "id": "so-43",
+    "prompt": "Apa yang diminta program lewat system call?",
+    "options": [
+      "Panggilan fungsi yang hanya menghubungkan dua berkas",
+      "Sinyal perangkat keras untuk mematikan CPU",
+      "Antarmuka bagi program untuk meminta layanan kernel",
+      "Perintah penjadwal untuk menghapus antrean"
+    ],
+    "answer": 2,
+    "explain": "System call menyediakan antarmuka terkontrol bagi program user mode untuk meminta layanan sistem operasi."
+  },
+  {
+    "id": "so-44",
+    "prompt": "Jika program perlu membuka berkas, mekanisme apa yang digunakan untuk meminta layanan sistem operasi?",
+    "options": [
+      "Mengubah status CPU menjadi Terminated",
+      "Menulis langsung ke sektor disk tanpa izin",
+      "Menjalankan kode kernel sebagai user mode",
+      "Memanggil layanan sistem berkas melalui system call"
+    ],
+    "answer": 3,
+    "explain": "Program meminta layanan pembukaan berkas melalui system call, lalu sistem operasi memeriksa dan menjalankan operasi tersebut."
+  },
+  {
+    "id": "so-45",
+    "prompt": "Apa yang dilakukan sistem operasi dalam multiprogramming?",
+    "options": [
+      "Menyimpan beberapa program di memori dan menjalankan program lain saat satu program menunggu I/O",
+      "Menjalankan satu program sampai komputer dimatikan",
+      "Memberi setiap program CPU sendiri",
+      "Menunggu semua I/O selesai sebelum menjalankan program"
+    ],
+    "answer": 0,
+    "explain": "Saat satu program menunggu I/O, CPU dapat menjalankan program lain yang sudah ada di memori."
+  },
+  {
+    "id": "so-46",
+    "prompt": "Apa tujuan multitasking?",
+    "options": [
+      "Menjalankan hanya satu aplikasi",
+      "Membagi waktu CPU agar beberapa tugas terasa berjalan bersamaan",
+      "Menghilangkan pergantian proses",
+      "Memberi seluruh CPU ke setiap proses"
+    ],
+    "answer": 1,
+    "explain": "Multitasking membagi waktu CPU di antara beberapa tugas agar komputer dapat merespons semuanya."
+  },
+  {
+    "id": "so-47",
+    "prompt": "Dua proses saling menunggu resource yang sedang dipegang satu sama lain. Keadaan ini disebut apa?",
+    "options": [
+      "Starvation",
+      "Page fault",
+      "Deadlock",
+      "Fragmentasi internal"
+    ],
+    "answer": 2,
+    "explain": "Deadlock terjadi ketika proses saling menunggu sumber daya sehingga tidak dapat melanjutkan eksekusi."
+  },
+  {
+    "id": "so-48",
+    "prompt": "Bagaimana mencegah proses berprioritas rendah terus menunggu tanpa giliran?",
+    "options": [
+      "Mematikan semua proses berprioritas rendah",
+      "Menghapus antrean siap secara berkala",
+      "Menetapkan quantum nol untuk semua proses",
+      "Menaikkan prioritas proses yang menunggu terlalu lama"
+    ],
+    "answer": 3,
+    "explain": "Aging menaikkan prioritas proses seiring lamanya waktu tunggu sehingga proses berprioritas rendah akhirnya memperoleh CPU."
+  },
+  {
+    "id": "so-49",
+    "prompt": "Apa hubungan PCB dengan context switch (pergantian proses)?",
+    "options": [
+      "PCB menyimpan informasi proses agar dapat dihentikan sementara dan dilanjutkan lagi",
+      "PCB mengubah proses menjadi berkas",
+      "PCB mencegah CPU berganti proses",
+      "PCB hanya menyimpan data di disk"
+    ],
+    "answer": 0,
+    "explain": "Saat proses berganti, sistem operasi menyimpan informasi proses di PCB agar dapat dilanjutkan lagi."
+  },
+  {
+    "id": "so-50",
+    "prompt": "Apa tugas page table dalam paging?",
+    "options": [
+      "Menentukan urutan kedatangan proses",
+      "Memetakan nomor page virtual ke frame fisik",
+      "Menyimpan jatah waktu CPU proses",
+      "Mencatat nama berkas dalam direktori"
+    ],
+    "answer": 1,
+    "explain": "Page table memetakan halaman pada alamat virtual ke frame yang sesuai di memori fisik."
+  }
+]

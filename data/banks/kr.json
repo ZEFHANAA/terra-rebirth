@@ -1,0 +1,602 @@
+[
+  {
+    "id": "kr-01",
+    "prompt": "Jika Caesar cipher menggeser setiap huruf 3 langkah ke depan, menjadi apa kata KRIPTO?",
+    "options": [
+      "MULSWR",
+      "NULSWR",
+      "NULSWQ",
+      "NULVWR"
+    ],
+    "answer": 1,
+    "explain": "Setiap huruf maju tiga langkah: K menjadi N, R menjadi U, I menjadi L, P menjadi S, T menjadi W, dan O menjadi R."
+  },
+  {
+    "id": "kr-02",
+    "prompt": "Kata BELAJAR digeser 4 huruf ke depan dengan Caesar cipher. Apa hasilnya?",
+    "options": [
+      "EIPENEV",
+      "FIPENEV",
+      "FJQENEV",
+      "FIPDMFV"
+    ],
+    "answer": 1,
+    "explain": "B menjadi F, E menjadi I, L menjadi P, A menjadi E, J menjadi N, A menjadi E, dan R menjadi V."
+  },
+  {
+    "id": "kr-03",
+    "prompt": "Teks VHODPDW dibuat dengan menggeser huruf 3 langkah ke depan. Apa teks aslinya?",
+    "options": [
+      "SELAMAT",
+      "SELAMAP",
+      "TELAMAT",
+      "SEMALAT"
+    ],
+    "answer": 0,
+    "explain": "Dekripsi menggeser tiap huruf tiga langkah mundur: V menjadi S, H menjadi E, O menjadi L, D menjadi A, P menjadi M, dan W menjadi T."
+  },
+  {
+    "id": "kr-04",
+    "prompt": "Berapa kunci pergeseran Caesar yang berbeda jika pergeseran 0 tidak dihitung?",
+    "options": [
+      "52 kunci",
+      "676 kunci",
+      "25 kunci",
+      "26 kunci"
+    ],
+    "answer": 2,
+    "explain": "Pergeseran 1 sampai 25 mengubah teks, sedangkan pergeseran 0 atau 26 sama saja dengan teks asli."
+  },
+  {
+    "id": "kr-05",
+    "prompt": "Sandi substitusi mengganti huruf dengan huruf lain. Apa yang dibutuhkan untuk membaca pesannya?",
+    "options": [
+      "Aturan penggantian huruf (kunci)",
+      "Nilai hash pesan",
+      "Alamat server",
+      "Nama berkas"
+    ],
+    "answer": 0,
+    "explain": "Kunci berisi aturan huruf pengganti yang dipakai untuk membaca teks sandi."
+  },
+  {
+    "id": "kr-06",
+    "prompt": "Cara apa yang paling membantu membongkar substitution cipher pada teks panjang?",
+    "options": [
+      "Membaca header berkas ciphertext",
+      "Analisis frekuensi kemunculan huruf",
+      "Mencoba 25 kemungkinan pergeseran",
+      "Menghitung digest dari ciphertext"
+    ],
+    "answer": 1,
+    "explain": "Pemetaan yang tetap membuat huruf tersering tetap menonjol sehingga polanya dapat dicocokkan dengan statistik bahasa."
+  },
+  {
+    "id": "kr-07",
+    "prompt": "Apa yang diubah oleh cipher transposisi saat mengenkripsi pesan?",
+    "options": [
+      "Panjang pesan selalu bertambah",
+      "Kuncinya selalu bilangan prima",
+      "Huruf tidak diganti, hanya posisinya yang diubah",
+      "Setiap huruf selalu diganti huruf lain"
+    ],
+    "answer": 2,
+    "explain": "Ciphertext transposisi hanyalah permutasi dari plaintext, sehingga himpunan hurufnya identik."
+  },
+  {
+    "id": "kr-08",
+    "prompt": "Mengapa analisis frekuensi masih dapat membantu membongkar cipher transposisi?",
+    "options": [
+      "Sebaran frekuensi huruf asli tetap terlihat pada ciphertext",
+      "Ciphertext selalu lebih panjang dari plaintext",
+      "Kunci transposisi tidak dapat dirahasiakan",
+      "Setiap huruf memakai pergeseran berbeda"
+    ],
+    "answer": 0,
+    "explain": "Karena hurufnya tidak berubah, pengacakan posisi saja tidak menyamarkan statistik kemunculan huruf."
+  },
+  {
+    "id": "kr-09",
+    "prompt": "Dengan A=0, enkripsi RAHASIA memakai Vigenere dan kunci KUNCI. Apa ciphertext-nya?",
+    "options": [
+      "BVUCASU",
+      "BUUCASV",
+      "BUUCASU",
+      "BUUCATU"
+    ],
+    "answer": 2,
+    "explain": "Penjumlahan nilai huruf modulo 26 dengan kunci yang diulang menghasilkan BUUCASU."
+  },
+  {
+    "id": "kr-10",
+    "prompt": "Mengapa kunci Vigenere yang pendek dan diulang membuat pesan lebih mudah dianalisis?",
+    "options": [
+      "Kunci menjadi terlalu panjang untuk disimpan",
+      "Setiap huruf memakai pergeseran yang sama",
+      "Ciphertext kehilangan seluruh huruf vokal",
+      "Periode kunci dapat dideteksi sehingga tiap kolom dianalisis terpisah"
+    ],
+    "answer": 3,
+    "explain": "Pengulangan kunci membuat posisi tertentu selalu memakai pergeseran sama sehingga pola periodiknya dapat diungkap."
+  },
+  {
+    "id": "kr-11",
+    "prompt": "Pada cipher Vigenere, apa yang bisa terjadi pada dua huruf plaintext yang sama?",
+    "options": [
+      "Tidak pernah ikut dienkripsi",
+      "Selalu dihapus dari ciphertext",
+      "Dapat berubah menjadi huruf ciphertext berbeda pada posisi berbeda",
+      "Selalu berubah menjadi huruf ciphertext yang sama"
+    ],
+    "answer": 2,
+    "explain": "Karena pergeseran berubah tiap posisi, frekuensi huruf tersamar dan pemetaan tidak lagi satu ke satu."
+  },
+  {
+    "id": "kr-12",
+    "prompt": "Apa arti enkripsi simetris?",
+    "options": [
+      "Prosesnya sama sekali tidak memakai kunci",
+      "Kunci hanya dipegang oleh penerima",
+      "Kunci yang sama dipakai untuk enkripsi dan dekripsi",
+      "Kunci enkripsi berbeda dari kunci dekripsi"
+    ],
+    "answer": 2,
+    "explain": "Satu rahasia bersama dipakai kedua pihak, sehingga keamanan bergantung pada kerahasiaan kunci tersebut."
+  },
+  {
+    "id": "kr-13",
+    "prompt": "Apa masalah utama saat banyak orang memakai enkripsi simetris?",
+    "options": [
+      "Kebutuhan mendistribusikan kunci rahasia ke setiap pasangan pihak",
+      "Terlalu lambat untuk berkas biner",
+      "Tidak dapat mengenkripsi data berukuran kecil",
+      "Membutuhkan sertifikat untuk setiap berkas"
+    ],
+    "answer": 0,
+    "explain": "Setiap pasangan pengguna memerlukan kunci bersama, sehingga jumlah kunci dan risiko distribusinya tumbuh cepat."
+  },
+  {
+    "id": "kr-14",
+    "prompt": "Jika 10 orang perlu berkomunikasi berpasangan dan tiap pasangan punya kunci sendiri, berapa kunci yang diperlukan?",
+    "options": [
+      "100 kunci",
+      "45 kunci",
+      "10 kunci",
+      "20 kunci"
+    ],
+    "answer": 1,
+    "explain": "Jumlah pasangan adalah 10 kali 9 dibagi 2, yaitu 45 kunci."
+  },
+  {
+    "id": "kr-15",
+    "prompt": "Agar hanya Rani yang dapat membaca pesan, kunci apa yang digunakan untuk mengenkripsinya?",
+    "options": [
+      "Kunci publik pengirim",
+      "Kunci publik Rani",
+      "Kunci privat Rani",
+      "Kunci privat pengirim"
+    ],
+    "answer": 1,
+    "explain": "Hanya kunci privat Rani yang berpasangan dengan kunci publiknya, sehingga hanya dia yang dapat mendekripsi."
+  },
+  {
+    "id": "kr-16",
+    "prompt": "Mengapa kunci privat harus dirahasiakan?",
+    "options": [
+      "Kunci itu hanya berlaku pada cipher simetris",
+      "Kunci itu otomatis kedaluwarsa setiap jam",
+      "Ukurannya terlalu besar untuk dikirim",
+      "Pemiliknya dapat membuka pesan dan membuat tanda tangan atas namanya"
+    ],
+    "answer": 3,
+    "explain": "Kunci privat adalah bukti identitas pemiliknya, sehingga kebocorannya merusak kerahasiaan sekaligus keaslian."
+  },
+  {
+    "id": "kr-17",
+    "prompt": "Dalam TLS, untuk apa kriptografi asimetris terutama digunakan?",
+    "options": [
+      "Menghitung hash dari password pengguna",
+      "Memampatkan data sebelum dikirim",
+      "Menyepakati kunci sesi, lalu data dienkripsi secara simetris",
+      "Mengenkripsi seluruh isi halaman secara asimetris"
+    ],
+    "answer": 2,
+    "explain": "Asimetris menangani autentikasi dan kesepakatan kunci, sedangkan cipher simetris yang lebih cepat menangani data."
+  },
+  {
+    "id": "kr-18",
+    "prompt": "Apa arti fungsi hash bersifat deterministik?",
+    "options": [
+      "Masukan berbeda pasti menghasilkan digest berbeda",
+      "Digest dapat dikembalikan menjadi masukan",
+      "Setiap pemanggilan menghasilkan digest acak",
+      "Masukan yang sama selalu menghasilkan digest yang sama"
+    ],
+    "answer": 3,
+    "explain": "Nilai hash hanya bergantung pada masukan, sehingga verifikasi ulang selalu memberi hasil identik."
+  },
+  {
+    "id": "kr-19",
+    "prompt": "Apa arti fungsi hash bersifat satu arah?",
+    "options": [
+      "Digest tidak boleh disimpan",
+      "Hash hanya berlaku untuk satu berkas",
+      "Sulit menemukan masukan dari digest yang diketahui",
+      "Hash hanya boleh dihitung satu kali"
+    ],
+    "answer": 2,
+    "explain": "Fungsi hash dirancang agar pembalikan dari digest ke masukan tidak layak secara komputasi."
+  },
+  {
+    "id": "kr-20",
+    "prompt": "Apa yang terjadi pada hasil hash jika satu bit input diubah?",
+    "options": [
+      "Hanya bit terakhir digest yang berubah",
+      "Panjang digest bertambah setiap perubahan",
+      "Perubahan satu bit masukan mengubah sekitar separuh bit digest",
+      "Perubahan satu bit masukan tidak mengubah digest"
+    ],
+    "answer": 2,
+    "explain": "Perubahan kecil menyebar ke banyak bit keluaran sehingga digest baru tampak tidak berkorelasi dengan yang lama."
+  },
+  {
+    "id": "kr-21",
+    "prompt": "Apakah panjang hasil hash bergantung pada panjang data yang dimasukkan?",
+    "options": [
+      "Selalu sama dengan panjang masukan",
+      "Menjadi dua kali panjang masukan",
+      "Selalu 128 karakter teks",
+      "Tetap, berapa pun panjang masukannya"
+    ],
+    "answer": 3,
+    "explain": "Fungsi hash memampatkan masukan sepanjang apa pun menjadi digest berukuran tetap."
+  },
+  {
+    "id": "kr-22",
+    "prompt": "Berapa panjang hasil hash SHA-256?",
+    "options": [
+      "160 bit atau 40 digit heksadesimal",
+      "512 bit atau 128 digit heksadesimal",
+      "256 bit atau 64 digit heksadesimal",
+      "128 bit atau 32 digit heksadesimal"
+    ],
+    "answer": 2,
+    "explain": "Angka 256 pada nama algoritma menyatakan panjang keluarannya dalam bit, yaitu 64 digit heksadesimal."
+  },
+  {
+    "id": "kr-23",
+    "prompt": "Berapa panjang hasil hash MD5?",
+    "options": [
+      "128 bit atau 32 digit heksadesimal",
+      "160 bit atau 40 digit heksadesimal",
+      "256 bit atau 64 digit heksadesimal",
+      "512 bit atau 128 digit heksadesimal"
+    ],
+    "answer": 0,
+    "explain": "MD5 selalu menghasilkan 128 bit yang biasa ditulis sebagai 32 digit heksadesimal."
+  },
+  {
+    "id": "kr-24",
+    "prompt": "Mengapa MD5 tidak aman untuk tanda tangan digital atau memeriksa integritas data?",
+    "options": [
+      "MD5 hanya dapat mengolah teks ASCII",
+      "Serangan kolisi terhadap MD5 sudah praktis dilakukan",
+      "MD5 memakai kunci publik yang mudah bocor",
+      "Digest MD5 terlalu panjang untuk disimpan"
+    ],
+    "answer": 1,
+    "explain": "Dua berkas berbeda dapat dibuat berdigest MD5 sama, sehingga kesamaan hash tidak lagi menjamin kesamaan isi."
+  },
+  {
+    "id": "kr-25",
+    "prompt": "Apa arti collision resistance pada fungsi hash?",
+    "options": [
+      "Panjang digest selalu tetap",
+      "Sulit menemukan dua masukan berbeda dengan digest sama",
+      "Masukan yang sama selalu memberi digest sama",
+      "Digest dapat dibalik dengan kunci privat"
+    ],
+    "answer": 1,
+    "explain": "Ketahanan kolisi membatasi kemampuan penyerang menemukan dua pesan berbeda dengan nilai hash identik."
+  },
+  {
+    "id": "kr-26",
+    "prompt": "Mengapa salt ditambahkan saat menyimpan password?",
+    "options": [
+      "Menggantikan fungsi hash sepenuhnya",
+      "Mengenkripsi password dengan kunci publik",
+      "Memperpendek password agar cepat diproses",
+      "Menambahkan nilai acak unik per pengguna sebelum hashing"
+    ],
+    "answer": 3,
+    "explain": "Salt unik membuat hash tiap akun berbeda meski passwordnya sama, sehingga tabel hash siap pakai tidak berguna."
+  },
+  {
+    "id": "kr-27",
+    "prompt": "Bagaimana salt sebaiknya dibuat untuk tiap password?",
+    "options": [
+      "Dikirim ke pengguna setiap kali login",
+      "Dihapus setelah proses hashing selesai",
+      "Disimpan bersama hash di basis data dan tidak perlu dirahasiakan",
+      "Dirahasiakan terpisah seperti kunci privat"
+    ],
+    "answer": 2,
+    "explain": "Salt bukan rahasia karena yang dilindungi adalah password, dan salt diperlukan lagi saat verifikasi."
+  },
+  {
+    "id": "kr-28",
+    "prompt": "Algoritma apa yang dirancang untuk menyimpan password dengan proses hashing yang lambat?",
+    "options": [
+      "MD5 dan DES",
+      "Caesar dan Vigenere",
+      "bcrypt dan Argon2",
+      "Base64 dan URL-encode"
+    ],
+    "answer": 2,
+    "explain": "Keduanya memakai parameter biaya agar setiap tebakan mahal, berbeda dengan hash cepat seperti MD5."
+  },
+  {
+    "id": "kr-29",
+    "prompt": "Mengapa password biasanya disimpan sebagai hash, bukan dienkripsi?",
+    "options": [
+      "Hash tidak dapat diubah kembali menjadi password asli",
+      "Hash membuat password terlihat di layar",
+      "Hash menghilangkan kebutuhan login",
+      "Hash menyimpan password sebagai gambar"
+    ],
+    "answer": 0,
+    "explain": "Saat login, sistem membandingkan hash password yang dimasukkan dengan hash yang tersimpan."
+  },
+  {
+    "id": "kr-30",
+    "prompt": "Kunci apa yang dipakai untuk membuat tanda tangan digital, dan kunci apa untuk memeriksanya?",
+    "options": [
+      "Kunci privat penanda, lalu kunci publik penanda",
+      "Kunci publik penanda, lalu kunci privat penanda",
+      "Kunci publik penerima, lalu kunci privat penerima",
+      "Kunci simetris yang dibagikan terbuka"
+    ],
+    "answer": 0,
+    "explain": "Penanda memakai kunci privatnya, sedangkan siapa pun memverifikasi dengan kunci publik yang berpasangan."
+  },
+  {
+    "id": "kr-31",
+    "prompt": "Apa yang dapat dibuktikan oleh tanda tangan digital?",
+    "options": [
+      "Integritas pesan dan keaslian penanda, tetapi bukan kerahasiaan isi",
+      "Kerahasiaan isi pesan sekaligus keaslian penanda",
+      "Kerahasiaan isi tanpa menjamin integritas",
+      "Kecepatan transmisi dan pemampatan data"
+    ],
+    "answer": 0,
+    "explain": "Verifikasi membuktikan pesan tidak berubah dan berasal dari pemegang kunci privat, tetapi isinya masih terbaca."
+  },
+  {
+    "id": "kr-32",
+    "prompt": "Apa fungsi sertifikat digital?",
+    "options": [
+      "Mempercepat enkripsi",
+      "Menyimpan password",
+      "Menggantikan fungsi hash",
+      "Menghubungkan kunci publik dengan identitas pemilik"
+    ],
+    "answer": 3,
+    "explain": "Sertifikat menunjukkan bahwa kunci publik terkait dengan identitas pemiliknya."
+  },
+  {
+    "id": "kr-33",
+    "prompt": "Pihak apa yang memeriksa identitas pemohon dan menandatangani sertifikat digital?",
+    "options": [
+      "Certificate Authority",
+      "Internet Service Provider",
+      "Domain Name Registrar",
+      "Administrator firewall"
+    ],
+    "answer": 0,
+    "explain": "Certificate Authority adalah pihak tepercaya pada infrastruktur kunci publik yang menerbitkan sertifikat."
+  },
+  {
+    "id": "kr-34",
+    "prompt": "Mengapa browser bisa memberi peringatan bahwa sertifikat situs tidak valid?",
+    "options": [
+      "Sertifikat kedaluwarsa atau namanya tidak cocok dengan domain",
+      "Server memakai HTTP versi dua",
+      "Password pengguna terlalu lemah",
+      "Koneksi memakai enkripsi simetris"
+    ],
+    "answer": 0,
+    "explain": "Peringatan muncul bila masa berlaku habis, nama tidak cocok dengan domain, atau penerbitnya tidak tepercaya."
+  },
+  {
+    "id": "kr-35",
+    "prompt": "Apa yang membuat HTTPS lebih aman daripada HTTP biasa?",
+    "options": [
+      "Versi HTTP yang lebih cepat karena tanpa enkripsi",
+      "Protokol surel yang terenkripsi ujung ke ujung",
+      "Bahasa pemrograman untuk membangun situs",
+      "HTTP yang dijalankan di atas TLS sehingga lalu lintasnya terlindungi"
+    ],
+    "answer": 3,
+    "explain": "HTTPS membungkus HTTP dengan TLS sehingga isi komunikasi terenkripsi dan integritasnya terlindungi."
+  },
+  {
+    "id": "kr-36",
+    "prompt": "Dalam TLS, untuk apa rahasia sesi yang disepakati digunakan?",
+    "options": [
+      "Menghapus kebutuhan autentikasi klien",
+      "Menurunkan kunci simetris yang melindungi data berikutnya",
+      "Menggantikan sertifikat server",
+      "Menyimpan password pengguna di server"
+    ],
+    "answer": 1,
+    "explain": "Kesepakatan kunci menghasilkan kunci sesi, lalu cipher simetris melindungi data aplikasi."
+  },
+  {
+    "id": "kr-37",
+    "prompt": "Apa arti ikon gembok pada alamat situs?",
+    "options": [
+      "Data pasti tidak bisa dicuri",
+      "Situs pasti bebas penipuan",
+      "Koneksi terenkripsi, tetapi situs belum tentu tepercaya",
+      "Situs tidak menyimpan data"
+    ],
+    "answer": 2,
+    "explain": "Gembok menunjukkan koneksi terenkripsi dan sertifikat valid, tetapi tidak menjamin situsnya tepercaya."
+  },
+  {
+    "id": "kr-38",
+    "prompt": "Informasi apa yang masih bisa terlihat oleh pengamat jaringan saat memakai HTTPS?",
+    "options": [
+      "Alamat IP tujuan dan sebagian metadata koneksi",
+      "Isi formulir yang dikirim pengguna",
+      "Kata sandi di dalam terowongan TLS",
+      "Isi halaman web yang dimuat"
+    ],
+    "answer": 0,
+    "explain": "TLS melindungi isi payload, tetapi alamat tujuan dan sebagian metadata tetap diperlukan untuk merutekan paket."
+  },
+  {
+    "id": "kr-39",
+    "prompt": "Pasangan tujuan keamanan dan cara yang tepat untuk mencapainya adalah apa?",
+    "options": [
+      "Kerahasiaan dengan enkripsi, integritas dengan hash atau MAC, autentikasi dengan sertifikat",
+      "Kerahasiaan dengan hash, integritas dengan enkripsi",
+      "Autentikasi dengan kompresi, integritas dengan Base64",
+      "Kerahasiaan dengan transposisi, autentikasi dengan salt"
+    ],
+    "answer": 0,
+    "explain": "Enkripsi menyembunyikan isi, hash atau MAC mendeteksi perubahan, dan sertifikat mengaitkan identitas dengan kunci."
+  },
+  {
+    "id": "kr-40",
+    "prompt": "Apa yang diperiksa HMAC pada sebuah pesan?",
+    "options": [
+      "Menyandikan pesan agar tidak terbaca tanpa kunci",
+      "Menghasilkan bilangan prima untuk algoritma RSA",
+      "Mempercepat perhitungan fungsi hash",
+      "Memastikan integritas dan keaslian pesan dengan kunci rahasia bersama"
+    ],
+    "answer": 3,
+    "explain": "HMAC menggabungkan hash dengan kunci rahasia sehingga penerima dapat memeriksa perubahan dan asal pesan."
+  },
+  {
+    "id": "kr-41",
+    "prompt": "Dalam known-plaintext attack, informasi apa yang sudah dimiliki penyerang?",
+    "options": [
+      "Akses fisik ke pusat data",
+      "Pasangan plaintext dan ciphertext yang bersesuaian",
+      "Hanya ciphertext tanpa informasi tambahan",
+      "Kunci privat milik korban"
+    ],
+    "answer": 1,
+    "explain": "Pengetahuan atas beberapa pasangan memungkinkan penyerang menyimpulkan pola atau kunci yang lemah."
+  },
+  {
+    "id": "kr-42",
+    "prompt": "Mengapa cipher modern tetap sulit dibobol meski penyerang tahu beberapa pasangan plaintext dan ciphertext?",
+    "options": [
+      "Plaintext selalu dirahasiakan pengirim",
+      "Kunci tidak dapat disimpulkan secara praktis dari pasangan tersebut",
+      "Algoritmanya dirahasiakan sepenuhnya",
+      "Panjang ciphertext selalu berubah-ubah"
+    ],
+    "answer": 1,
+    "explain": "Keamanan bergantung pada kerahasiaan kunci, bukan kerahasiaan algoritma, sehingga pasangan itu tidak membocorkan kunci."
+  },
+  {
+    "id": "kr-43",
+    "prompt": "Mengapa kunci 128 bit lebih sulit ditebak daripada kunci 64 bit?",
+    "options": [
+      "Ada jauh lebih banyak kemungkinan kunci",
+      "Kunci selalu bekerja dua kali lebih cepat",
+      "Kunci hanya berisi angka",
+      "Kunci tidak perlu dirahasiakan"
+    ],
+    "answer": 0,
+    "explain": "Kunci yang lebih panjang memiliki jauh lebih banyak kemungkinan, sehingga lebih sulit ditebak."
+  },
+  {
+    "id": "kr-44",
+    "prompt": "Apa perbedaan kriptografi dan steganografi?",
+    "options": [
+      "Steganografi menyamarkan isi; kriptografi menyembunyikan keberadaan pesan",
+      "Steganografi hanya untuk gambar",
+      "Keduanya sama",
+      "Steganografi menyembunyikan keberadaan pesan; kriptografi membuat isi pesan sulit dibaca"
+    ],
+    "answer": 3,
+    "explain": "Kriptografi mengacak isi pesan. Steganografi menyembunyikan pesan di media lain."
+  },
+  {
+    "id": "kr-45",
+    "prompt": "Bagaimana pesan dapat disembunyikan di dalam gambar digital?",
+    "options": [
+      "Menggeser setiap huruf tiga langkah ke depan",
+      "Menghitung SHA-256 dari nilai piksel",
+      "Mengenkripsi piksel dengan kunci publik",
+      "Menyisipkan bit pesan pada bit paling tidak signifikan tiap piksel"
+    ],
+    "answer": 3,
+    "explain": "Metode least significant bit menyisipkan data pada bit terakhir piksel sehingga perubahan warnanya nyaris tak terlihat."
+  },
+  {
+    "id": "kr-46",
+    "prompt": "Apa fungsi Base64? Apakah Base64 merahasiakan data?",
+    "options": [
+      "Mengganti TLS",
+      "Mengubah data biner menjadi teks; bukan untuk merahasiakan data",
+      "Menghitung hash",
+      "Mengenkripsi dengan kunci"
+    ],
+    "answer": 1,
+    "explain": "Base64 mengubah data menjadi bentuk teks. Data itu tetap bisa dibaca tanpa kunci."
+  },
+  {
+    "id": "kr-47",
+    "prompt": "Berapa karakter Base64 yang dihasilkan dari 3 byte data?",
+    "options": [
+      "Empat karakter, sehingga ukuran naik sekitar 33 persen",
+      "Tiga karakter, sehingga ukuran tetap",
+      "Delapan karakter, sehingga ukuran naik 166 persen",
+      "Satu karakter untuk setiap byte"
+    ],
+    "answer": 0,
+    "explain": "Base64 memetakan 24 bit menjadi empat karakter 6 bit, sehingga ukuran data membesar sekitar sepertiga."
+  },
+  {
+    "id": "kr-48",
+    "prompt": "Mengapa nonce atau IV harus berbeda pada setiap enkripsi yang mewajibkannya?",
+    "options": [
+      "Agar hash dapat dibalik menjadi plaintext",
+      "Agar pola plaintext tidak terulang pada ciphertext dan keamanan mode terjaga",
+      "Agar ciphertext selalu lebih pendek dari plaintext",
+      "Agar kunci privat tidak perlu disimpan"
+    ],
+    "answer": 1,
+    "explain": "Keunikan nonce atau IV mencegah pengulangan keystream atau pola yang dapat membocorkan hubungan antarpesan."
+  },
+  {
+    "id": "kr-49",
+    "prompt": "Apa risiko memakai IV yang sama berulang kali pada mode stream atau CTR?",
+    "options": [
+      "Teks sandi menjadi dua kali lebih panjang",
+      "Pola kunci terulang dan dapat membocorkan hubungan antara dua pesan",
+      "Pesan tidak bisa dibuka lagi",
+      "Kunci privat berubah menjadi kunci publik"
+    ],
+    "answer": 1,
+    "explain": "IV yang sama dapat mengulang aliran kunci dan memberi petunjuk tentang isi pesan."
+  },
+  {
+    "id": "kr-50",
+    "prompt": "Bagaimana cara aman mengelola kunci kriptografi?",
+    "options": [
+      "Menulis kunci di kode program",
+      "Memakai satu kunci selamanya",
+      "Mengirim kunci privat lewat email biasa",
+      "Simpan di tempat aman, ganti berkala, dan cabut jika bocor"
+    ],
+    "answer": 3,
+    "explain": "Batasi akses ke kunci, ganti secara berkala, dan cabut kunci yang bocor."
+  }
+]

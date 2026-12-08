@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-BANK_DIR = Path('/home/ubuntu/.hermes/cache/scratch/bank')
+BANK_DIR = ROOT / 'data' / 'banks'
 BANKS = {
     'bd': ('bd.json', 'Basis Data'),
     'so': ('so.json', 'Sistem Operasi'),

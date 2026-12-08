@@ -1,0 +1,602 @@
+[
+  {
+    "id": "iot-01",
+    "prompt": "Apa yang dimaksud Internet of Things (IoT)?",
+    "options": [
+      "Komputer pribadi untuk kerja umum",
+      "Protokol untuk mengirim berkas",
+      "Perangkat fisik yang terhubung dan bertukar data melalui jaringan",
+      "Tempat menyimpan foto di internet"
+    ],
+    "answer": 2,
+    "explain": "IoT menghubungkan benda seperti sensor dan alat rumah tangga agar dapat bertukar data."
+  },
+  {
+    "id": "iot-02",
+    "prompt": "Dalam arsitektur IoT tiga lapis, urutan lapisan dari perangkat fisik ke aplikasi adalah apa?",
+    "options": [
+      "aplikasi, jaringan, persepsi",
+      "jaringan, persepsi, aplikasi",
+      "persepsi, jaringan, aplikasi",
+      "persepsi, aplikasi, jaringan"
+    ],
+    "answer": 2,
+    "explain": "Lapisan persepsi berisi sensor dan aktuator, lapisan jaringan mengangkut data, lalu lapisan aplikasi mengolah dan menyajikan layanan bagi pengguna. Urutan itu menggambarkan alur data dari objek fisik menuju aplikasi."
+  },
+  {
+    "id": "iot-03",
+    "prompt": "Perangkat mana yang mengukur kondisi lingkungan dan termasuk sensor?",
+    "options": [
+      "motor servo untuk menggerakkan lengan katup",
+      "DHT22 untuk mengukur suhu dan kelembapan",
+      "relay empat kanal untuk memutus arus listrik",
+      "katup solenoid untuk mengalirkan air ke tanaman"
+    ],
+    "answer": 1,
+    "explain": "DHT22 mengubah besaran fisik suhu dan kelembapan menjadi sinyal listrik sehingga termasuk sensor. Motor servo, relay, dan katup solenoid justru mengubah perintah listrik menjadi aksi fisik sehingga tergolong aktuator."
+  },
+  {
+    "id": "iot-04",
+    "prompt": "Perangkat mana yang melakukan tindakan fisik dan termasuk aktuator?",
+    "options": [
+      "termistor pada modul pengukur suhu",
+      "fotodioda pada rangkaian penerima cahaya",
+      "mikrofon pada modul pendeteksi bunyi",
+      "motor servo pada lengan robot pengemas"
+    ],
+    "answer": 3,
+    "explain": "Motor servo mengubah perintah listrik menjadi gerakan mekanis sehingga termasuk aktuator. Termistor, fotodioda, dan mikrofon bekerja sebaliknya, yaitu mengubah besaran fisik menjadi sinyal listrik."
+  },
+  {
+    "id": "iot-05",
+    "prompt": "Mengapa sensor perlu dikalibrasi?",
+    "options": [
+      "memperbesar jangkauan sinyal radio yang digunakan perangkat",
+      "menambah kapasitas penyimpanan data pada setiap sensor terpasang",
+      "menyelaraskan pembacaan sensor dengan nilai acuan agar galat menyusut",
+      "mempercepat proses unggah firmware baru ke perangkat lapangan"
+    ],
+    "answer": 2,
+    "explain": "Kalibrasi membandingkan pembacaan sensor dengan nilai acuan yang diketahui lalu mengoreksi selisihnya. Kegiatan ini menurunkan galat sistematis, bukan menambah jangkauan radio atau kapasitas penyimpanan."
+  },
+  {
+    "id": "iot-06",
+    "prompt": "Sensor pH membaca 7,4 pada larutan acuan 7,0. Koreksi apa yang perlu diterapkan ke pembacaannya?",
+    "options": [
+      "kurangi setiap pembacaan sebesar 0,4 pH",
+      "tambah setiap pembacaan sebesar 0,4 pH",
+      "kurangi setiap pembacaan sebesar 4,0 pH",
+      "kalikan setiap pembacaan dengan 0,4 pH"
+    ],
+    "answer": 0,
+    "explain": "Pembacaan 7,4 seharusnya 7,0 sehingga sensor terlalu tinggi 0,4 pH. Koreksi offset satu titik dilakukan dengan mengurangi 0,4 pH pada setiap pembacaan berikutnya."
+  },
+  {
+    "id": "iot-07",
+    "prompt": "Apa tugas ADC pada perangkat IoT?",
+    "options": [
+      "mengubah kode digital menjadi tegangan analog keluaran",
+      "memperkuat arus keluaran pada pin GPIO",
+      "mengubah tegangan analog kontinu menjadi kode digital diskret",
+      "menyimpan data hasil pengukuran ke memori non-volatil"
+    ],
+    "answer": 2,
+    "explain": "ADC mencacah tegangan analog yang kontinu menjadi kode digital diskret agar dapat diolah mikrokontroler. Proses sebaliknya, yaitu digital ke analog, dikerjakan oleh DAC."
+  },
+  {
+    "id": "iot-08",
+    "prompt": "ADC 10-bit mengubah tegangan 0?5 V menjadi angka. Jika 5 V dibagi 1024 tingkat, berapa tegangan untuk satu tingkat?",
+    "options": [
+      "2,44 mV",
+      "9,77 mV",
+      "19,5 mV",
+      "4,88 mV"
+    ],
+    "answer": 3,
+    "explain": "Hitung 5 V ? 1024. Hasilnya sekitar 4,88 mV."
+  },
+  {
+    "id": "iot-09",
+    "prompt": "Apa perbedaan utama mikrokontroler dan mikroprosesor?",
+    "options": [
+      "mikrokontroler selalu menjalankan sistem operasi penuh",
+      "CPU, memori, dan peripheral menyatu dalam satu chip",
+      "mikroprosesor tidak memiliki unit aritmetika dan logika",
+      "mikrokontroler hanya mampu mengolah data delapan bit"
+    ],
+    "answer": 1,
+    "explain": "Mikrokontroler memadukan CPU, memori, dan peripheral dalam satu chip sehingga hemat daya dan biaya. Mikroprosesor hanya berisi CPU sehingga membutuhkan memori serta peripheral eksternal."
+  },
+  {
+    "id": "iot-10",
+    "prompt": "Perangkat apa yang cocok untuk menjalankan Linux sekaligus mengolah gambar kamera?",
+    "options": [
+      "mikrokontroler delapan bit seperti ATmega328",
+      "modul relay empat kanal dengan optocoupler",
+      "sensor kamera tanpa unit pengolah di dalamnya",
+      "mikroprosesor pada papan seperti Raspberry Pi"
+    ],
+    "answer": 3,
+    "explain": "Pengolahan citra dan sistem operasi penuh menuntut memori besar serta manajemen proses yang kompleks, sehingga cocok dijalankan mikroprosesor. Mikrokontroler delapan bit terlalu terbatas untuk tugas sebesar itu."
+  },
+  {
+    "id": "iot-11",
+    "prompt": "Apa yang dapat dilakukan pin GPIO pada mikrokontroler?",
+    "options": [
+      "hanya mengeluarkan tegangan catu daya tetap untuk seluruh modul",
+      "khusus menghubungkan antena radio ke mikrokontroler",
+      "dapat dikonfigurasi sebagai masukan atau keluaran digital",
+      "hanya menerima masukan sinyal analog dari sensor eksternal"
+    ],
+    "answer": 2,
+    "explain": "GPIO adalah pin serbaguna yang arah dan fungsinya ditentukan oleh program, bisa sebagai masukan atau keluaran digital. Pin ini bukan pengganti masukan analog dan bukan jalur khusus antena."
+  },
+  {
+    "id": "iot-12",
+    "prompt": "Pin GPIO 3,3 V perlu mengendalikan relay 12 V. Komponen apa yang aman dipasang di antaranya?",
+    "options": [
+      "Kabel langsung ke relay",
+      "Transistor dan dioda pelindung",
+      "Kapasitor seri",
+      "Pembagi resistor untuk menaikkan tegangan"
+    ],
+    "answer": 1,
+    "explain": "Transistor mengendalikan arus relay. Dioda melindungi rangkaian dari lonjakan saat relay dimatikan."
+  },
+  {
+    "id": "iot-13",
+    "prompt": "MQTT mengirim pesan menggunakan protokol transport apa?",
+    "options": [
+      "UDP",
+      "TCP",
+      "SCTP",
+      "ICMP"
+    ],
+    "answer": 1,
+    "explain": "MQTT memakai TCP agar pengiriman pesan andal dan berurutan. UDP justru dipakai CoAP yang dirancang untuk pesan ringan tanpa jaminan pengiriman."
+  },
+  {
+    "id": "iot-14",
+    "prompt": "Apa arti QoS 1 pada pengiriman pesan MQTT?",
+    "options": [
+      "Pesan dikirim setidaknya satu kali; duplikat bisa terjadi",
+      "Pesan pasti hanya dikirim satu kali",
+      "Pesan tidak perlu dikonfirmasi",
+      "Pesan hanya disimpan di broker"
+    ],
+    "answer": 0,
+    "explain": "QoS 1 memastikan pesan diterima setidaknya sekali. Pesan duplikat masih mungkin muncul."
+  },
+  {
+    "id": "iot-15",
+    "prompt": "Dalam publish-subscribe, bagaimana publisher mengirim pesan ke subscriber?",
+    "options": [
+      "harus terhubung langsung dengan koneksi titik ke titik tanpa perantara",
+      "tidak saling mengetahui alamat karena berinteraksi lewat broker",
+      "wajib berada pada satu segmen jaringan lokal yang sama",
+      "harus memakai alamat IP identik agar pesan dapat diteruskan"
+    ],
+    "answer": 1,
+    "explain": "Publisher mengirim pesan ke sebuah topik dan subscriber mendaftar pada topik, semuanya melalui broker. Keduanya tidak perlu mengenal alamat satu sama lain sehingga mudah ditambah atau diganti."
+  },
+  {
+    "id": "iot-16",
+    "prompt": "Dalam filter topik MQTT, tanda # mencocokkan bagian yang mana?",
+    "options": [
+      "Semua tingkat topik setelah posisinya",
+      "Hanya satu tingkat topik",
+      "Hanya nama yang sama persis",
+      "Hanya pesan QoS tertinggi"
+    ],
+    "answer": 0,
+    "explain": "Tanda # cocok dengan semua tingkat topik setelah posisinya, misalnya sensor/#."
+  },
+  {
+    "id": "iot-17",
+    "prompt": "Apa tugas broker MQTT?",
+    "options": [
+      "menerima pesan lalu menyaring dan meneruskannya ke subscriber",
+      "mengubah besaran fisik menjadi data digital dari sensor lapangan",
+      "menyediakan alamat IP dinamis bagi setiap node IoT terhubung",
+      "menyimpan salinan firmware untuk pembaruan perangkat berkala"
+    ],
+    "answer": 0,
+    "explain": "Broker menerima semua pesan, mencocokkannya dengan daftar langganan, lalu meneruskannya kepada subscriber yang relevan. Pengukuran fisik dan pembagian alamat IP bukan tugas broker."
+  },
+  {
+    "id": "iot-18",
+    "prompt": "Apa yang terjadi pada pesan retained ketika subscriber baru berlangganan?",
+    "options": [
+      "dihapus otomatis oleh broker setelah sepuluh detik tanpa aktivitas",
+      "disimpan sebagai nilai terakhir dan dikirim ke subscriber baru",
+      "dikirim hanya kepada publisher yang menerbitkan pesan tersebut",
+      "mengabaikan nilai QoS yang ditetapkan publisher untuk pesan"
+    ],
+    "answer": 1,
+    "explain": "Pesan retained disimpan broker sebagai nilai terakhir sebuah topik dan langsung dikirim ke subscriber yang baru berlangganan. Fitur ini membuat node baru segera memperoleh status terbaru."
+  },
+  {
+    "id": "iot-19",
+    "prompt": "Tanda apa yang memisahkan tingkat pada topik MQTT?",
+    "options": [
+      "titik (.)",
+      "garis miring (/)",
+      "tanda hubung (-)",
+      "titik dua (:)"
+    ],
+    "answer": 1,
+    "explain": "Topik MQTT memakai garis miring sebagai pemisah antar tingkat dan peka terhadap huruf besar-kecil. Titik, tanda hubung, dan titik dua tidak berfungsi sebagai pemisah tingkat."
+  },
+  {
+    "id": "iot-20",
+    "prompt": "Mana contoh topik MQTT yang tepat untuk suhu ruang 2 di lantai 3?",
+    "options": [
+      "gedung/lantai3/ruang2/suhu",
+      "gedung lantai3 ruang2 suhu",
+      "gedung.lantai3.ruang2.suhu",
+      "gedung-lantai3-ruang2-suhu"
+    ],
+    "answer": 0,
+    "explain": "Topik MQTT bersusun seperti jalur direktori sehingga gedung/lantai3/ruang2/suhu mudah disaring per tingkat. Penulisan dengan spasi, titik, atau tanda hubung menghilangkan pemisahan tingkat."
+  },
+  {
+    "id": "iot-21",
+    "prompt": "CoAP menggunakan protokol transport apa?",
+    "options": [
+      "TCP",
+      "UDP",
+      "SCTP",
+      "ICMP"
+    ],
+    "answer": 1,
+    "explain": "CoAP berjalan di atas UDP agar header ringan dan latensi kecil pada node berdaya rendah. TCP dipakai MQTT, sedangkan ICMP dan SCTP bukan pilihan umum untuk CoAP."
+  },
+  {
+    "id": "iot-22",
+    "prompt": "Banyak sensor baterai hanya mengirim data kecil sesekali. Protokol mana yang ringan untuk kebutuhan ini?",
+    "options": [
+      "SNMP dengan pemeriksaan tiap detik",
+      "MQTT atau CoAP",
+      "HTTP dengan koneksi baru setiap pesan",
+      "FTP untuk mengirim berkas besar"
+    ],
+    "answer": 1,
+    "explain": "MQTT dan CoAP cocok untuk pesan kecil dan perangkat dengan sumber daya terbatas."
+  },
+  {
+    "id": "iot-23",
+    "prompt": "Sensor di sawah berjarak 5 km dari gateway dan harus hemat baterai. Teknologi mana yang cocok?",
+    "options": [
+      "LoRa: jarak jauh dan hemat daya",
+      "WiFi: cepat dan jarak jauh",
+      "Bluetooth LE: jangkauan 5 km",
+      "Zigbee: jangkauan 5 km"
+    ],
+    "answer": 0,
+    "explain": "LoRa dapat mengirim data jarak jauh dengan daya rendah."
+  },
+  {
+    "id": "iot-24",
+    "prompt": "Pasangan teknologi nirkabel dan cirinya yang benar adalah yang mana?",
+    "options": [
+      "Zigbee memakai standar IEEE 802.15.4 dan membentuk jaringan mesh",
+      "LoRa menyediakan laju data tinggi untuk streaming video definisi tinggi",
+      "WiFi menjangkau jarak antarkota dengan konsumsi baterai sangat rendah",
+      "Bluetooth LE memerlukan kabel twisted pair untuk menghubungkan node"
+    ],
+    "answer": 0,
+    "explain": "Zigbee memang berjalan di atas IEEE 802.15.4 dan membentuk mesh sehingga cakupan meluas lewat relai antar node. LoRa tidak mencapai 5 Mbps, WiFi tidak berdaya baterai sangat kecil, dan Bluetooth LE tidak memakai kabel."
+  },
+  {
+    "id": "iot-25",
+    "prompt": "Apa tujuan edge computing pada sistem IoT?",
+    "options": [
+      "memusatkan seluruh pemrosesan data pada pusat data cloud yang jauh",
+      "menghapus kebutuhan sensor dan aktuator pada lokasi pengukuran",
+      "menggantikan seluruh fungsi aktuator yang bekerja di lapangan",
+      "memproses data di dekat sumber untuk menekan latensi dan beban jaringan"
+    ],
+    "answer": 3,
+    "explain": "Edge computing memindahkan sebagian pengolahan ke dekat sumber data sehingga waktu tunda dan trafik jaringan berkurang. Memusatkan semua data di pusat data jauh justru menambah latensi."
+  },
+  {
+    "id": "iot-26",
+    "prompt": "Pekerjaan mana yang lebih cocok dilakukan di cloud daripada di edge?",
+    "options": [
+      "mematikan aktuator lokal saat sensor mendeteksi bahaya mendadak",
+      "menyaring derau sinyal sensor sebelum nilai dikirim ke cloud",
+      "membaca register ADC lokal setiap siklus pengukuran",
+      "penyimpanan jangka panjang dan analitik data dari banyak lokasi"
+    ],
+    "answer": 3,
+    "explain": "Penyimpanan jangka panjang dan analitik lintas lokasi menuntut kapasitas besar yang ekonomis bila dipusatkan di cloud. Keputusan aktuator milidetik dan pembacaan register ADC harus tetap di edge."
+  },
+  {
+    "id": "iot-27",
+    "prompt": "Apa tugas gateway dalam sistem IoT?",
+    "options": [
+      "Menghubungkan perangkat atau jaringan yang memakai protokol berbeda",
+      "Mengukur suhu",
+      "Mengisi daya aktuator",
+      "Menyimpan semua pesan tanpa meneruskan data"
+    ],
+    "answer": 0,
+    "explain": "Gateway menghubungkan jaringan perangkat ke jaringan lain dan dapat menerjemahkan data."
+  },
+  {
+    "id": "iot-28",
+    "prompt": "PLC memakai Modbus RTU dan server menerima MQTT. Perangkat apa yang menghubungkan keduanya?",
+    "options": [
+      "Sensor analog",
+      "Gateway penerjemah Modbus ke MQTT",
+      "Aktuator PWM",
+      "ADC 12-bit"
+    ],
+    "answer": 1,
+    "explain": "Gateway menerjemahkan data Modbus agar dapat dikirim sebagai pesan MQTT."
+  },
+  {
+    "id": "iot-29",
+    "prompt": "Apa arti latensi pada sistem IoT?",
+    "options": [
+      "Jumlah data per detik",
+      "Jumlah paket yang hilang",
+      "Waktu dari data dikirim sampai diterima dan diproses",
+      "Daya yang dipakai per jam"
+    ],
+    "answer": 2,
+    "explain": "Latensi adalah jeda waktu sejak data dikirim sampai diterima atau diproses."
+  },
+  {
+    "id": "iot-30",
+    "prompt": "Alarm asap harus berbunyi dalam kurang dari 2 detik. Di mana data sebaiknya diperiksa?",
+    "options": [
+      "Kirim semua data ke cloud lalu tunggu",
+      "Simpan data setiap menit",
+      "Kirim saat perangkat diisi daya",
+      "Di perangkat atau gateway lokal (edge)"
+    ],
+    "answer": 3,
+    "explain": "Pemeriksaan lokal lebih cepat karena data tidak perlu pergi ke cloud dan kembali."
+  },
+  {
+    "id": "iot-31",
+    "prompt": "Pesan 200 byte dikirim tiap 5 detik. Jika 1 byte = 8 bit, berapa laju data rata-ratanya?",
+    "options": [
+      "40 bit per detik",
+      "1600 bit per detik",
+      "3200 bit per detik",
+      "320 bit per detik"
+    ],
+    "answer": 3,
+    "explain": "Ubah 200 byte menjadi 1600 bit, lalu bagi 5 detik: 1600 ? 5 = 320 bit per detik."
+  },
+  {
+    "id": "iot-32",
+    "prompt": "Bagaimana sensor dapat menghemat bandwidth saat mengirim data?",
+    "options": [
+      "mengirim pembacaan baru hanya jika perubahan nilai melewati ambang tertentu",
+      "mengirim semua pembacaan sensor mentah setiap detik tanpa jeda",
+      "memperbesar payload dengan menambahkan metadata pada setiap pesan",
+      "membuka koneksi jaringan baru untuk setiap pembacaan sensor"
+    ],
+    "answer": 0,
+    "explain": "Mengirim data hanya ketika nilai berubah melewati selisih tertentu memangkas jumlah pesan tanpa kehilangan peristiwa penting. Mengirim seluruh data mentah setiap detik justru memboroskan bandwidth."
+  },
+  {
+    "id": "iot-33",
+    "prompt": "Mengapa mikrokontroler menggunakan mode deep sleep?",
+    "options": [
+      "mempercepat pengambilan sampel seluruh sensor yang terhubung",
+      "memperbesar resolusi ADC hingga dua kali lipat saat sistem tidur",
+      "mematikan sebagian besar peripheral agar baterai bertahan lebih lama",
+      "menambah jangkauan pancaran radio hingga menjangkau seluruh gedung"
+    ],
+    "answer": 2,
+    "explain": "Deep sleep mematikan CPU dan peripheral yang tidak diperlukan sehingga arus diam turun drastis dan baterai bertahan lama. Mode ini tidak menaikkan resolusi ADC atau jangkauan radio."
+  },
+  {
+    "id": "iot-34",
+    "prompt": "Baterai 2000 mAh memasok arus 10 mA. Lama pakai = kapasitas ? arus. Kira-kira berapa jam baterai bertahan?",
+    "options": [
+      "20 jam",
+      "100 jam",
+      "200 jam",
+      "2000 jam"
+    ],
+    "answer": 2,
+    "explain": "Bagi 2000 mAh dengan 10 mA. Hasilnya sekitar 200 jam."
+  },
+  {
+    "id": "iot-35",
+    "prompt": "Frekuensi tertinggi sensor adalah 50 Hz. Laju sampling harus minimal dua kali frekuensi itu. Berapa sampel per detik yang diperlukan?",
+    "options": [
+      "25 sampel per detik",
+      "100 sampel per detik",
+      "50 sampel per detik",
+      "200 sampel per detik"
+    ],
+    "answer": 1,
+    "explain": "Dua kali 50 Hz adalah 100 Hz, jadi perlu sedikitnya 100 sampel per detik."
+  },
+  {
+    "id": "iot-36",
+    "prompt": "Apa akibat mengambil sampel terlalu jarang?",
+    "options": [
+      "peningkatan resolusi ADC secara otomatis pada tiap pembacaan",
+      "penurunan latensi jaringan secara drastis karena paket berkurang",
+      "aliasing, yaitu frekuensi tinggi tampak sebagai frekuensi rendah palsu",
+      "penurunan konsumsi daya node secara tajam saat radio dimatikan"
+    ],
+    "answer": 2,
+    "explain": "Terlalu sedikit sampel membuat komponen frekuensi tinggi menyamar sebagai frekuensi rendah palsu, itulah aliasing. Resolusi ADC, latensi, dan konsumsi daya tidak otomatis membaik karenanya."
+  },
+  {
+    "id": "iot-37",
+    "prompt": "Apa ciri data time series (data yang dicatat dari waktu ke waktu)?",
+    "options": [
+      "Kumpulan gambar menurut ukuran",
+      "Daftar perangkat menurut alamat IP",
+      "Pengaturan yang jarang berubah",
+      "Nilai yang disimpan bersama waktu pencatatannya"
+    ],
+    "answer": 3,
+    "explain": "Data time series menyimpan nilai dan waktu, misalnya suhu yang dicatat setiap menit."
+  },
+  {
+    "id": "iot-38",
+    "prompt": "Bagaimana menghemat ruang penyimpanan untuk data time series yang lama?",
+    "options": [
+      "menyimpan data mentah terbaru dan agregat untuk data lama",
+      "menghapus seluruh data lama tanpa menyimpan agregat",
+      "menyimpan setiap sampel penuh selamanya di satu tabel",
+      "menggandakan seluruh data ke dua basis data berbeda"
+    ],
+    "answer": 0,
+    "explain": "Pola retensi menyimpan data mentah beresolusi penuh untuk periode terbaru dan agregat untuk periode lama. Menghapus semua data lama atau menyimpan semuanya selamanya sama-sama tidak efisien."
+  },
+  {
+    "id": "iot-39",
+    "prompt": "Apa yang ditampilkan dashboard monitoring IoT?",
+    "options": [
+      "menggantikan seluruh basis data yang menyimpan riwayat pengukuran",
+      "menampilkan data dan status perangkat secara visual agar mudah dipantau",
+      "mengubah protokol komunikasi antar semua node sensor terpasang",
+      "memasang pembaruan firmware secara otomatis ke seluruh node"
+    ],
+    "answer": 1,
+    "explain": "Dashboard menyajikan data dan status perangkat dalam bentuk grafik, angka, atau indikator agar cepat dipantau. Dashboard melengkapi, bukan menggantikan, basis data riwayat pengukuran."
+  },
+  {
+    "id": "iot-40",
+    "prompt": "Jika grafik menunjukkan lonjakan sensor yang tidak wajar, apa yang sebaiknya diperiksa lebih dulu?",
+    "options": [
+      "menghapus seluruh riwayat data pengukuran",
+      "mengganti broker dengan protokol komunikasi lain",
+      "menaikkan ambang alarm tanpa pemeriksaan lapangan",
+      "memeriksa kualitas data dan kondisi sensor di lapangan"
+    ],
+    "answer": 3,
+    "explain": "Lonjakan nilai bisa berasal dari gangguan sensor atau data cacat sehingga kualitas data perlu diperiksa lebih dulu. Menaikkan ambang tanpa pemeriksaan hanya menyembunyikan masalah."
+  },
+  {
+    "id": "iot-41",
+    "prompt": "Rentang pH normal adalah 6,5?8,5. Sensor membaca 6,2. Apa yang harus dilakukan sistem?",
+    "options": [
+      "Anggap normal karena di bawah 8,5",
+      "Peringatkan karena melewati batas atas",
+      "Peringatkan karena di bawah batas 6,5",
+      "Tunggu sampai pH tepat 7,0"
+    ],
+    "answer": 2,
+    "explain": "Nilai 6,2 lebih rendah dari batas bawah 6,5, jadi sistem perlu memberi peringatan."
+  },
+  {
+    "id": "iot-42",
+    "prompt": "Mengapa aturan alarm memakai histeresis?",
+    "options": [
+      "mencegah alarm berulang saat nilai berosilasi di sekitar ambang",
+      "mempercepat pengiriman notifikasi setiap detik menuju layanan cloud",
+      "menambah jumlah topic yang broker kelola secara otomatis",
+      "menurunkan konsumsi daya pemancar radio pada saat pengiriman data"
+    ],
+    "answer": 0,
+    "explain": "Histeresis memberi jarak antara ambang aktif dan ambang reset sehingga alarm tidak berkedip saat nilai berosilasi. Fitur ini tidak berkaitan dengan kecepatan kirim atau jumlah topik."
+  },
+  {
+    "id": "iot-43",
+    "prompt": "Kebiasaan apa yang paling berbahaya bagi keamanan perangkat IoT?",
+    "options": [
+      "mengganti kredensial saat perangkat dipasang",
+      "mengaktifkan enkripsi TLS pada jalur komunikasi",
+      "membiarkan kata sandi bawaan pabrik tetap dipakai",
+      "memisahkan jaringan perangkat dari jaringan kantor"
+    ],
+    "answer": 2,
+    "explain": "Kata sandi bawaan pabrik bersifat publik dan sering sama antarperangkat sehingga mudah dieksploitasi penyerang. Mengganti kredensial, memakai TLS, dan memisahkan jaringan justru memperkuat keamanan."
+  },
+  {
+    "id": "iot-44",
+    "prompt": "Apa yang dilindungi TLS saat perangkat mengirim data ke broker?",
+    "options": [
+      "Kecepatan pengiriman",
+      "Daya baterai",
+      "Kerahasiaan dan keutuhan data saat dikirim",
+      "Jumlah koneksi broker"
+    ],
+    "answer": 2,
+    "explain": "TLS membantu mencegah pihak lain membaca atau mengubah data selama pengiriman."
+  },
+  {
+    "id": "iot-45",
+    "prompt": "Apa yang harus diperiksa sebelum firmware baru dipasang dari jaringan?",
+    "options": [
+      "Terima berkas tanpa pemeriksaan",
+      "Periksa tanda tangan digital firmware",
+      "Matikan pencatatan versi",
+      "Matikan pemulihan jika gagal"
+    ],
+    "answer": 1,
+    "explain": "Tanda tangan digital membantu memastikan firmware berasal dari sumber tepercaya dan tidak diubah."
+  },
+  {
+    "id": "iot-46",
+    "prompt": "Apa manfaat partisi A/B saat memperbarui firmware?",
+    "options": [
+      "perangkat dapat kembali ke versi lama bila pembaruan gagal",
+      "ukuran berkas firmware terpasang menjadi dua kali lebih kecil",
+      "konsumsi daya perangkat selama operasi berkurang menjadi separuh",
+      "broker dapat menambah kapasitas penyimpanan topik langganan"
+    ],
+    "answer": 0,
+    "explain": "Skema dua partisi menyimpan versi lama yang masih utuh sehingga perangkat dapat kembali bila pembaruan gagal. Ukuran firmware dan konsumsi daya tidak berkurang karenanya."
+  },
+  {
+    "id": "iot-47",
+    "prompt": "Jaringan /24 memiliki 256 alamat. Dua alamat dipakai khusus untuk jaringan dan siaran. Berapa alamat host yang bisa dipakai?",
+    "options": [
+      "126",
+      "255",
+      "512",
+      "254"
+    ],
+    "answer": 3,
+    "explain": "Kurangi 2 alamat khusus dari 256. Tersisa 254 alamat host."
+  },
+  {
+    "id": "iot-48",
+    "prompt": "Untuk jaringan /24, tiga bagian pertama alamat menunjukkan jaringan. Alamat 192.168.10.45 masuk ke jaringan mana?",
+    "options": [
+      "192.168.10.0/24",
+      "192.168.0.0/16",
+      "192.168.10.45/32",
+      "10.0.0.0/8"
+    ],
+    "answer": 0,
+    "explain": "Mask /24 memakai tiga bagian pertama sebagai jaringan, sehingga alamat jaringannya 192.168.10.0/24."
+  },
+  {
+    "id": "iot-49",
+    "prompt": "Bagaimana produsen dapat membuat perangkat IoT dari merek berbeda saling bekerja?",
+    "options": [
+      "setiap produsen memakai protokol tertutup yang berbeda satu sama lain",
+      "perangkat hanya dapat dikendalikan melalui aplikasi vendor tertentu",
+      "data disimpan memakai format biner proprieter tanpa skema terbuka",
+      "produsen memakai standar dan format data terbuka yang sama"
+    ],
+    "answer": 3,
+    "explain": "Interoperabilitas muncul ketika perangkat memakai standar dan format data terbuka yang sama sehingga dapat bertukar data. Protokol eksklusif dan format tertutup justru mengunci perangkat pada satu vendor."
+  },
+  {
+    "id": "iot-50",
+    "prompt": "Apa tujuan standar seperti Matter?",
+    "options": [
+      "mengunci semua perangkat agar hanya memakai ekosistem satu vendor",
+      "menggantikan semua sensor analog yang digunakan di lokasi lapangan",
+      "menghapus kebutuhan penggunaan alamat IP untuk semua perangkat",
+      "memungkinkan perangkat dari merek berbeda saling berkomunikasi"
+    ],
+    "answer": 3,
+    "explain": "Matter adalah standar bersama yang memungkinkan perangkat dari merek berbeda saling mengenali dan dikendalikan. Tujuannya membuka kerja sama antar-ekosistem, bukan mengunci pada satu merek."
+  }
+]
