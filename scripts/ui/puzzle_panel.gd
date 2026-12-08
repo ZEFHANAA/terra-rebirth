@@ -1,5 +1,6 @@
 extends Control
-## Panel tantangan. Tipe: mcq, build (SQL), order, fill, cipher, craft, wire.
+## Panel tantangan. Tipe: mcq, build (SQL), order, fill, cipher, craft, wire,
+## wheel, relation, scheduler.
 
 signal solved(challenge_id: String)
 signal closed
@@ -50,6 +51,7 @@ var _wire_layer: Control
 var _wire_count: Label
 var _wire_lamp: Label
 var _wire_nyala := false
+var _visual_puzzle: VisualPuzzle
 var _dim: ColorRect
 var _panel: PanelContainer
 var _band: PanelContainer
@@ -68,10 +70,10 @@ func _ready() -> void:
 	# bisa di-scroll dan tombol aksi tidak pernah keluar layar.
 	var frame := MarginContainer.new()
 	frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	frame.add_theme_constant_override("margin_left", 150)
-	frame.add_theme_constant_override("margin_right", 150)
-	frame.add_theme_constant_override("margin_top", 16)
-	frame.add_theme_constant_override("margin_bottom", 16)
+	frame.add_theme_constant_override("margin_left", 60)
+	frame.add_theme_constant_override("margin_right", 60)
+	frame.add_theme_constant_override("margin_top", 8)
+	frame.add_theme_constant_override("margin_bottom", 8)
 	add_child(frame)
 
 	_panel = PanelContainer.new()
@@ -183,6 +185,7 @@ func open(challenge: Dictionary, index: int, total: int) -> void:
 		ch.queue_free()
 	for ch in _body.get_children():
 		ch.queue_free()
+	_visual_puzzle = null
 
 	_refresh_lensa()
 	_refresh_hearts()
@@ -201,7 +204,7 @@ func open(challenge: Dictionary, index: int, total: int) -> void:
 		(_map_chip.get_child(0) as Label).text = mn
 	_title.text = str(_c.get("title", "Tantangan")).to_upper()
 	_prompt.text = str(_c.get("prompt", ""))
-	_paper.visible = str(_c.get("type", "")) != "wire"
+	_paper.visible = not ["wire", "wheel", "relation", "scheduler"].has(str(_c.get("type", "")))
 
 	if _lesson_done:
 		_build_active_challenge()
@@ -262,7 +265,7 @@ func _build_active_challenge() -> void:
 		else:
 			_c["type"] = "order"
 			_c["items"] = pz.get("steps", [])
-	if _c.has("table"):
+	if _c.has("table") and not ["wire", "wheel", "relation", "scheduler"].has(str(_c.get("type", ""))):
 		_body.add_child(_make_table(_c["table"]))
 
 	match str(_c.get("type", "mcq")):
@@ -280,6 +283,44 @@ func _build_active_challenge() -> void:
 			_build_cipher()
 		"fill":
 			_build_fill()
+		"wheel":
+			_build_visual(CipherWheelPuzzle.new())
+		"relation":
+			_build_visual(DBRelationPuzzle.new())
+		"scheduler":
+			_build_visual(OSSchedulerPuzzle.new())
+
+func _build_visual(puzzle: VisualPuzzle) -> void:
+	_visual_puzzle = puzzle
+	puzzle.apply_theme(Game.current_map)
+	var height := 430.0
+	if puzzle is DBRelationPuzzle:
+		height = 560.0
+	elif puzzle is OSSchedulerPuzzle:
+		height = 680.0
+	puzzle.custom_minimum_size = Vector2(WIDTH - 64, height)
+	puzzle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	puzzle.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	puzzle.solved.connect(_on_visual_solved)
+	puzzle.wrong.connect(_on_visual_wrong)
+	_body.add_child(puzzle)
+	puzzle.setup(_c.get("data", {}))
+
+func _on_visual_solved() -> void:
+	if _done or _failed:
+		return
+	_win()
+
+func _on_visual_wrong(message: String) -> void:
+	if _done or _failed:
+		return
+	if bool(_c.get("fatal", false)):
+		_failed = true
+		_fatal_fail(message)
+		return
+	_attempts += 1
+	_register_mistake()
+	_show_feedback(message if message != "" else "Jawaban belum tepat. Periksa kembali pilihanmu.", UiKit.DANGER)
 
 func _build_lesson() -> void:
 	var lesson: Dictionary = _c.get("lesson", {})
@@ -830,6 +871,12 @@ func _on_lensa() -> void:
 ## Satu kalimat petunjuk sesuai jenis tantangan. String kosong berarti belum ada.
 func _hint_text() -> String:
 	match str(_c.get("type", "")):
+		"wheel":
+			return _hint_wheel()
+		"relation":
+			return _hint_relation()
+		"scheduler":
+			return _hint_scheduler()
 		"wire":
 			var need := _wire_required()
 			if need.is_empty():
@@ -874,6 +921,30 @@ func _hint_text() -> String:
 	if key >= 0 and key < opts.size():
 		return "Petunjuk: jawaban yang paling tepat berkaitan dengan “%s”." % str(opts[key]).substr(0, 40)
 	return ""
+
+func _hint_wheel() -> String:
+	var wd: Dictionary = _c.get("data", {})
+	var ct := str(wd.get("cipher", ""))
+	var plain := str(wd.get("answer", ""))
+	if ct.is_empty() or plain.is_empty():
+		return ""
+	var goal := 0
+	while _decode(ct, goal) != plain and goal < 26:
+		goal += 1
+	return "Petunjuk: putar cakram %d langkah ke belakang." % goal
+
+func _hint_relation() -> String:
+	var links: Array = _c.get("data", {}).get("links", [])
+	if links.is_empty():
+		return ""
+	var link: Dictionary = links[0]
+	return "Petunjuk: hubungkan %s dengan %s." % [str(link.get("a", "")), str(link.get("b", ""))]
+
+func _hint_scheduler() -> String:
+	var order: Array = _c.get("data", {}).get("order", [])
+	if order.is_empty():
+		return ""
+	return "Petunjuk: proses pertama dalam jadwal yang tepat adalah %s." % str(order[0])
 
 # ------------------------------------------------------------------ SQL builder
 func _build_sql() -> void:

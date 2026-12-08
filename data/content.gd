@@ -309,15 +309,17 @@ const MAPS := [
 				"explain": "id_sumber bersifat unik dan tidak boleh kosong, sehingga dapat menjadi primary key. Kolom id_lokasi adalah foreign key yang merujuk ke tabel lokasi, sedangkan nama dan pH bisa berubah atau berulang."
 			},
 			{
-				"id": "hutan-2", "title": "Relasi Satu ke Banyak", "type": "order",
-				"prompt": "Jika satu lokasi memiliki banyak sumber_air, tabel mana yang menyimpan foreign key id_lokasi?",
+				"id": "hutan-2", "title": "Relasi Satu ke Banyak", "type": "relation",
+				"prompt": "Hubungkan foreign key sumber_air.id_lokasi ke primary key lokasi.id_lokasi.",
 				"lesson": {"text": "Pada relasi satu ke banyak, tabel di sisi banyak menyimpan foreign key.", "prompt": "Simulasi: ikuti alur pemulihan relasi.", "options": ["Lokasi -> sumber_air -> id_lokasi", "Sumber_air -> lokasi -> id_sumber", "Nama lokasi ditulis ulang tanpa kunci"], "answer": 0, "success": "Relasi berhasil dipulihkan. Susun langkahnya dalam misi.", "wrong": "Satu lokasi dapat dirujuk banyak sumber air, jadi kunci berada di sisi sumber_air."},
-				"items": [
-					"Identifikasi tabel di sisi satu: lokasi",
-					"Identifikasi tabel di sisi banyak: sumber_air",
-					"Tambahkan id_lokasi pada tabel sumber_air",
-					"Hubungkan id_lokasi ke primary key tabel lokasi"
-				],
+				"data": {
+					"prompt": "Satu lokasi dapat memiliki banyak sumber air. Hubungkan kunci relasinya.",
+					"tables": [
+						{"name": "lokasi", "cols": [{"n": "id_lokasi", "pk": true}, {"n": "nama_lokasi"}], "rows": [["L-01", "Hutan Utara"], ["L-02", "Rawa"], ["L-03", "Mata Air"]]},
+						{"name": "sumber_air", "cols": [{"n": "id_sumber", "pk": true}, {"n": "nama"}, {"n": "id_lokasi", "fk": true}], "rows": [["SA-01", "Mata Air Tujuh", "L-03"], ["SA-02", "Sungai Biru", "L-01"], ["SA-03", "Sumur Tua", "L-02"]]}
+					],
+					"links": [{"a": "sumber_air.id_lokasi", "b": "lokasi.id_lokasi", "card": "N:1"}]
+				},
 				"explain": "Pada relasi satu ke banyak, foreign key diletakkan di sisi 'banyak', yaitu tabel sumber_air. Dengan begitu satu baris lokasi dapat dirujuk oleh banyak baris sumber air tanpa mengulang data lokasi."
 			},
 			{
@@ -426,14 +428,14 @@ const MAPS := [
 				"explain": "Alur keadaan proses: New → Ready → Running → Waiting → Ready. Dispatcher hanya memilih proses yang berada di antrean ready, dan proses yang menunggu I/O tidak dapat dijalankan sampai I/O-nya selesai."
 			},
 			{
-				"id": "pabrik-3", "title": "Memilih Penjadwalan", "type": "order",
-				"prompt": "Empat proses tiba bersamaan. Berdasarkan waktu kerja CPU (burst time) pada tabel, proses mana yang dijalankan pertama dengan SJF?",
+				"id": "pabrik-3", "title": "Memilih Penjadwalan", "type": "scheduler",
+				"prompt": "Empat proses tiba bersamaan. Susun jadwal SJF dari burst time terkecil ke terbesar.",
 				"table": {
 					"head": ["Proses", "Burst time"],
 					"rows": [["P1", "8"], ["P2", "4"], ["P3", "2"], ["P4", "6"]]
 				},
 				"lesson": {"text": "SJF memilih burst time paling pendek. Ini sering menurunkan rata-rata waktu tunggu, tetapi proses panjang bisa menunggu lebih lama.", "prompt": "Simulasi: susun proses dengan strategi SJF.", "options": ["P3 -> P2 -> P4 -> P1", "P1 -> P2 -> P3 -> P4", "P4 -> P3 -> P2 -> P1"], "answer": 0, "success": "Strategi SJF dipahami. Hitung dan susun jadwal proses.", "wrong": "SJF berarti shortest job first, mulai dari burst time terkecil."},
-				"items": ["P3 (burst 2)", "P2 (burst 4)", "P4 (burst 6)", "P1 (burst 8)"],
+				"data": {"title": "Penjadwal SJF", "goal": "Susun proses dari burst time terpendek agar rata-rata waktu tunggu minimum.", "procs": [{"n": "P1", "burst": 8}, {"n": "P2", "burst": 4}, {"n": "P3", "burst": 2}, {"n": "P4", "burst": 6}], "order": ["P3", "P2", "P4", "P1"], "shuffle": true},
 				"explain": "FCFS (P1,P2,P3,P4): tunggu = 0+8+12+14 = 34, rata-rata 8,5. SJF (P3,P2,P4,P1): tunggu = 0+2+6+12 = 20, rata-rata 5,0. SJF memilih burst time terkecil lebih dulu sehingga rata-rata waktu tunggu lebih kecil."
 			},
 			{
@@ -527,12 +529,10 @@ const MAPS := [
 				"explain": "Caesar cipher menggeser setiap huruf dengan jumlah tetap, sehingga polanya masih terlihat. SHA-256 adalah fungsi hash satu arah (tidak dapat dikembalikan), RSA memakai kunci publik-privat, dan MQTT adalah protokol komunikasi IoT, bukan sandi."
 			},
 			{
-				"id": "candi-2", "title": "Memutar Cakram", "type": "cipher",
+				"id": "candi-2", "title": "Memutar Cakram", "type": "wheel",
 				"prompt": "Dekripsi teks sandi pada prasasti dengan memutar cakram ke arah yang benar.",
 				"lesson": {"text": "Untuk membalik sandi yang digeser ke depan, putar cakram ke arah sebaliknya.", "prompt": "Simulasi: ciphertext U berubah menjadi R dengan cara apa?", "options": ["Geser 3 ke belakang", "Geser 3 ke depan", "Urutkan alfabet acak"], "answer": 0, "success": "Arah pembalikan benar. Pecahkan ciphertext prasasti.", "wrong": "U harus mundur tiga langkah menjadi R."},
-				"ciphertext": "UHELUWK",
-				"answer": "REBIRTH",
-				"answer_shift": 3,
+				"data": {"title": "Gembok Candi", "cipher": "UHELUWK", "answer": "REBIRTH", "hint": "Putar cakram ke belakang hingga terbaca REBIRTH.", "start_key": 0}, "answer_shift": 3,
 				"explain": "Dengan pergeseran 3 ke belakang, U→R, H→E, E→B, L→I, U→R, W→T, K→H, sehingga terbaca REBIRTH."
 			},
 			{

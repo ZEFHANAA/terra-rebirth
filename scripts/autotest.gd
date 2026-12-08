@@ -238,13 +238,18 @@ func run() -> void:
 				continue
 			if not main.puzzle._lesson_done and main.puzzle._c.has("lesson"):
 				main.puzzle._on_lesson_answer(int(main.puzzle._c["lesson"]["answer"]), Button.new())
-				await wait(0.1)
+				await wait(0.2)
 			_solve(main.puzzle._c)
 			await wait(0.15)
+			if str(ch.get("type", "")) in ["wheel", "relation", "scheduler"]:
+				check(main.puzzle._visual_puzzle != null, "%s visual node initialized" % ch["id"])
+				check(not main.puzzle._paper.visible, "%s visual prompt paper hidden" % ch["id"])
+				check(main.puzzle._done, "%s visual solved routes through panel completion" % ch["id"])
+				check(not main.puzzle._hint_text().is_empty(), "%s visual challenge supplies Lensa hint" % ch["id"])
 			if main.puzzle._action_row.get_child_count() > 0:
 				main.puzzle._action_row.get_child(0).pressed.emit()
 			await wait(0.2)
-		check(Game.done.has(str((mm["challenges"] as Array)[0]["id"])), "tantangan %s tercatat" % mid)
+		check(Game.done.has(str(ch["id"])), "tantangan %s tercatat" % ch["id"])
 
 	# --- aturan badge & akses Map 2: Hutan selalu terbuka dari awal
 	Game.reset()
@@ -303,6 +308,15 @@ func run() -> void:
 	check(Game.lives_left("hutan") == Content.LIVES_PER_MAP, "nyawa pulih setelah reset progres")
 	check(not Game.is_map_cleared("hutan"), "peta kembali terkunci setelah progres reset")
 
+	# --- visual wrong-answer callback respects one-time penalties and fatal failure
+	Game.reset()
+	main.puzzle.open({"id": "hutan-2", "title": "Relasi", "type": "relation", "data": {}, "explain": "Relasi."}, 0, 1)
+	main.puzzle._on_visual_wrong("Relasi salah")
+	main.puzzle._on_visual_wrong("Relasi salah lagi")
+	check(Game.lives_left("hutan") == Content.LIVES_PER_MAP - 1, "visual wrong memakai penalti satu kali per cid")
+	main.puzzle.open({"id": "hutan-2", "title": "Relasi", "type": "relation", "fatal": true, "data": {}, "explain": "Relasi."}, 0, 1)
+	main.puzzle._on_visual_wrong("Fatal visual")
+	check(Game.current_map == "kota" and Game.lives_left("hutan") == Content.LIVES_PER_MAP, "visual fatal memakai _fatal_fail dan mereset wilayah")
 	# beri waktu handler game over selesai reload Kota Unggul
 	await wait(2.6)
 	main._start_play("kota")
@@ -820,6 +834,26 @@ func _solve(ch: Dictionary) -> void:
 		"fill":
 			main.puzzle._fill_edit.text = str((ch.get("accept", [""]) as Array)[0])
 			main.puzzle._on_fill_check()
+		"wheel":
+			var wheel_data: Dictionary = ch.get("data", {})
+			var wheel: CipherWheelPuzzle = main.puzzle._visual_puzzle
+			var goal := int(wheel_data.get("start_key", 0)) + int(ch.get("answer_shift", 0))
+			wheel._target = float(goal)
+			wheel._check()
+		"relation":
+			var relation: DBRelationPuzzle = main.puzzle._visual_puzzle
+			var relation_data: Dictionary = ch.get("data", {})
+			for link in relation_data.get("links", []):
+				var a := str(link["a"])
+				var b := str(link["b"])
+				relation.links[relation._key(a, b)] = {"a": a, "b": b}
+			relation._check()
+		"scheduler":
+			var scheduler: OSSchedulerPuzzle = main.puzzle._visual_puzzle
+			scheduler.line = (ch.get("data", {}) as Dictionary).get("order", []).duplicate()
+			scheduler.tray.clear()
+			scheduler._schedule()
+			scheduler._evaluate()
 		"puzzle":
 			pass
 

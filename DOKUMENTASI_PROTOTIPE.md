@@ -223,7 +223,7 @@ Main.tscn (Control)
     │   └── portal.gd
     ├── hud.gd
     ├── dialog_box.gd
-    ├── puzzle_panel.gd   mcq | build | order | fill | cipher | craft | wire + bar HP boss
+    ├── puzzle_panel.gd   mcq | build | order | fill | cipher | craft | wire | wheel | relation | scheduler + bar HP boss
     ├── shop_panel.gd     toko (uang)
     └── badge_popup.gd
 Autoload: Game (game_state.gd) — badge, progres, simpan/muat, rekap peserta, audio
@@ -236,7 +236,7 @@ Seluruh konten berada di `data/content.gd`, terpisah dari logika. Menambah soal 
 
 ## 7. Hasil uji fungsional
 
-Uji integrasi otomatis (`godot --headless --path . res://scenes/AutoTest.tscn`) — **284 cek, 0 gagal**:
+Uji integrasi otomatis (`godot --headless --path . res://scenes/AutoTest.tscn`) — hasil historis **284 cek, 0 gagal** sebelum puzzle visual. Setelah integrasi, belum dijalankan karena executable Godot tidak tersedia di lingkungan pemeriksaan ini:
 
 | No | Yang diuji | Hasil |
 |---|---|---|
@@ -269,9 +269,9 @@ Uji integrasi otomatis (`godot --headless --path . res://scenes/AutoTest.tscn`) 
 | 27 | Layar judul bersih: tidak ada tombol Mode Riset, tidak ada baris kontrol/identitas/kata prototipe, dan Ctrl+R dari judul membuka Mode Riset lalu kembali ke judul | OK |
 | 28 | Layar jeda memuat daftar kontrol (WASD/panah, E, J, M, Esc), daftar itu disembunyikan di layar pengaturan, dan HUD hilang saat jeda lalu muncul lagi setelah ditutup | OK |
 | 29 | Puzzle kabel IoT (wire): papan menampilkan 8 komponen bergambar (4 komponen toko + 4 pengganggu, tanpa pembeda warna), kertas soal besar disembunyikan, penghitung kabel dan lampu perangkat tampil serta bertambah, klik dua pin memasang kabel, kurang kabel hanya diperingatkan tanpa hukuman, klik ulang pasangan atau tombol cabut melepas kabel, salah sambung mengurangi satu nyawa, dan sambungan benar dalam urutan klik terbalik menyalakan perangkat | OK |
-| 30 | Lensa Analisis: keenam jenis tantangan (pilihan ganda, SQL, urutan, sandi, rakit komponen, kabel IoT) memberi satu kalimat petunjuk, isi rumpang punya petunjuk dari kata jawaban, menekan Lensa tanpa persediaan tidak memotong apa pun, Lensa hanya terpakai saat petunjuknya muncul, dan soal tanpa bahan petunjuk tidak memotong Lensa | OK |
+| 30 | Lensa Analisis: jenis tantangan lama memberi petunjuk; cakram sandi, relasi, dan penjadwal kini juga punya handler petunjuk (integrasi belum diuji runtime) | Hasil historis OK; tambahan belum diverifikasi |
 | 31 | NPC pengajar: setiap wilayah punya NPC, Kota Unggul tepat 4, nama unik, tiap NPC punya cerita sendiri, aksi yang dipanggil dikenal mesin dialog, dan nama yang disebut di dialog benar-benar ada di peta | OK |
-| 32 | Audit tata letak: tidak ada teks terpotong, tidak ada kontrol keluar jendela 1280×720, isi gulir tidak lebih lebar dari wadahnya, enam tombol kartu peta rata 2 baris × 3, label benda/NPC di enam peta tidak saling menimpa, dan seluruh 50 panel tantangan muat tanpa menggulir | OK |
+| 32 | Audit tata letak: audit lama mencakup panel lama; tata letak wheel/relation/scheduler membutuhkan pemeriksaan runtime | Hasil historis OK; tambahan belum diverifikasi |
 | 33 | Tampilan NPC di enam peta: tinggi gambar seragam, kaki menyentuh titik pijak, nama tepat di bawah kaki, tanda seru di tengah atas kepala, tidak ada label benda yang menutupi badan, tidak berdiri di dinding/air, dan tidak tertutup kanopi pohon | OK |
 | 34 | Pohon di depan pemain memudar (tembus pandang) sehingga karakter tidak hilang di balik daun | OK |
 | 35 | Benda yang dicari (papan, buku, terminal) tidak tertutup kanopi pohon di peta mana pun | OK |
@@ -292,7 +292,7 @@ Sepuluh kasus batas diuji khusus karena paling mudah rusak saat konten direvisi:
 9. **Berkas rekap rusak** — dibaca sebagai daftar kosong, game tetap berjalan.
 10. **Peserta baru** — `reset` mengosongkan kode peserta agar data peserta sebelumnya tidak tertimpa.
 
-Audit isi konten (`godot --headless --script res://scripts/audit_konten.gd`) — **1686 cek, 0 gagal**: struktur 6 peta, 50 tantangan (puzzle konsep + 5 soal bank per wilayah materi), bank soal 200 butir (50 per materi: id unik, 4 opsi unik, kunci valid, pembahasan, sebaran kunci), undian post-test 20 soal (5 per materi, stabil untuk peserta yang sama, berbeda antar peserta), aturan 3 nyawa per wilayah, kelengkapan kunci jawaban tiap tantangan, tipe tantangan (`mcq`/`build`/`order`/`cipher`/`craft`/`wire`/`fill`) beserta data yang dibutuhkan tiap tipe, 20 soal post-test (sebaran kunci A/B/C/D = 5/5/5/5, tiap kunci menunjuk opsi yang valid), 10 butir SUS (polaritas bergantian positif–negatif), sandi Caesar (ciphertext digeser 3 menghasilkan kata yang diharapkan), keterjangkauan seluruh NPC/objek/portal dari titik awal tiap peta, keberadaan seluruh berkas aset (tilemap, sprite NPC, ikon badge), rujukan silang objek → tantangan dan badge → HUD, serta aturan toko: 4 komponen perangkat, harga, dan uang yang tersedia; ditambah pemeriksaan 19 NPC pengajar (tiap wilayah punya NPC, Kota Unggul tepat 4, cerita tiap NPC tidak kosong dan tidak kembar, aksi dialog dikenal, nama yang disebut ada di peta) dan ketersediaan bahan petunjuk Lensa untuk ketujuh tipe tantangan.
+Audit isi konten (`godot --headless --script res://scripts/audit_konten.gd`) — hasil historis **1686 cek, 0 gagal** sebelum puzzle visual. Audit tipe sekarang meliputi payload wheel, relation, dan scheduler, tetapi belum dijalankan setelah perubahan karena Godot tidak tersedia. Jumlah cek dan statusnya harus diperbarui sesudah dijalankan.
 
 Uji memakai berkas sendiri (`records_autotest.json`, `save_autotest.json`) dan menghapusnya setelah selesai, sehingga menjalankan tes tidak pernah menghapus `records_terra.json` berisi data peserta asli.
 

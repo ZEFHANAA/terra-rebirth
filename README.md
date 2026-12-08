@@ -137,15 +137,18 @@ panel soal/dialog terbuka — jadi pemain tidak perlu menebak ke mana harus berj
 - Badge **hanya** diberikan setelah **seluruh** quest pada suatu map selesai, termasuk tantangan akhir — bukan setiap jawaban benar.
 - Map berikutnya terbuka **hanya bila badge map sebelumnya sudah dimiliki**. Tidak ada syarat level.
 
-**Tujuh tipe tantangan:**
+**Sepuluh tipe tantangan:**
 
 - `mcq` — pilihan ganda konsep (tutorial, soal bank, dan final).
 - `build` — menyusun query SQL lewat dropdown (SELECT / FROM / JOIN / WHERE / ORDER BY).
-- `order` — menyusun urutan langkah (penjadwalan proses, alur data IoT).
+- `order` — menyusun urutan langkah (alur data IoT).
 - `fill` — mengisi bagian kosong (istilah atau potongan kode) lewat pilihan yang disediakan.
 - `cipher` — memutar cakram Caesar untuk membaca pesan.
 - `craft` — memilih komponen yang benar untuk dibawa dari toko Kota Unggul (Danau Citra).
 - `wire` — merakit perangkat IoT dengan menyambung kabel antar pin komponen yang sudah dibeli (Danau Citra).
+- `wheel` — memutar cakram sandi Caesar interaktif (Candi Kuno).
+- `relation` — menghubungkan kolom FK/PK pada diagram relasi tabel (Hutan Pengetahuan).
+- `scheduler` — menyusun proses pada garis waktu CPU dan membandingkan waktu tunggu (Pabrik Limbah).
 
 ---
 
@@ -200,13 +203,14 @@ build/web/               hasil ekspor web (siap disajikan lewat server lokal)
 ## 6. Uji otomatis
 
 ```bash
-godot --headless --path . res://scenes/AutoTest.tscn        # alur permainan + asesmen + UI + tata letak + NPC (284 cek)
-godot --headless --script res://scripts/audit_konten.gd     # audit isi konten (1686 cek)
+godot --headless --path . res://scenes/AutoTest.tscn        # alur permainan + asesmen + UI + tata letak + NPC
+godot --headless --script res://scripts/audit_konten.gd     # audit isi konten
+godot --headless --path . res://scenes/VisualPuzzleDemo.tscn # demo puzzle visual (wheel/relation/scheduler)
 ```
 
-Menguji: eksplorasi objek → NPC mentor + simulasi → puzzle (build/order/fill/cipher/craft/wire) → aturan badge (satu quest belum memberi badge) → gating antar-map → nyawa & pengulangan wilayah → uang & toko → boss → post-test & SUS (skor, rekaman, CSV) → ringkasan agregat Mode Riset → keputusan ending → simpan/muat & setelan → jurnal, penanda tujuan, koleksi badge, layar jeda → kasus batas (batal asesmen, post-test tanpa SUS, kode peserta ganda, durasi lintas sesi, quest tanpa pemicu).
+Menguji: eksplorasi objek → NPC mentor + simulasi → puzzle (build/order/fill/cipher/craft/wire/wheel/relation/scheduler) → visual wrong/success/fatal dan penalti satu kali → aturan badge (satu quest belum memberi badge) → gating antar-map → nyawa & pengulangan wilayah → uang & toko → boss → post-test & SUS (skor, rekaman, CSV) → ringkasan agregat Mode Riset → keputusan ending → simpan/muat & setelan → jurnal, penanda tujuan, koleksi badge, layar jeda → kasus batas (batal asesmen, post-test tanpa SUS, kode peserta ganda, durasi lintas sesi, quest tanpa pemicu).
 
-Hasil terakhir: **284 cek, 0 gagal**; audit konten **1686 cek, 0 gagal**.
+Hasil historis sebelum integrasi visual: AutoTest **284 cek, 0 gagal**; audit konten **1686 cek, 0 gagal**. Belum diverifikasi ulang setelah penambahan tipe visual karena Godot tidak tersedia di lingkungan pemeriksaan ini.
 
 ---
 

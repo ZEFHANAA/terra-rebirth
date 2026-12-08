@@ -532,7 +532,7 @@ func _npc() -> void:
 ## Tipe tantangan: harus dikenal panel puzzle dan punya data yang cukup.
 func _tipe() -> void:
 	print("\n-- tipe tantangan --")
-	var dikenal := ["mcq", "build", "order", "cipher", "craft", "wire", "fill", "puzzle"]
+	var dikenal := ["mcq", "build", "order", "cipher", "craft", "wire", "fill", "puzzle", "wheel", "relation", "scheduler"]
 	for raw in Content.MAPS:
 		var m := Content.map_by_id(str(raw.get("id", "")))
 		for c in m.get("challenges", []):
@@ -606,6 +606,60 @@ func _tipe() -> void:
 								if str((l as Array)[0]) == str(ndd.get("id", "")) or str((l as Array)[1]) == str(ndd.get("id", "")):
 									tidak_dipakai = false
 							ok(tidak_dipakai, "%s: pengganggu '%s' tidak masuk sambungan benar" % [cid, str(ndd.get("name", ""))])
+				"wheel":
+					var wd: Dictionary = c.get("data", {})
+					ok(c.has("answer_shift"), "%s: wheel punya answer_shift untuk Lensa" % cid)
+					ok(str(wd.get("cipher", "")) != "" and str(wd.get("answer", "")) != "", "%s: wheel punya ciphertext dan jawaban" % cid)
+					ok(_decode(str(wd.get("cipher", "")), int(wd.get("start_key", 0))) != str(wd.get("answer", "")), "%s: wheel tidak mulai dalam keadaan sudah terpecahkan" % cid)
+					ok(_decode(str(wd.get("cipher", "")), int(wd.get("start_key", 0)) + int(c.get("answer_shift", 0))) == str(wd.get("answer", "")), "%s: wheel dapat dibuka dengan pergeseran yang disimpan" % cid)
+				"relation":
+					var rd: Dictionary = c.get("data", {})
+					var table_names: Array = []
+					var columns := {}
+					for tbl in rd.get("tables", []):
+						var td := tbl as Dictionary
+						var tn := str(td.get("name", ""))
+						table_names.append(tn)
+						for col in td.get("cols", []):
+							columns[tn + "." + str((col as Dictionary).get("n", ""))] = col
+					ok(table_names.size() >= 2 and not rd.get("links", []).is_empty(), "%s: relation punya tabel dan relasi" % cid)
+					var rows_valid := true
+					for tbl in rd.get("tables", []):
+						var td := tbl as Dictionary
+						for row in td.get("rows", []):
+							if (row as Array).size() != (td.get("cols", []) as Array).size():
+								rows_valid = false
+					ok(rows_valid, "%s: relation punya contoh baris cocok dengan kolom" % cid)
+					for link in rd.get("links", []):
+						var ld := link as Dictionary
+						var a := str(ld.get("a", ""))
+						var b := str(ld.get("b", ""))
+						ok(columns.has(a) and columns.has(b), "%s: relation merujuk kolom yang ada" % cid)
+						if columns.has(a) and columns.has(b):
+						ok(bool(columns[a].get("fk", false)) != bool(columns[b].get("fk", false)), "%s: relation menghubungkan FK dan bukan FK" % cid)
+						ok(a.get_slice(".") != b.get_slice("."), "%s: relation menghubungkan dua tabel berbeda" % cid)
+				"scheduler":
+					var sd: Dictionary = c.get("data", {})
+					var procs: Array = sd.get("procs", [])
+					var order: Array = sd.get("order", [])
+					var proc_names: Array = []
+					for proc in procs:
+						proc_names.append(str((proc as Dictionary).get("n", "")))
+						ok(int((proc as Dictionary).get("burst", 0)) > 0, "%s: scheduler punya burst positif" % cid)
+					ok(procs.size() >= 3 and order.size() == procs.size(), "%s: scheduler punya proses dan urutan lengkap" % cid)
+					ok(proc_names.size() == order.size(), "%s: scheduler memiliki satu slot per proses" % cid)
+					for name in order:
+						ok(proc_names.has(str(name)), "%s: scheduler urutan hanya memakai proses tersedia" % cid)
+					var sorted_bursts: Array = []
+					for proc in procs:
+						sorted_bursts.append(int((proc as Dictionary).get("burst", 0)))
+					sorted_bursts.sort()
+					var ordered_bursts: Array = []
+					for name in order:
+						for proc in procs:
+							if str((proc as Dictionary).get("n", "")) == str(name):
+								ordered_bursts.append(int((proc as Dictionary).get("burst", 0)))
+					ok(ordered_bursts == sorted_bursts, "%s: scheduler order mengikuti burst SJF" % cid)
 
 func _decode(s: String, shift: int) -> String:
 	var out := ""
