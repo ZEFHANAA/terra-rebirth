@@ -464,6 +464,15 @@ class WireGlyph extends Control:
 				draw_line(c + Vector2(-12, 14), c + Vector2(12, 14), Color("e86a6a"), 2.0)
 				draw_line(c + Vector2(16, -10), c + Vector2(22, -16), Color("e8a96a"), 2.0)
 				draw_line(c + Vector2(20, -2), c + Vector2(28, -4), Color("e8a96a"), 2.0)
+			"wifi":
+				draw_arc(c + Vector2(0, 8), 22.0, PI * 1.15, PI * 1.85, 20, Color("7fd8c8"), 2.0)
+				draw_arc(c + Vector2(0, 8), 14.0, PI * 1.15, PI * 1.85, 20, Color("7fd8c8"), 2.0)
+				draw_circle(c + Vector2(0, 8), 3.0, Color("d8b25a"))
+			"display":
+				draw_rect(Rect2(c + Vector2(-25, -18), Vector2(50, 34)), Color("232a30"), true)
+				draw_rect(Rect2(c + Vector2(-25, -18), Vector2(50, 34)), Color("7fd8c8"), false, 2.0)
+				draw_line(c + Vector2(0, 16), c + Vector2(0, 22), ink, 2.0)
+				draw_line(c + Vector2(-10, 22), c + Vector2(10, 22), ink, 2.0)
 			_:
 				draw_circle(c, 10.0, ink)
 
@@ -509,7 +518,11 @@ func _build_wire() -> void:
 	_body.add_child(status)
 
 	var board := Control.new()
-	board.custom_minimum_size = Vector2(WIDTH - 70, 196)
+	var board_height := 196.0
+	for nd in _c.get("nodes", []):
+		var pos: Array = (nd as Dictionary).get("pos", [0, 0])
+		board_height = maxf(board_height, float(pos[1]) + 96.0)
+	board.custom_minimum_size = Vector2(WIDTH - 70, board_height)
 	board.clip_contents = false
 	_body.add_child(board)
 
@@ -727,7 +740,7 @@ func _on_wire_check() -> void:
 			_fatal_fail("Ada kabel yang salah sambung — rangkaian korslet. Puzzle gagal, nyawa wilayah habis.")
 			return
 		_register_mistake()
-		_show_feedback("Ada sambungan yang tidak tepat. Ikuti rantainya: daya → papan → sensor → mikrokontroler.", UiKit.DANGER)
+		_show_feedback("Ada sambungan yang tidak tepat. Periksa kembali fungsi tiap komponen dan jalur daya, input, serta pengolahan sinyal.", UiKit.DANGER)
 
 # ------------------------------------------------------------------ tabel
 func _make_table(data: Dictionary) -> Control:

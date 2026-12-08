@@ -1345,6 +1345,8 @@ func _play_opening_intro() -> void:
 	_intro_active = true
 	hud.visible = false
 	_world.player.can_move = false
+	# Majukan MC dari spawn bawah agar tubuhnya tidak tertutup panel dialog.
+	_world.player.position = _world.tile_center(30, 30)
 	var prolog := [
 		"Dahulu, Terra adalah dunia yang hijau. Sungainya jernih, hutannya rimbun, dan penduduk hidup berdampingan dengan alam.",
 		"Pengetahuan warisan leluhur menjaga Terra: catatan data, mesin, sandi, dan sensor.",
@@ -1364,13 +1366,27 @@ func _arrival_dialogue(speaker: String, lines: Array) -> void:
 		return
 	_dialog_intent = ""
 	var portrait_key := ""
+	var scene_npc: Node2D = null
 	if _world != null:
 		for npc in _world.npcs:
 			if str(npc.get("name", "")).to_lower() == speaker.to_lower():
 				portrait_key = str(npc.get("sprite", ""))
+				scene_npc = npc.get("node") as Node2D
 				break
+	# Angkat kedua karakter ke depan selama dialog supaya tidak tertutup properti
+	# atau tertukar urutan depth ketika mereka berdiri berdekatan.
+	var old_player_z: int = _world.player.z_index if _world != null and _world.player != null else 0
+	var old_npc_z: int = scene_npc.z_index if scene_npc != null else 0
+	if _world != null and _world.player != null:
+		_world.player.z_index = 100
+	if scene_npc != null:
+		scene_npc.z_index = 99
 	dialog.open(speaker, "Cerita Desa Unggul", lines, portrait_key)
 	await dialog.finished
+	if _world != null and is_instance_valid(_world.player):
+		_world.player.z_index = old_player_z
+	if scene_npc != null and is_instance_valid(scene_npc):
+		scene_npc.z_index = old_npc_z
 
 func _arrival_walk_to_npc(npc_id: String) -> void:
 	if _world == null or _world.player == null:
@@ -1378,7 +1394,13 @@ func _arrival_walk_to_npc(npc_id: String) -> void:
 	for npc in _world.npcs:
 		if str(npc.get("id", "")) == npc_id:
 			var npc_node: Node2D = npc["node"]
-			await _world.player.scripted_walk_to(npc_node.position + Vector2(0, 76), 2.8)
+			var target := npc_node.position + Vector2(-92, 12)
+			if npc_id == "kepala":
+				# Lewati air mancur dari sisi kiri sebelum menuju balai kota.
+				for waypoint in [Vector2(1260, 1000), Vector2(1260, 700), target]:
+					await _world.player.scripted_walk_to(waypoint, 2.8)
+			else:
+				await _world.player.scripted_walk_to(target, 2.8)
 			return
 
 func _run_desa_unggul_story() -> void:
@@ -1405,6 +1427,10 @@ func _run_desa_unggul_story() -> void:
 		"Mulailah dengan mempelajari basis data, lalu periksa objek bertanda tanya di hutan untuk menyelesaikan tantangan.",
 		"Selesaikan semua tantangan di setiap wilayah untuk mendapatkan badge dan membuka gerbang berikutnya."
 	])
+	if not _intro_active:
+		return
+	# Setelah pengarahan, tempatkan MC di plaza tengah yang lapang.
+	await _world.player.scripted_walk_to(_world.tile_center(30, 25), 2.8)
 	Game.items["surat_jalan"] = maxi(1, Game.item_count("surat_jalan"))
 	Game.items_changed.emit()
 	_finish_opening_intro()

@@ -118,7 +118,7 @@ Total **50 tantangan** (Kota 2, Hutan 10, Pabrik 11, Candi 12, Danau 11, The Sou
 
 **Soal dan puzzle diundi, bukan dihafal.** Bank soal berisi **200 soal** (50 per materi) dan bank puzzle berisi **40 puzzle** (10 per materi; 20 tipe `order`, 20 tipe `fill`). Setiap kali wilayah dimuat, 5 soal dan 2 puzzle diambil acak dari bank, jadi pemain yang mengulang wilayah tidak menerima soal yang sama.
 
-**Nyawa per wilayah.** Setiap wilayah punya **3 nyawa**. Jawaban kuis salah mengurangi 1 nyawa; puzzle yang gagal langsung menghabiskan sesi (fatal). Nyawa habis → wilayah itu **diulang dari awal**, tetapi **uang, barang yang sudah dibeli, komponen, dan badge tetap disimpan** — hukuman tidak pernah mengunci progres.
+**Nyawa per wilayah.** Setiap wilayah punya **3 nyawa**. Jawaban salah mengurangi 1 nyawa; puzzle kabel Danau Citra juga mengurangi satu nyawa untuk setiap percobaan salah. Nyawa habis → wilayah itu **diulang dari awal**, tetapi **uang, barang yang sudah dibeli, komponen, dan badge tetap disimpan** — hukuman tidak pernah mengunci progres.
 
 **Audio:** musik latar diputar per wilayah (`bgm_final` di The Source, `bgm_explore` di lima wilayah lain) plus efek klik/benar/salah/koin/badge/portal. Volume musik, volume efek suara, dan kecepatan teks diatur lewat **penggeser di layar jeda** (bisa juga dibuka dari layar judul lewat tombol **Pengaturan**); ujung kiri penggeser bertanda **Mati** dan benar-benar membisukan suara. Setelan disimpan di `user://settings_terra.json`, terpisah dari simpanan permainan. Berkas WAV disintesis oleh `tools/gen_audio.py` (tanpa aset pihak ketiga).
 
@@ -145,7 +145,7 @@ panel soal/dialog terbuka — jadi pemain tidak perlu menebak ke mana harus berj
 - `fill` — mengisi bagian kosong (istilah atau potongan kode) lewat pilihan yang disediakan.
 - `cipher` — memutar cakram Caesar untuk membaca pesan.
 - `craft` — memilih komponen yang benar untuk dibawa dari toko Kota Unggul (Danau Citra).
-- `wire` — merakit perangkat IoT dengan menyambung kabel antar pin komponen yang sudah dibeli (Danau Citra, fatal).
+- `wire` — merakit perangkat IoT dengan menyambung kabel antar pin komponen yang sudah dibeli (Danau Citra).
 
 ---
 

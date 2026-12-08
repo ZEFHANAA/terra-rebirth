@@ -647,10 +647,10 @@ const MAPS := [
 				"explain": "Daya adalah prasyarat seluruh rangkaian. Tanpa catu daya, sensor tidak menghasilkan sinyal, mikrokontroler tidak menyala, dan modul WiFi tidak dapat terhubung. Urutan pemeriksaan yang benar: daya → input → pengolahan → pengiriman → penyajian."
 			},
 			{
-				"id": "danau-3", "title": "Merakit Perangkat", "type": "wire", "fatal": true,
-				"prompt": "Sambungkan pin antar komponen hingga rangkaian dapat menyala. Klik satu pin, lalu klik pin komponen tujuan. Klik pasangan pin yang sama untuk melepas kabel.",
+				"id": "danau-3", "title": "Merakit Perangkat", "type": "wire",
+				"prompt": "Rakit alat pemantau pH memakai empat komponen yang kamu beli di toko. Pilih pin yang tepat agar daya tersalur, sensor terbaca, dan data masuk ke pengolah. Ada komponen tambahan yang tidak diperlukan. Klik dua pin untuk memasang kabel; klik ulang pasangan untuk melepasnya.",
 				"lesson": {"text": "Rangkaian dirakit dari dasar, input, pengolah, lalu sumber daya.", "prompt": "Simulasi: apa yang menjadi dasar rangkaian?", "options": ["Papan rangkaian", "Sensor pH", "Broker MQTT"], "answer": 0, "success": "Dasar rangkaian benar. Susun semua komponen perangkat.", "wrong": "Papan rangkaian menjadi dasar penghubung komponen fisik."},
-				# Empat komponen asli (dibeli di toko) + dua pengganggu yang bukan
+				# Empat komponen asli (dibeli di toko) + empat pengganggu yang bukan
 				# bagian rangkaian. pos = letak kartu di papan perakitan (px).
 				"nodes": [
 					{"id": "daya", "name": "Sumber Daya", "glyph": "battery", "pin": "right", "pos": [20, 6]},
@@ -659,6 +659,8 @@ const MAPS := [
 					{"id": "sensor", "name": "Sensor pH Air", "glyph": "probe", "pin": "right", "pos": [20, 104]},
 					{"id": "kipas", "name": "Kipas Pendingin", "glyph": "fan", "pin": "left", "pos": [310, 104], "decoy": true},
 					{"id": "led", "name": "Lampu LED", "glyph": "led", "pin": "left", "pos": [600, 104], "decoy": true},
+					{"id": "wifi", "name": "Modul WiFi Eksternal", "glyph": "wifi", "pin": "right", "pos": [20, 202], "decoy": true},
+					{"id": "lcd", "name": "Layar LCD", "glyph": "display", "pin": "left", "pos": [310, 202], "decoy": true},
 				],
 				# Sambungan yang benar: daya menghidupi papan & mikrokontroler,
 				# sensor dipasang di papan, dan sinyal sensor dibaca mikrokontroler.

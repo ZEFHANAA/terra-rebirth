@@ -388,7 +388,7 @@ func run() -> void:
 			break
 	main.puzzle.open(wch, 2, 11)
 	await wait(0.2)
-	check(main.puzzle._wire_pins.size() == 6, "papan wire menampilkan 6 komponen (4 asli + 2 pengganggu)")
+	check(main.puzzle._wire_pins.size() == 8, "papan wire menampilkan 4 komponen toko dan 4 pengganggu")
 	check(not main.puzzle._paper.visible, "kertas soal besar disembunyikan demi papan wire")
 	check(main.puzzle._wire_count.text == "Kabel 0/4" and main.puzzle._wire_lamp.text.contains("mati"),
 		"penghitung kabel dan lampu perangkat tampil")
@@ -415,10 +415,11 @@ func run() -> void:
 	main.puzzle._on_wire_undo()
 	check(main.puzzle._wire_links.is_empty(), "tombol cabut kabel terakhir bekerja")
 
-	# salah sambung = fatal (puzzle gagal, wilayah diulang dari awal)
+	# salah sambung mengurangi satu nyawa, bukan langsung menghabiskan wilayah
 	var wilayah_gagal := {"ada": false}
 	var _pada_gagal := func(_m: String) -> void: wilayah_gagal["ada"] = true
 	Game.map_failed.connect(_pada_gagal)
+	var nyawa_sebelum_salah := Game.lives_left("danau")
 	main.puzzle._on_wire_pin("daya")
 	main.puzzle._on_wire_pin("led")
 	main.puzzle._on_wire_pin("sensor")
@@ -428,11 +429,11 @@ func run() -> void:
 	main.puzzle._on_wire_pin("led")
 	main.puzzle._on_wire_pin("mcu")
 	main.puzzle._on_wire_check()
-	await wait(2.6)
-	check(wilayah_gagal["ada"] and not main.puzzle._done,
-		"salah sambung pada puzzle fatal menggagalkan wilayah")
-	check(Game.current_map == "kota" and main.current_map == "kota",
-		"puzzle wire gagal mengulang permainan dari Kota Unggul")
+	await wait(0.2)
+	check(not wilayah_gagal["ada"] and not main.puzzle._done,
+		"salah sambung pada puzzle wire tidak langsung menggagalkan wilayah")
+	check(Game.lives_left("danau") == nyawa_sebelum_salah - 1,
+		"salah sambung puzzle wire mengurangi tepat satu nyawa")
 	Game.map_failed.disconnect(_pada_gagal)
 	main.puzzle.visible = false
 
