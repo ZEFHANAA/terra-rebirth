@@ -101,13 +101,23 @@ static func pixel_font() -> Font:
 	if _pixel_font == null:
 		if ResourceLoader.exists(FONT_PIXEL):
 			_pixel_font = load(FONT_PIXEL)
+			var fb: Array[Font] = []
+			var bf := body_font()
+			if bf != null:
+				fb.append(bf)
+			if ThemeDB.fallback_font != null:
+				fb.append(ThemeDB.fallback_font)
+			_pixel_font.fallbacks = fb
 		elif ResourceLoader.exists(FONT_BODY):
-			_pixel_font = load(FONT_BODY)
+			_pixel_font = body_font()
 	return _pixel_font
 
 static func body_font() -> Font:
 	if _body_font == null and ResourceLoader.exists(FONT_BODY):
 		_body_font = load(FONT_BODY)
+		if _body_font != null and ThemeDB.fallback_font != null:
+			var fb: Array[Font] = [ThemeDB.fallback_font]
+			_body_font.fallbacks = fb
 	return _body_font
 
 ## 9-patch dari tekstur pixel. Margin dalam piksel tekstur.

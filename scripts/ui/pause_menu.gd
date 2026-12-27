@@ -183,7 +183,7 @@ func open(map_id: String) -> void:
 	_title.text = "JEDA"
 	_map_label.visible = true
 	_jurnal.visible = true
-	_restart.visible = true
+	_restart.visible = Game.map_total(map_id) > 0
 	_menu.visible = true
 	_resume.text = "Lanjutkan"
 	_kontrol.visible = true

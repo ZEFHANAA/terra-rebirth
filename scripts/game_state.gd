@@ -18,10 +18,6 @@ signal progress_changed()
 signal map_failed(map_id: String)
 signal lives_changed(map_id: String, lives: int)
 
-# Mode testing sementara: matikan kedua flag ini untuk mengembalikan progres normal.
-const TESTING_BYPASS_MAP_REQUIREMENTS := true
-const TESTING_UNLIMITED_MONEY := true
-
 # ------------------------------------------------------------- audio
 ## Musik latar + efek suara (WAV hasil sintesis di assets/audio/).
 var audio_on := true
@@ -130,6 +126,7 @@ var record_path := "user://records_terra.json"
 var badges: Array[String] = []
 var done: Dictionary = {}          # challenge_id -> true
 var map_lives: Dictionary = {}      # map_id -> nyawa tersisa, per wilayah
+var intro_seen: Dictionary = {}     # map_id -> pengantar bab sudah ditampilkan
 var outro_seen: Dictionary = {}     # map_id -> penutup cerita sudah ditampilkan
 var desa_arrival_seen := false      # pesta kedatangan Kota/Desa Unggul hanya sekali
 var desa_arrival_version := 0       # migrasi save yang menandai adegan lama sebagai selesai saat dilewati
@@ -137,6 +134,8 @@ var current_map: String = "kota"
 var player_code: String = ""       # kode peserta untuk mode pengujian
 var prompt_text: String = ""
 var coins: int = 0
+## Cheat sesi developer, hanya diaktifkan dari layar judul.
+var developer_mode := false
 ## Tantangan yang koinnya sudah pernah dibayarkan. Tidak pernah direset, supaya
 ## mengulang wilayah setelah nyawa habis tidak menjadi tambang uang.
 var earned: Dictionary = {}
@@ -178,6 +177,7 @@ func reset() -> void:
 	badges.clear()
 	done.clear()
 	map_lives.clear()
+	intro_seen.clear()
 	outro_seen.clear()
 	desa_arrival_seen = false
 	desa_arrival_version = 0
@@ -238,12 +238,24 @@ func is_map_cleared(map_id: String) -> bool:
 # ------------------------------------------------------- nyawa & bank soal
 ## Nyawa tersisa pada satu wilayah.
 func lives_left(map_id: String) -> int:
+	if developer_mode:
+		return Content.LIVES_PER_MAP
 	return int(map_lives.get(map_id, Content.LIVES_PER_MAP))
+
+func enable_developer_mode() -> void:
+	if developer_mode:
+		return
+	developer_mode = true
+	coins = 999999
+	coins_changed.emit(coins)
+	progress_changed.emit()
 
 ## Mencatat satu jawaban salah. Satu quest hanya memotong satu nyawa, supaya
 ## satu teka-teki sulit tidak langsung menghabiskan seluruh wilayah.
 ## Mengembalikan sisa nyawa setelah pencatatan.
 func note_mistake(map_id: String, challenge_id: String) -> int:
+	if developer_mode:
+		return Content.LIVES_PER_MAP
 	if challenge_id == "" or penalized.has(challenge_id):
 		return lives_left(map_id)
 	penalized[challenge_id] = true
@@ -262,6 +274,7 @@ func note_mistake(map_id: String, challenge_id: String) -> int:
 func _fail_map(map_id: String) -> void:
 	badges.clear()
 	done.clear()
+	intro_seen.clear()
 	outro_seen.clear()
 	bank_picks.clear()
 	puzzle_picks.clear()
@@ -346,9 +359,37 @@ func _roll_puzzle_index(bank: Array, challenge_id: String) -> int:
 			return i
 	return start
 
+## Mengundi 1 dari 10 skenario puzzle visual per objek quest (Hutan & Pabrik).
+## Hasil undian disimpan agar konsisten selama sesi, dan diacak ulang saat reset/ulangi wilayah.
+func hutan_variant(challenge_id: String) -> Dictionary:
+	var pool := HutanPuzzles.pool_of(challenge_id)
+	if pool.is_empty():
+		pool = PabrikPuzzles.pool_of(challenge_id)
+	if pool.is_empty():
+		pool = CandiPuzzles.pool_of(challenge_id)
+	if pool.is_empty():
+		pool = DanauPuzzles.pool_of(challenge_id)
+	if pool.is_empty():
+		pool = SourcePuzzles.pool_of(challenge_id)
+	if pool.is_empty():
+		return {}
+	var picked := str(puzzle_picks.get(challenge_id, ""))
+	if picked != "":
+		for it in pool:
+			if str((it as Dictionary).get("id", "")) == picked:
+				return it
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	var item: Dictionary = pool[rng.randi_range(0, pool.size() - 1)]
+	puzzle_picks[challenge_id] = str(item.get("id", ""))
+	save_game()
+	return item
+
 ## Puzzle gagal tidak memotong satu nyawa, tetapi langsung menghabiskan nyawa
 ## wilayah itu sehingga seluruh progres direset.
 func fail_puzzle(map_id: String) -> void:
+	if developer_mode:
+		return
 	_fail_map(map_id)
 
 ## Mengulang satu wilayah tanpa menghapus uang, item, komponen, maupun badge.
@@ -360,6 +401,7 @@ func restart_map(map_id: String) -> void:
 		for key in (bucket as Dictionary).keys():
 			if str(key).begins_with(prefix):
 				(bucket as Dictionary).erase(key)
+	intro_seen.erase(map_id)
 	outro_seen.erase(map_id)
 	map_lives[map_id] = Content.LIVES_PER_MAP
 	save_game()
@@ -379,11 +421,11 @@ func has_badge(badge_id: String) -> bool:
 ## Syarat buka map: badge map sebelumnya, atau (khusus Map 2) quest pengantar
 ## di Kota Unggul sudah diselesaikan. Tidak ada syarat level.
 func map_unlocked(map_id: String) -> bool:
+	if developer_mode:
+		return not Content.map_by_id(map_id).is_empty()
 	var m := Content.map_by_id(map_id)
 	if m.is_empty():
 		return false
-	if TESTING_BYPASS_MAP_REQUIREMENTS:
-		return true
 	var req_badge := str(m.get("req_badge", ""))
 	if req_badge != "" and not badges.has(req_badge):
 		return false
@@ -393,8 +435,6 @@ func map_unlocked(map_id: String) -> bool:
 	return true
 
 func unlock_hint(map_id: String) -> String:
-	if TESTING_BYPASS_MAP_REQUIREMENTS:
-		return ""
 	var m := Content.map_by_id(map_id)
 	var parts: Array[String] = []
 	var req_badge := str(m.get("req_badge", ""))
@@ -417,8 +457,7 @@ func complete_challenge(challenge_id: String, map_id: String) -> bool:
 	# termasuk setelah progres direset, karena `earned` tidak ikut dihapus.
 	if COINS_MAPS.has(map_id) and not earned.has(challenge_id):
 		earned[challenge_id] = true
-		if not TESTING_UNLIMITED_MONEY:
-			coins += COINS_PER_CHALLENGE
+		coins += COINS_PER_CHALLENGE
 		coins_changed.emit(coins)
 		sfx("sfx_coin")
 	challenge_completed.emit(challenge_id)
@@ -547,7 +586,7 @@ func save_game() -> void:
 		"desa_arrival_seen": desa_arrival_seen,
 		"desa_arrival_version": desa_arrival_version,
 		"player_code": player_code, "coins": coins, "items": items,
-		"map_lives": map_lives, "outro_seen": outro_seen, "bank_picks": bank_picks,
+		"map_lives": map_lives, "intro_seen": intro_seen, "outro_seen": outro_seen, "bank_picks": bank_picks,
 		"puzzle_picks": puzzle_picks,
 		"post_picks": post_picks, "penalized": penalized, "hint_steps": hint_steps,
 		"components": components, "ending_choice": ending_choice, "earned": earned,
@@ -580,6 +619,7 @@ func load_game() -> bool:
 		badges.append(str(b))
 	done = data.get("done", {})
 	map_lives = data.get("map_lives", {})
+	intro_seen = data.get("intro_seen", {})
 	outro_seen = data.get("outro_seen", {})
 	# Save lama sudah pernah memasuki Kota Unggul; jangan putar adegan baru saat Continue.
 	desa_arrival_seen = bool(data.get("desa_arrival_seen", true))
@@ -745,11 +785,11 @@ func component_name(id: String) -> String:
 ## Cek kemampuan membeli. Untuk barang non-komponen, uang yang tersisa setelah
 ## pembelian harus tetap cukup untuk komponen yang belum dibeli (Bab II 2.5).
 func can_afford(item_id: String) -> bool:
+	if developer_mode:
+		return SHOP.has(item_id)
 	var it: Dictionary = SHOP.get(item_id, {})
 	if it.is_empty():
 		return false
-	if TESTING_UNLIMITED_MONEY:
-		return true
 	var price := int(it["price"])
 	if coins < price:
 		return false
@@ -761,9 +801,9 @@ func can_afford(item_id: String) -> bool:
 func buy_item(item_id: String) -> bool:
 	if not can_afford(item_id):
 		return false
-	if not TESTING_UNLIMITED_MONEY:
+	if not developer_mode:
 		coins -= int(SHOP[item_id]["price"])
-		coins_changed.emit(coins)
+	coins_changed.emit(coins)
 	if is_component_item(item_id):
 		components[item_id] = true
 		components_changed.emit()

@@ -95,20 +95,21 @@ func _physics_process(_delta: float) -> void:
 func scripted_walk_to(target: Vector2, speed_multiplier: float = 2.7) -> void:
 	can_move = false
 	scripted_moving = true
-	var old_z_index := z_index
-	z_index = 100
 	var step_delta := 1.0 / float(Engine.physics_ticks_per_second)
 	while global_position.distance_to(target) > 8.0:
+		if not scripted_moving:
+			return
 		var direction := (target - global_position).normalized()
 		if absf(direction.x) > absf(direction.y):
-			facing = "right" if direction.x > 0.0 else "left"
+			facing = "right" if direction.x > 0 else "left"
 		else:
-			facing = "down" if direction.y > 0.0 else "up"
+			facing = "down" if direction.y > 0 else "up"
 		_sprite.play("walk_%s" % facing)
 		global_position = global_position.move_toward(target, SPEED * speed_multiplier * step_delta)
 		await get_tree().physics_frame
+	if not scripted_moving:
+		return
 	velocity = Vector2.ZERO
 	_sprite.play("idle_%s" % facing)
 	scripted_moving = false
 	can_move = false
-	z_index = old_z_index

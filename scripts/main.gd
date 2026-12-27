@@ -30,6 +30,15 @@ var _modal_layer: CanvasLayer
 var _fade: ColorRect
 var _toast: Label
 var _toast_tw: Tween
+var _chapter_box: PanelContainer
+var _chapter_kicker: Label
+var _chapter_sub: Label
+var _chapter_tw: Tween
+var _clue_box: PanelContainer
+var _clue_head: Label
+var _clue_body: Label
+var _clue_tw: Tween
+var _skip_intro_btn: Button
 var _intro_active := false
 
 var hud: Control
@@ -181,6 +190,8 @@ func _ready() -> void:
 	_toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_toast.modulate.a = 0.0
 	_modal_layer.add_child(_toast)
+
+	_build_story_overlays()
 
 	_fade = ColorRect.new()
 	_fade.color = Color(0.02, 0.03, 0.05, 1.0)
@@ -1265,6 +1276,8 @@ func _hide_all() -> void:
 func _show_title() -> void:
 	state = "title"
 	_hide_all()
+	if title_screen.has_method("refresh"):
+		title_screen.refresh()
 	title_screen.visible = true
 	_world_holder.visible = false
 	Game.set_prompt("")
@@ -1289,11 +1302,13 @@ func _on_map_back() -> void:
 		_show_title()
 
 func _on_map_chosen(id: String) -> void:
-	_load_map(id)
 	state = "playing"
 	_hide_all()
 	hud.visible = true
 	_world_holder.visible = true
+	_load_map(id)
+	if id == "kota" and Game.desa_arrival_version < 1:
+		call_deferred("_play_opening_intro")
 
 func _open_research() -> void:
 	var prev := state
@@ -1338,109 +1353,130 @@ func _on_new_game() -> void:
 	_start_play("kota")
 	call_deferred("_play_opening_intro")
 
-## Prolog dan adegan Kota Unggul menunggu E pada setiap baris dialog.
+## Prolog ringkas & sinematik Kota Unggul (~10 detik, tanpa jalan paksa keliling peta,
+## dan dilengkapi tombol Lewati Pengantar [Tab] sekali klik).
 func _play_opening_intro() -> void:
 	if state != "playing" or current_map != "kota" or Game.desa_arrival_version >= 1 or _world == null or _world.player == null:
 		return
 	_intro_active = true
 	hud.visible = false
 	_world.player.can_move = false
-	# Majukan MC dari spawn bawah agar tubuhnya tidak tertutup panel dialog.
-	_world.player.position = _world.tile_center(30, 30)
-	var prolog := [
-		"Dahulu, Terra adalah dunia yang hijau. Sungainya jernih, hutannya rimbun, dan penduduk hidup berdampingan dengan alam.",
-		"Pengetahuan warisan leluhur menjaga Terra: catatan data, mesin, sandi, dan sensor.",
-		"Lalu catatan sumber air hilang. Mesin pabrik dibiarkan tanpa aturan. Pesan leluhur terkunci dalam sandi, dan sensor danau padam.",
-		"Air tercemar, hutan layu, dan tak seorang pun tahu pangkalnya. Yang tersisa hanya bisikan tentang The Source.",
-		"Desa Unggul masih bertahan. Peneliti Lingkungan mengirim surat berdaun hijau kepada siapa saja yang memahami pengetahuan itu.",
-		"Surat tersebut sampai kepada seorang pendatang yang terbiasa membaca data, mengatur sistem, memecahkan sandi, dan merakit perangkat.",
-		"Tidak ada hadiah yang dijanjikan. Hanya satu kalimat: Terra masih bisa pulih, jika ada yang mau belajar membacanya."
-	]
-	await _arrival_dialogue("Narator", prolog)
+	if _skip_intro_btn != null:
+		_skip_intro_btn.visible = true
+
+	_show_chapter_card("kota")
+
+	# Tempatkan Peneliti Lingkungan sementara di dekat gerbang selatan untuk menyambut
+	# langsung tanpa memaksa pemain berjalan jauh melintasi seluruh kota.
+	var peneliti_entry := {}
+	var peneliti_node: AnimatedSprite2D = null
+	var peneliti_home := Vector2.ZERO
+	for npc in _world.npcs:
+		if str(npc.get("id", "")) == "peneliti":
+			peneliti_entry = npc
+			peneliti_node = npc.get("node") as AnimatedSprite2D
+			peneliti_home = peneliti_node.position
+			var welcome_pos: Vector2 = _world.tile_center(29, 29) + Vector2(0, 12)
+			peneliti_node.position = welcome_pos
+			(npc["body"] as PhysicsBody2D).position = welcome_pos
+			(npc["shadow"] as Sprite2D).position = welcome_pos + Vector2(0, -2)
+			var pl := npc["plate"] as Label
+			pl.position = welcome_pos + Vector2(-pl.size.x * 0.5, 2)
+			break
+
+	# Langkah pendek alami ke depan Penjaga Gerbang (30,31) tanpa menumpuk tubuh NPC
+	await _world.player.scripted_walk_to(_world.tile_center(30, 32) + Vector2(0, 14), 1.6)
+	if not _intro_active:
+		_restore_peneliti_home(peneliti_entry, peneliti_home)
+		return
+
+	await _arrival_dialogue("Penjaga Gerbang", [
+		"Surat tugasmu terverifikasi, Auditor. Masuklah — Peneliti Lingkungan sudah menunggumu beberapa langkah di depan."
+	])
+	if not _intro_active:
+		_restore_peneliti_home(peneliti_entry, peneliti_home)
+		return
+
+	await _world.player.scripted_walk_to(_world.tile_center(29, 30) + Vector2(0, 18), 1.6)
+	if not _intro_active:
+		_restore_peneliti_home(peneliti_entry, peneliti_home)
+		return
+
+	await _arrival_dialogue("Peneliti Lingkungan", [
+		"Syukurlah kamu tiba. Tiga malam lalu tepat pukul 00:00, jaringan pemantau air Terra lumpuh serentak dari hulu hutan hingga tepi danau.",
+		"Polanya terlalu rapi untuk sebuah kecelakaan. Mulailah penyelidikan dari Hutan Pengetahuan lewat gerbang timur untuk memeriksa arsip hulu yang dihapus paksa.",
+		"Setiap wilayah yang berhasil kamu pulihkan memberi badge pembuka wilayah berikutnya. Bila butuh Lensa Analisis atau komponen perangkat nanti, toko ada di sisi barat plaza."
+	])
+	_restore_peneliti_home(peneliti_entry, peneliti_home)
 	if not _intro_active:
 		return
-	await _run_desa_unggul_story()
+	Game.items["surat_jalan"] = maxi(1, Game.item_count("surat_jalan"))
+	Game.items_changed.emit()
+	_finish_opening_intro()
+
+func _restore_peneliti_home(npc: Dictionary, home: Vector2) -> void:
+	if npc.is_empty() or home == Vector2.ZERO or _world == null or not is_instance_valid(_world):
+		return
+	var node := npc.get("node") as Node2D
+	if node == null or not is_instance_valid(node):
+		return
+	node.position = home
+	var body := npc.get("body") as PhysicsBody2D
+	if body != null and is_instance_valid(body):
+		body.position = home
+	var sh := npc.get("shadow") as Sprite2D
+	if sh != null and is_instance_valid(sh):
+		sh.position = home + Vector2(0, -2)
+	var pl := npc.get("plate") as Label
+	if pl != null and is_instance_valid(pl):
+		pl.position = _world._clamp_label(home + Vector2(-pl.size.x * 0.5, 2), pl.size.x)
+
+func _skip_opening_intro() -> void:
+	if not _intro_active:
+		return
+	if dialog != null and dialog.visible:
+		dialog.visible = false
+		dialog.finished.emit()
+	if _world != null and is_instance_valid(_world):
+		for npc in _world.npcs:
+			if str(npc.get("id", "")) == "peneliti":
+				_restore_peneliti_home(npc, npc.get("home_position", Vector2.ZERO))
+				break
+		if _world.player != null:
+			_world.player.scripted_moving = false
+			_world.player.position = _world.tile_center(30, 29)
+	Game.items["surat_jalan"] = maxi(1, Game.item_count("surat_jalan"))
+	Game.items_changed.emit()
+	_finish_opening_intro()
 
 func _arrival_dialogue(speaker: String, lines: Array) -> void:
 	if not _intro_active or lines.is_empty():
 		return
 	_dialog_intent = ""
 	var portrait_key := ""
-	var scene_npc: Node2D = null
+	var role_text := "Pengarahan Penyelidikan"
 	if _world != null:
 		for npc in _world.npcs:
 			if str(npc.get("name", "")).to_lower() == speaker.to_lower():
 				portrait_key = str(npc.get("sprite", ""))
-				scene_npc = npc.get("node") as Node2D
 				break
-	# Angkat kedua karakter ke depan selama dialog supaya tidak tertutup properti
-	# atau tertukar urutan depth ketika mereka berdiri berdekatan.
-	var old_player_z: int = _world.player.z_index if _world != null and _world.player != null else 0
-	var old_npc_z: int = scene_npc.z_index if scene_npc != null else 0
-	if _world != null and _world.player != null:
-		_world.player.z_index = 100
-	if scene_npc != null:
-		scene_npc.z_index = 99
-	dialog.open(speaker, "Cerita Desa Unggul", lines, portrait_key)
+	var m_kota := Content.map_by_id("kota")
+	for cn in Content.npcs_of(m_kota):
+		if str(cn.get("name", "")).to_lower() == speaker.to_lower():
+			role_text = str(cn.get("role", role_text))
+			break
+	dialog.open(speaker, role_text, lines, portrait_key)
 	await dialog.finished
-	if _world != null and is_instance_valid(_world.player):
-		_world.player.z_index = old_player_z
-	if scene_npc != null and is_instance_valid(scene_npc):
-		scene_npc.z_index = old_npc_z
-
-func _arrival_walk_to_npc(npc_id: String) -> void:
-	if _world == null or _world.player == null:
-		return
-	for npc in _world.npcs:
-		if str(npc.get("id", "")) == npc_id:
-			var npc_node: Node2D = npc["node"]
-			var target := npc_node.position + Vector2(-92, 12)
-			if npc_id == "kepala":
-				# Lewati air mancur dari sisi kiri sebelum menuju balai kota.
-				for waypoint in [Vector2(1260, 1000), Vector2(1260, 700), target]:
-					await _world.player.scripted_walk_to(waypoint, 2.8)
-			else:
-				await _world.player.scripted_walk_to(target, 2.8)
-			return
-
-func _run_desa_unggul_story() -> void:
-	await _arrival_walk_to_npc("gerbang")
-	if not _intro_active:
-		return
-	await _arrival_dialogue("Penjaga Gerbang", [
-		"Selamat datang di Kota Unggul. Kamu membawa surat dari Peneliti Lingkungan?",
-		"Silakan masuk. Temui Kepala Desa di balai kota untuk mengetahui keadaan wilayah ini."
-	])
-	if not _intro_active:
-		return
-	await _arrival_walk_to_npc("kepala")
-	await _arrival_dialogue("Kepala Desa", [
-		"Dulu Terra memiliki sungai jernih dan hutan yang rimbun. Kini air tercemar, mesin pabrik berhenti, pesan terkunci, dan alat pemantau rusak.",
-		"Kita perlu memeriksa data sumber air di Hutan Pengetahuan. Setelah itu, perjalananmu akan berlanjut ke Pabrik Limbah, Candi Kuno, dan Danau Citra.",
-		"Temui Peneliti Lingkungan. Ia akan menjelaskan langkah pertama dan mengajarimu cara memeriksa data."
-	])
-	if not _intro_active:
-		return
-	await _arrival_walk_to_npc("peneliti")
-	await _arrival_dialogue("Peneliti Lingkungan", [
-		"Aku mengirim surat itu karena catatan sumber air di Hutan Pengetahuan rusak.",
-		"Mulailah dengan mempelajari basis data, lalu periksa objek bertanda tanya di hutan untuk menyelesaikan tantangan.",
-		"Selesaikan semua tantangan di setiap wilayah untuk mendapatkan badge dan membuka gerbang berikutnya."
-	])
-	if not _intro_active:
-		return
-	# Setelah pengarahan, tempatkan MC di plaza tengah yang lapang.
-	await _world.player.scripted_walk_to(_world.tile_center(30, 25), 2.8)
-	Game.items["surat_jalan"] = maxi(1, Game.item_count("surat_jalan"))
-	Game.items_changed.emit()
-	_finish_opening_intro()
 
 func _finish_opening_intro() -> void:
 	if not _intro_active:
 		return
 	_intro_active = false
+	if _skip_intro_btn != null:
+		_skip_intro_btn.visible = false
 	Game.desa_arrival_seen = true
 	Game.desa_arrival_version = 1
+	Game.intro_seen["kota"] = true
 	Game.save_game()
 	Game.items_changed.emit()
 	Game.progress_changed.emit()
@@ -1449,6 +1485,7 @@ func _finish_opening_intro() -> void:
 	if state == "playing" and _world != null and is_instance_valid(_world) and _world.player != null:
 		_world.player.can_move = true
 		hud.visible = true
+		_toast_msg("Bab I dimulai — menuju Gerbang Timur ke Hutan Pengetahuan (Jurnal: [J])", 3.4)
 
 func _on_continue() -> void:
 	if Game.load_game():
@@ -1483,15 +1520,30 @@ func _load_map(id: String) -> void:
 
 	await get_tree().process_frame
 	var m := Content.map_by_id(id)
+	var automated := OS.get_environment("TERRA_DEMO") != "" or OS.get_environment("TERRA_SHOT") != "" or OS.get_environment("TERRA_FRAMES") != ""
+	if not automated and not _intro_active:
+		_show_chapter_card(id)
 	if Game.map_total(id) == 0:
 		if Game.desa_arrival_seen:
-			_toast_msg("Kota Unggul — kunjungi toko atau gerbang Hutan Pengetahuan", 2.8)
+			_toast_msg("Kota Unggul — toko komponen di barat plaza, gerbang timur ke Hutan", 2.8)
 	elif Game.is_map_cleared(id):
-		_toast_msg("Wilayah selesai — cari gerbang bercahaya di tepi peta", 2.6)
+		_toast_msg("Wilayah telah dipulihkan — lanjutkan lewat portal bercahaya atau Peta [M]", 2.6)
+	elif not automated and not Game.intro_seen.has(id):
+		Game.intro_seen[id] = true
+		Game.save_game()
+		var lead_lines := _intro_lines(m)
+		if not lead_lines.is_empty():
+			var lead_sprite := str(m.get("npc_sprite", ""))
+			for np in Content.npcs_of(m):
+				if str(np.get("name", "")) == str(m.get("npc_name", "")):
+					lead_sprite = str(np.get("sprite", lead_sprite))
+					break
+			_dialog_intent = "chapter_intro"
+			dialog.open(str(m.get("npc_name", "Pemandu")), str(m.get("npc_role", "Pengarahan Bab")), lead_lines, lead_sprite)
 	else:
 		var target := _first_object_label(m)
 		if target != "":
-			_toast_msg("Cari %s — tanda ? di peta. Bicara ke NPC untuk materi." % target, 3.4)
+			_toast_msg("Sasaran aktif: %s — tanda ? di peta (Jurnal Cerita: [J])" % target, 3.2)
 
 ## Objek pertama pada peta dipakai sebagai penunjuk arah quest.
 func _first_object_label(m: Dictionary) -> String:
@@ -1537,11 +1589,15 @@ func _on_talk_npc(npc_id: String) -> void:
 		_open_dialog(n, lines, "shop")
 		return
 	if action == "gate":
-		lines.append_array(_gate_lines())
+		if current_map == "kota":
+			lines.append_array(Content.kota_dynamic_dialog(npc_id, Game.badges.size(), Game.all_components()))
+		else:
+			lines.append_array(_gate_lines())
 		_open_dialog(n, lines, "gate")
 		return
 	if action == "info":
-		lines.append_array(ctx)
+		var dyn: Array = Content.kota_dynamic_dialog(npc_id, Game.badges.size(), Game.all_components()) if current_map == "kota" else []
+		lines.append_array(dyn if not dyn.is_empty() else ctx)
 		if tawaran != "":
 			_npc_quest = str(n["challenge"])
 			lines.append(tawaran)
@@ -1597,6 +1653,43 @@ func _on_inspect_object(obj_id: String) -> void:
 			break
 	if o.is_empty():
 		return
+	if o.has("requires_challenge") and not Game.done.has(str(o["requires_challenge"])):
+		var lock_lines: Array = []
+		if not Game.all_components():
+			var kurang: Array[String] = []
+			for cid in Game.missing_components():
+				kurang.append(Game.component_name(str(cid)))
+			lock_lines = [
+				"Stasiun ini belum dapat dioperasikan karena perangkat pemantau IoT belum dirakit!",
+				"Kamu baru memiliki %d/%d komponen (kurang: %s). Beli lengkap dulu di Pedagang Kota Unggul, lalu rakit di Stasiun Perakitan IoT!" % [
+					Game.component_count(), Game.COMPONENT_TOTAL, ", ".join(kurang)
+				]
+			]
+		else:
+			lock_lines = [
+				"Stasiun ini membutuhkan unit perangkat IoT yang sudah dirakit dan menyala!",
+				"Keempat komponenmu sudah lengkap di tas — pergilah ke Stasiun Perakitan IoT di sebelah timur laut untuk merakitnya terlebih dahulu!"
+			]
+		if _world != null and is_instance_valid(_world):
+			_world.mark_objective("obj:danau-rakit")
+		_pending_object = ""
+		_dialog_intent = "locked_station"
+		dialog.open(str(o.get("label", "Stasiun Terkunci")), "Menunggu Perakitan IoT", lock_lines)
+		return
+	if o.has("challenge"):
+		var ch_pre := _challenge_by_id(str(o["challenge"]))
+		var need_comp := str(ch_pre.get("type", "")) in ["craft", "wire", "iot_bench"] or bool(ch_pre.get("requires_components", false))
+		if need_comp and not Game.all_components():
+			var kurang2: Array[String] = []
+			for cid2 in Game.missing_components():
+				kurang2.append(Game.component_name(str(cid2)))
+			_pending_object = ""
+			_dialog_intent = "missing_components"
+			dialog.open(str(o.get("label", "Stasiun Perakitan IoT")), "Komponen Belum Lengkap", [
+				"Meja perakitan membutuhkan keempat komponen perangkat IoT (%d/%d dimiliki)." % [Game.component_count(), Game.COMPONENT_TOTAL],
+				"Komponen yang belum dibeli: %s. Kembali ke Pedagang di Kota Unggul lewat Peta Wilayah [M] untuk membelinya!" % ", ".join(kurang2)
+			])
+			return
 	_pending_object = obj_id
 	_dialog_intent = "object"
 	dialog.open(str(o.get("label", "Temuan")), "Objek ditemukan", o.get("text", []))
@@ -1612,6 +1705,9 @@ func _resolve_object() -> void:
 	_pending_object = ""
 	if o.is_empty():
 		return
+	if o.has("requires_challenge") and not Game.done.has(str(o["requires_challenge"])):
+		_toast_msg("Rakit perangkat di Stasiun Perakitan IoT terlebih dahulu!", 3.0)
+		return
 	if bool(o.get("puzzle", false)):
 		_open_next_puzzle_challenge()
 		return
@@ -1619,8 +1715,8 @@ func _resolve_object() -> void:
 		_open_next_bank_challenge()
 	elif o.has("challenge"):
 		var challenge := _challenge_by_id(str(o["challenge"]))
-		if str(challenge.get("type", "")) in ["craft", "wire"] and not Game.all_components():
-			_toast_msg("Komponen belum lengkap — beli di toko Kota Unggul.", 3.0)
+		if (str(challenge.get("type", "")) in ["craft", "wire", "iot_bench"] or bool(challenge.get("requires_components", false))) and not Game.all_components():
+			_toast_msg("Komponen belum lengkap — beli keempat komponen di toko Kota Unggul.", 3.0)
 			return
 		_open_challenge(str(o["challenge"]))
 
@@ -1709,6 +1805,12 @@ func _on_dialog_finished() -> void:
 		if cid != "" and not Game.done.has(cid):
 			_open_challenge(cid)
 		return
+	if intent == "locked_station":
+		_toast_msg("Ditandai: Stasiun Perakitan IoT — rakit perangkat terlebih dahulu!", 3.2)
+		return
+	if intent == "missing_components":
+		_toast_msg("Beli lengkap 4 komponen IoT di Pedagang Kota Unggul.", 3.2)
+		return
 	if intent == "outro":
 		var nxt := Game.next_map_id(current_map)
 		if nxt != "" and Game.map_unlocked(nxt):
@@ -1720,20 +1822,27 @@ func _on_puzzle_solved(challenge_id: String) -> void:
 	Game.complete_challenge(challenge_id, current_map)
 	if reward_popup != null and Game.coins > coins_before:
 		reward_popup.show_reward(Game.coins - coins_before)
-	_toast.text = "Quest selesai — %d/%d tantangan" % [Game.map_done(current_map), Game.map_total(current_map)]
-	_toast.modulate.a = 1.0
-	var tw := create_tween()
-	tw.tween_property(_toast, "modulate:a", 0.0, 1.2).set_delay(0.5)
+
+	var done_now := Game.map_done(current_map)
+	var total_now := Game.map_total(current_map)
+	var clue := Content.clue_of(challenge_id)
+	if clue != "":
+		_show_clue_banner("TEMUAN PENYELIDIKAN  ·  %d/%d" % [done_now, total_now], clue)
+	else:
+		_toast_msg("Quest selesai — %d/%d tantangan" % [done_now, total_now], 2.2)
 
 	if Game.is_map_cleared(current_map) and not was_cleared:
 		if current_map == "source":
 			# Map terakhir tidak memberi badge (Tabel 2.6): lanjut ke post-test.
-			await get_tree().create_timer(1.2).timeout
+			await get_tree().create_timer(1.6).timeout
 			_open_asesmen()
 		return  # badge popup akan muncul lewat signal
 	await get_tree().create_timer(0.35).timeout
-	if state == "playing" and not Game.is_map_cleared(current_map):
-		_toast_msg("Quest selesai. Lanjutkan lewat objek bertanda ? di peta.", 2.6)
+	if state == "playing" and not Game.is_map_cleared(current_map) and clue == "":
+		if challenge_id == "danau-1":
+			_toast_msg("Perangkat IoT aktif! Keempat stasiun pengujian Danau Citra kini terbuka!", 3.6)
+		else:
+			_toast_msg("Quest selesai. Lanjutkan lewat objek bertanda ? di peta.", 2.6)
 
 ## Nyawa habis: seluruh progres dan badge dihapus, tetapi uang, item, dan
 ## komponen yang sudah dibeli tetap tersimpan. Pemain mulai lagi dari Kota Unggul.
@@ -1794,13 +1903,13 @@ func _show_ending_choice() -> void:
 
 	var v := UiKit.vbox(12)
 	panel.add_child(v)
-	v.add_child(UiKit.title("KEPUTUSAN TERAKHIR", 16, UiKit.DANGER))
-	v.add_child(UiKit.label("Sumber sudah lumpuh. Yang tersisa adalah keputusanmu: memutus aliran datanya, atau menyusun ulang protokol agar danau tetap terpantau.", 15, UiKit.TEXT, 660))
+	v.add_child(UiKit.title("KEPUTUSAN AKHIR · PROTOKOL REBIRTH", 16, UiKit.DANGER))
+	v.add_child(UiKit.label("Siklus karantina buta di The Source telah berhenti. Kini kamu memegang otoritas tertinggi atas inti pengawas jaringan air Terra:", 15, UiKit.TEXT, 660))
 
-	var b1 := UiKit.button("Putus aliran data dan segel sumber", 15)
+	var b1 := UiKit.button("Putus aliran data & segel permanen inti The Source", 15)
 	b1.pressed.connect(func(): _choose_ending("seal", [dim, center]))
 	v.add_child(b1)
-	var b2 := UiKit.button("Susun ulang protokol agar data tetap mengalir", 15, UiKit.BLUE)
+	var b2 := UiKit.button("Tulis ulang protokol REBIRTH agar data terpantau transparan", 15, UiKit.BLUE)
 	b2.pressed.connect(func(): _choose_ending("flow", [dim, center]))
 	v.add_child(b2)
 
@@ -1812,7 +1921,11 @@ func _choose_ending(id: String, nodes: Array) -> void:
 	_show_ending()
 
 func _on_enter_portal() -> void:
-	if not Game.TESTING_BYPASS_MAP_REQUIREMENTS and not Game.is_map_cleared(current_map):
+	if state != "playing" or _intro_active:
+		return
+	if dialog.visible or puzzle.visible or shop.visible or asesmen.visible or pause_menu.visible or journal.visible or badges_screen.visible:
+		return
+	if not Game.is_map_cleared(current_map):
 		Game.sfx("sfx_err")
 		_toast.text = "Gerbang terkunci — selesaikan semua tantangan wilayah ini"
 		_toast.modulate.a = 1.0
@@ -1828,7 +1941,7 @@ func _on_enter_portal() -> void:
 		else:
 			_show_ending_choice()
 		return
-	if not Game.TESTING_BYPASS_MAP_REQUIREMENTS and not Game.map_unlocked(nxt):
+	if not Game.map_unlocked(nxt):
 		_toast.text = "Terkunci — " + Game.unlock_hint(nxt)
 		_toast.modulate.a = 1.0
 		var tw2 := create_tween()
@@ -1853,13 +1966,131 @@ func _toast_msg(text: String, dur: float) -> void:
 	_toast_tw = create_tween()
 	_toast_tw.tween_property(_toast, "modulate:a", 0.0, dur).set_delay(0.6)
 
-func _hide_toast() -> void:
-	if _toast == null:
+## Membangun kartu judul bab sinematik, kartu temuan cerita, & tombol lewati pengantar.
+func _build_story_overlays() -> void:
+	_chapter_box = PanelContainer.new()
+	var csb := StyleBoxFlat.new()
+	csb.bg_color = Color(0.05, 0.07, 0.11, 0.90)
+	csb.border_color = Color(0.88, 0.72, 0.36, 0.75)
+	csb.set_border_width_all(2)
+	csb.set_corner_radius_all(10)
+	csb.content_margin_left = 24
+	csb.content_margin_right = 24
+	csb.content_margin_top = 10
+	csb.content_margin_bottom = 10
+	_chapter_box.add_theme_stylebox_override("panel", csb)
+	_chapter_box.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	_chapter_box.offset_top = 56
+	_chapter_box.offset_left = -270
+	_chapter_box.offset_right = 270
+	_chapter_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_chapter_box.modulate.a = 0.0
+	_chapter_box.visible = false
+	var cv := UiKit.vbox(3)
+	cv.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_chapter_box.add_child(cv)
+	_chapter_kicker = UiKit.kicker("BAB I · KOTA UNGGUL", UiKit.GOLD, 11)
+	_chapter_kicker.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	cv.add_child(_chapter_kicker)
+	_chapter_sub = UiKit.label("", 16, Color.WHITE)
+	_chapter_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	cv.add_child(_chapter_sub)
+	_modal_layer.add_child(_chapter_box)
+
+	_clue_box = PanelContainer.new()
+	var clsb := StyleBoxFlat.new()
+	clsb.bg_color = Color(0.06, 0.11, 0.14, 0.94)
+	clsb.border_color = Color(0.36, 0.84, 0.68, 0.85)
+	clsb.set_border_width_all(2)
+	clsb.set_corner_radius_all(10)
+	clsb.content_margin_left = 20
+	clsb.content_margin_right = 20
+	clsb.content_margin_top = 10
+	clsb.content_margin_bottom = 10
+	_clue_box.add_theme_stylebox_override("panel", clsb)
+	_clue_box.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	_clue_box.offset_top = 64
+	_clue_box.offset_left = -330
+	_clue_box.offset_right = 330
+	_clue_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_clue_box.modulate.a = 0.0
+	_clue_box.visible = false
+	var clv := UiKit.vbox(4)
+	clv.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_clue_box.add_child(clv)
+	_clue_head = UiKit.kicker("TEMUAN PENYELIDIKAN", UiKit.ACCENT, 11)
+	_clue_head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	clv.add_child(_clue_head)
+	_clue_body = UiKit.label("", 14, Color("eef8f4"), 610)
+	_clue_body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_clue_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	clv.add_child(_clue_body)
+	_modal_layer.add_child(_clue_box)
+
+	_skip_intro_btn = UiKit.button("Lewati Pengantar  [Tab]", 13, UiKit.GOLD)
+	_skip_intro_btn.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	_skip_intro_btn.offset_left = -246
+	_skip_intro_btn.offset_right = -24
+	_skip_intro_btn.offset_top = 18
+	_skip_intro_btn.offset_bottom = 56
+	_skip_intro_btn.z_index = 25
+	_skip_intro_btn.visible = false
+	_skip_intro_btn.pressed.connect(_skip_opening_intro)
+	_modal_layer.add_child(_skip_intro_btn)
+
+func _show_chapter_card(map_id: String) -> void:
+	if _chapter_box == null:
 		return
-	if _toast_tw != null and _toast_tw.is_valid():
-		_toast_tw.kill()
-	_toast.text = ""
-	_toast.modulate.a = 0.0
+	var ch := Content.chapter_of(map_id)
+	if ch.is_empty():
+		return
+	if _clue_box != null:
+		if _clue_tw != null and _clue_tw.is_valid():
+			_clue_tw.kill()
+		_clue_box.visible = false
+	if _chapter_tw != null and _chapter_tw.is_valid():
+		_chapter_tw.kill()
+	_chapter_kicker.text = str(ch.get("kicker", "")).to_upper()
+	_chapter_sub.text = str(ch.get("subtitle", ""))
+	_chapter_box.visible = true
+	_chapter_box.modulate.a = 0.0
+	_chapter_tw = create_tween()
+	_chapter_tw.tween_property(_chapter_box, "modulate:a", 1.0, 0.30)
+	_chapter_tw.tween_property(_chapter_box, "modulate:a", 0.0, 0.55).set_delay(2.5)
+	_chapter_tw.tween_callback(func(): _chapter_box.visible = false)
+
+func _show_clue_banner(kicker_txt: String, clue_txt: String) -> void:
+	if _clue_box == null:
+		return
+	if _chapter_box != null:
+		if _chapter_tw != null and _chapter_tw.is_valid():
+			_chapter_tw.kill()
+		_chapter_box.visible = false
+	if _clue_tw != null and _clue_tw.is_valid():
+		_clue_tw.kill()
+	_clue_head.text = kicker_txt
+	_clue_body.text = clue_txt
+	_clue_box.visible = true
+	_clue_box.modulate.a = 0.0
+	_clue_tw = create_tween()
+	_clue_tw.tween_property(_clue_box, "modulate:a", 1.0, 0.25)
+	_clue_tw.tween_property(_clue_box, "modulate:a", 0.0, 0.65).set_delay(4.4)
+	_clue_tw.tween_callback(func(): _clue_box.visible = false)
+
+func _hide_toast() -> void:
+	if _toast != null:
+		if _toast_tw != null and _toast_tw.is_valid():
+			_toast_tw.kill()
+		_toast.text = ""
+		_toast.modulate.a = 0.0
+	if _chapter_box != null:
+		if _chapter_tw != null and _chapter_tw.is_valid():
+			_chapter_tw.kill()
+		_chapter_box.visible = false
+	if _clue_box != null:
+		if _clue_tw != null and _clue_tw.is_valid():
+			_clue_tw.kill()
+		_clue_box.visible = false
 
 func _fade_in_then(cb: Callable) -> void:
 	var tw := create_tween()
@@ -1952,6 +2183,12 @@ func _on_pause_to_title() -> void:
 # ------------------------------------------------------------------ input
 func _unhandled_input(event: InputEvent) -> void:
 	if _intro_active:
+		if event is InputEventKey:
+			var ki := event as InputEventKey
+			if ki.pressed and not ki.echo and ki.physical_keycode in [KEY_TAB, KEY_ESCAPE]:
+				_skip_opening_intro()
+				get_viewport().set_input_as_handled()
+				return
 		if event.is_action_pressed("interact"):
 			if dialog != null and dialog.visible:
 				dialog.advance()

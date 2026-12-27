@@ -57,7 +57,7 @@ func _ready() -> void:
 	_box = UiKit.vbox(12)
 	margin.add_child(_box)
 
-	_post = _blank(Game.posttest_items().size())
+	_post = _blank(Content.MATERI.size() * Content.POSTTEST_PER_MATERI)
 	_sus = _blank(Content.SUS_ITEMS.size())
 
 func _blank(n: int) -> Array:

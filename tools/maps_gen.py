@@ -230,20 +230,44 @@ def map_kota():
 
 def map_hutan():
     g = blank(".")
-    border(g, "T")
-    fill(g, 0, 0, W - 1, 1, "T")
-    for y in range(2, H - 1):
-        x = 21 + int(5 * math.sin(y / 3.4))
-        fill(g, x - 2, y, x + 1, y, ",")
+    for i in range(2):
+        fill(g, i, i, W - 1 - i, i, "T")
+        fill(g, i, H - 1 - i, W - 1 - i, H - 1 - i, "T")
+        fill(g, i, i, i, H - 1 - i, "T")
+        fill(g, W - 1 - i, i, W - 1 - i, H - 1 - i, "T")
+
+    # Sungai jernih mengalir dari utara ke selatan di sisi barat
     for y in range(0, H):
-        x = 8 + int(2.2 * math.sin(y / 2.6))
-        fill(g, x, y, x + 1, y, "W")
-    scatter(g, "T", 130, 21, only=".")
-    scatter(g, "R", 12, 22, only=".")
-    fill(g, 14, 2, 26, 7, "S")
-    fill(g, 17, 3, 23, 6, ".")
-    fill(g, 20, 1, 22, 2, "O")
-    g[4][18] = "N"
+        rx = 8 + int(round(1.6 * math.sin(y / 3.0)))
+        fill(g, rx, y, rx + 1, y, "W")
+
+    # Jalan setapak utama berliku dari selatan menuju pelataran batu utara
+    for y in range(8, H - 2):
+        px = 21 + int(round(4.0 * math.sin(y / 3.6)))
+        fill(g, px - 1, y, px + 1, y, ",")
+
+    # Jembatan kayu melintasi sungai ke bukaan hutan barat
+    for y in (15, 16):
+        for x in range(6, 13):
+            if g[y][x] == "W":
+                g[y][x] = "="
+            elif g[y][x] == ".":
+                g[y][x] = ","
+    fill(g, 12, 15, 18, 16, ",")
+
+    # Cabang jalan setapak ke empat titik objek quest agar jelas dan lapang
+    fill(g, 12, 8, 14, 9, ",")     # ke Papan Data (12, 7)
+    fill(g, 27, 9, 36, 10, ",")    # ke Buku Registri (36, 9)
+    fill(g, 35, 10, 36, 14, ",")
+    fill(g, 36, 14, 45, 15, ",")   # ke Pompa Rusak (46, 14)
+    fill(g, 24, 21, 34, 22, ",")   # ke Catatan Lapangan (34, 21) & Petani Hulu
+
+    # Pelataran batu reruntuhan riset di utara + relung portal yang tidak terpotong tepi atas
+    fill(g, 14, 3, 26, 8, "S")
+    fill(g, 17, 4, 24, 7, ".")
+    fill(g, 19, 2, 23, 3, "S")
+    g[3][21] = "O"
+    g[6][18] = "N"
     return g
 
 
@@ -273,13 +297,9 @@ def map_candi():
     g = blank("D")
     border(g, "#")
     fill(g, 5, 4, 34, 17, "S")
-    for x in range(8, 33, 5):
-        for y in (6, 15):
-            g[y][x] = "P"
     fill(g, 17, 8, 22, 12, "W")
-    fill(g, 18, 17, 21, H - 1, ",")
-    fill(g, 18, 0, 21, 4, ",")
-    scatter(g, "T", 20, 41, only="D")
+    fill(g, 18, 17, 21, H - 2, ",")
+    fill(g, 18, 1, 21, 4, ",")
     # Titik gerbang tunggal di tengah jalan supaya portal tegak dan terpusat.
     g[2][19] = "O"
     g[5][19] = "N"
@@ -288,39 +308,53 @@ def map_candi():
 
 def map_danau():
     g = blank(".")
-    border(g, "T")
-    fill(g, 0, 1, W - 1, 1, "T")
-    fill(g, 0, H - 2, W - 1, H - 2, "T")
-    fill(g, 1, 1, 24, H - 2, "W")
-    for y in range(1, H - 1):
-        g[y][25] = "D"
-        g[y][26] = "D"
-    fill(g, 20, 9, 28, 10, "=")
-    fill(g, 7, 8, 10, 11, "D")
-    scatter(g, "T", 12, 51, only=".")
-    scatter(g, "R", 10, 52, only=".")
-    fill(g, 36, 9, 38, 11, "O")
-    g[9][27] = "N"
+    for i in range(2):
+        fill(g, i, i, W - 1 - i, i, "T")
+        fill(g, i, H - 1 - i, W - 1 - i, H - 1 - i, "T")
+        fill(g, i, i, i, H - 1 - i, "T")
+        fill(g, W - 1 - i, i, W - 1 - i, H - 1 - i, "T")
+    for y in range(2, H - 2):
+        shore_x = 25 + int(round(1.8 * math.sin(y / 3.8)))
+        fill(g, 2, y, shore_x, y, "W")
+        fill(g, shore_x + 1, y, shore_x + 2, y, "D")
+    fill(g, 10, 11, 17, 17, "D")
+    fill(g, 11, 12, 16, 16, "S")
+    fill(g, 17, 13, 28, 14, "=")
+    fill(g, 29, 13, 55, 15, ",")
+    fill(g, 55, 13, 57, 15, "S")
+    g[14][56] = "O"
+    fill(g, 30, 12, 33, 16, "S")
+    fill(g, 36, 10, 38, 12, ",")
+    fill(g, 33, 5, 41, 9, "S")
+    fill(g, 36, 16, 38, 20, ",")
+    fill(g, 34, 21, 42, 25, "S")
+    fill(g, 29, 21, 33, 22, ",")
+    fill(g, 49, 11, 51, 12, ",")
+    fill(g, 47, 5, 54, 10, "S")
+    fill(g, 47, 16, 49, 17, ",")
+    fill(g, 44, 18, 52, 23, "S")
+    g[7][34] = "N"
     return g
 
 
 def map_source():
     g = blank(".")
     border(g, "#")
-    fill(g, 13, 7, 26, 14, "S")
-    for x in range(0, W):
-        y = 17 + int(2 * math.sin(x / 5.0))
-        fill(g, x, y, x, min(H - 2, y + 1), "L")
-    fill(g, 19, 15, 20, H - 3, ",")
-    fill(g, 19, 2, 20, 6, ",")
-    fill(g, 8, 11, 12, 11, ",")
-    fill(g, 27, 11, 31, 11, ",")
-    scatter(g, "C", 16, 61, only=".")
-    scatter(g, "R", 14, 62, only=".")
-    for (px, py) in [(11, 6), (28, 6), (11, 15), (28, 15)]:
-        g[py][px] = "P"
-    fill(g, 19, 1, 21, 2, "O")
-    g[11][20] = "N"
+    fill(g, 1, 17, 16, 18, "L")
+    fill(g, 23, 17, 38, 18, "L")
+    fill(g, 17, 19, 22, 20, "S")
+    fill(g, 18, 15, 21, 18, "S")
+    fill(g, 13, 6, 26, 14, "S")
+    fill(g, 18, 2, 21, 5, "S")
+    fill(g, 5, 4, 9, 8, "S")
+    fill(g, 10, 6, 12, 7, ",")
+    fill(g, 30, 4, 34, 8, "S")
+    fill(g, 27, 6, 29, 7, ",")
+    fill(g, 5, 11, 9, 15, "S")
+    fill(g, 10, 12, 12, 13, ",")
+    fill(g, 30, 11, 34, 15, "S")
+    fill(g, 27, 12, 29, 13, ",")
+    g[2][19] = "O"
     return g
 
 
@@ -329,7 +363,7 @@ MAPS = [("kota", map_kota), ("hutan", map_hutan), ("pabrik", map_pabrik),
 
 ## Ukuran per-map dalam tile (w, h). Kota Unggul sengaja lebih besar karena
 ## menjadi hub: toko, beberapa NPC, dan area tutorial (Tabel 2.6).
-MAP_SIZE = {"kota": (72, 44), "hutan": (52, 30)}
+MAP_SIZE = {"kota": (72, 44), "hutan": (52, 30), "danau": (60, 30)}
 
 # ------------------------------------------------------------------ dasar
 def cls(ch):
@@ -994,19 +1028,15 @@ def paint_props(img, g, theme, seed):
         # sprite dari <map>.props.json; PNG peta hanya berisi tanah + kolam.
         # Air mancur kota dirender sebagai properti sprite terpisah.
         if theme == "danau":
-            # Tiang dermaga ramping dan seragam agar terlihat tertanam di air,
-            # bukan seperti pagar tebal yang menggantung dari papan.
             wood_d, wood_l = (74, 52, 34), (120, 88, 58)
-            # Tiga tiang ramping berjarak rata, menempel di bawah ujung dermaga.
-            for x in (20, 22, 24):
+            for x in (18, 20, 22, 24, 26):
                 cx = x * T + T // 2
-                top = 11 * T - 3
-                bottom = 11 * T + 30
+                top = 15 * T - 2
+                bottom = 15 * T + 18
                 d.polygon([(cx - 2, top), (cx + 2, top),
                            (cx + 1, bottom), (cx - 1, bottom)], fill=wood_d)
-                d.line((cx - 1, top + 3, cx - 1, bottom - 3), fill=wood_l, width=1)
-                d.rectangle([cx - 3, top - 2, cx + 3, top + 1], fill=wood_d)
-                d.line((cx - 2, top - 1, cx + 2, top - 1), fill=wood_l, width=1)
+                d.line((cx - 1, top + 2, cx - 1, bottom - 2), fill=wood_l, width=1)
+                d.rectangle([cx - 3, top - 1, cx + 3, top + 1], fill=wood_d)
         return
 
     paint_buildings(img, g, theme, seed)
@@ -1122,7 +1152,11 @@ def export(name, fn):
         solid_row = []
         for x, ch in enumerate(row):
             is_solid = ch in "#TBWXLRPC"
-            if name == "kota":
+            if name in ("pabrik", "candi") and ch in ("P", "T", "R", "C"):
+                is_solid = False
+            elif name == "danau" and ch not in ("T", "W", "#"):
+                is_solid = False
+            elif name == "kota":
                 # Kavling B hanya menandai lahan bangunan. Bentuk bangunan
                 # diberi collision sendiri oleh sprite, bukan seluruh kavling.
                 if ch == "B":

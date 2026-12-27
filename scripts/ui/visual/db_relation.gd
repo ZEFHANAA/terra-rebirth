@@ -16,6 +16,10 @@ extends VisualPuzzle
 ## }
 ## Arah garis tidak dinilai (a-b sama dengan b-a).
 
+const TEX_PK := preload("res://assets/ui/hutan/seal_pk.png")
+const TEX_FK := preload("res://assets/ui/hutan/seal_fk.png")
+const TEX_TBL := preload("res://assets/ui/hutan/icon_table.png")
+
 const ROW_H := 34.0
 const HEAD_H := 40.0
 const MINI_H := 24.0
@@ -27,6 +31,7 @@ var links := {}         # kunci "a|b" -> {a,b}
 var _col_rect := {}     # "tabel.kolom" -> Rect2 (koordinat lokal)
 var _col_table := {}    # "tabel.kolom" -> indeks tabel
 var _drag_from := ""
+var _selected_col := "" # mendukung klik kolom A lalu klik kolom B
 var _drag_pos := Vector2.ZERO
 var _hover := ""
 var _verdict := {}      # kunci -> bool (hasil Periksa)
@@ -59,6 +64,8 @@ func setup(data: Dictionary) -> void:
 		expected[_key(a, b)] = {"a": a, "b": b, "card": card}
 	links.clear()
 	_verdict.clear()
+	_selected_col = ""
+	_drag_from = ""
 	done = false
 	_layout()
 	queue_redraw()
@@ -79,12 +86,12 @@ func _layout() -> void:
 	var n := tables.size()
 	if n == 0:
 		return
-	var margin := 28.0
-	var cw := minf(270.0, (size.x - margin * 2.0 - 110.0 * (n - 1)) / n)
+	var margin := 38.0
+	var cw := minf(340.0, (size.x - margin * 2.0 - 120.0 * (n - 1)) / n)
 	var gap := 0.0 if n == 1 else (size.x - margin * 2.0 - cw * n) / (n - 1)
 	if n == 1:
 		margin = (size.x - cw) * 0.5
-	var top := 92.0
+	var top := 88.0
 	for ti in n:
 		var t: Dictionary = tables[ti]
 		var x := margin + ti * (cw + gap)
@@ -153,7 +160,7 @@ func _check() -> void:
 	if done:
 		return
 	if links.is_empty():
-		fail("Belum ada garis. Tarik dari kolom FK ke kolom PK.")
+		flash("Belum ada garis! Klik satu kolom di tabel kiri, lalu klik pasangannya di tabel kanan.", false, 2.4)
 		return
 	_verdict.clear()
 	var ok_n := 0
@@ -199,13 +206,26 @@ func _gui_input(e: InputEvent) -> void:
 					return
 			var c := _col_at(mb.position)
 			if c != "":
+				if _selected_col != "" and _selected_col != c:
+					_add_or_toggle(_selected_col, c)
+					_selected_col = ""
+					_drag_from = ""
+					queue_redraw()
+					accept_event()
+					return
 				_drag_from = c
+				_selected_col = c
 				_drag_pos = mb.position
+				queue_redraw()
 				accept_event()
+			else:
+				_selected_col = ""
+				queue_redraw()
 		elif _drag_from != "":
 			var c2 := _col_at(mb.position)
 			if c2 != "" and c2 != _drag_from:
 				_add_or_toggle(_drag_from, c2)
+				_selected_col = ""
 			_drag_from = ""
 			queue_redraw()
 			accept_event()
@@ -218,20 +238,22 @@ func _gui_input(e: InputEvent) -> void:
 # ---------- gambar ----------
 func _draw() -> void:
 	var off := shake_offset()
-	box(Rect2(Vector2.ZERO, size), wood_dark, wood, 14, 3)
+	box(Rect2(Vector2.ZERO, size), Color("162619"), Color("4c7440"), 14, 3)
 	draw_set_transform(off, 0.0, Vector2.ONE)
-	txt(Vector2(28, 38), "Rancang Relasi Tabel", 24, accent)
-	wrap_txt(Vector2(28, 62), prompt, 16, Color(1, 1, 1, 0.8), size.x - 56)
+	draw_texture_rect(TEX_TBL, Rect2(22, 12, 34, 34), false)
+	txt(Vector2(64, 35), "Jaringan Relasi Tabel (ERD)", 22, accent)
+	wrap_txt(Vector2(64, 58), prompt, 15, Color(0.90, 0.95, 0.86), size.x - 88)
 	# garis di bawah kartu
 	for k in links:
 		_draw_link(k)
 	for ti in tables.size():
 		_draw_card(ti)
-	# garis yang sedang ditarik
-	if _drag_from != "":
-		var ca: Rect2 = _card_rects[_col_table[_drag_from]]
+	# garis yang sedang ditarik atau dipilih dengan klik
+	var active_src := _drag_from if _drag_from != "" else _selected_col
+	if active_src != "" and _col_table.has(active_src):
+		var ca: Rect2 = _card_rects[_col_table[active_src]]
 		var right := _drag_pos.x >= ca.get_center().x
-		var p0 := _anchor(_drag_from, right)
+		var p0 := _anchor(active_src, right)
 		var dir := 1.0 if right else -1.0
 		draw_polyline(_bezier(p0, _drag_pos, dir), accent, 4.0, true)
 		draw_circle(_drag_pos, 6, accent)
@@ -256,16 +278,16 @@ func _draw_card(ti: int) -> void:
 		var c: Dictionary = cols[ci]
 		var key := "%s.%s" % [t["name"], c["n"]]
 		var cr: Rect2 = _col_rect[key]
-		var hot := key == _hover or key == _drag_from
-		var targeted := _drag_from != "" and key == _hover and key != _drag_from
+		var hot := key == _hover or key == _drag_from or key == _selected_col
+		var targeted := (_drag_from != "" or _selected_col != "") and key == _hover and key != _drag_from and key != _selected_col
 		if hot:
 			box(cr, accent.lightened(0.55) if targeted else accent.lightened(0.7), accent, 6, 2)
 		elif c.get("pk", false):
 			box(cr, accent.lightened(0.8), Color(0, 0, 0, 0), 6, 0)
 		if c.get("pk", false):
-			draw_key_icon(cr.position + Vector2(18, cr.size.y * 0.5 - 2), Color("a8761a"))
+			draw_texture_rect(TEX_PK, Rect2(cr.position + Vector2(6, 4), Vector2(26, 26)), false)
 		elif c.get("fk", false):
-			draw_link_icon(cr.position + Vector2(18, cr.size.y * 0.5), Color("2a82a6"))
+			draw_texture_rect(TEX_FK, Rect2(cr.position + Vector2(6, 4), Vector2(26, 26)), false)
 		txt(cr.position + Vector2(40, cr.size.y * 0.5 + 6), String(c["n"]), 17, ink)
 		# pegangan di tepi kiri dan kanan
 		var hc := accent if hot else muted

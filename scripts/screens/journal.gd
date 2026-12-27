@@ -169,21 +169,28 @@ func _fill_right() -> void:
 	var unlocked := Game.map_unlocked(_sel)
 	var cleared := Game.is_map_cleared(_sel)
 
+	_right.add_child(UiKit.spacer(4))
 	var judul := UiKit.title(str(m.get("name", "")).to_upper(), 15, UiKit.GOLD)
 	# Font pixel menggambar lebih rendah dari tinggi baris yang dilaporkan, jadi
 	# judul diberi ruang ekstra agar tidak terpotong baris berikutnya.
 	judul.custom_minimum_size = Vector2(0, 26)
 	_right.add_child(judul)
+
+	var chap := Content.chapter_of(_sel)
+	if not chap.is_empty():
+		_right.add_child(UiKit.kicker("%s  —  %s" % [str(chap.get("kicker", "")), str(chap.get("subtitle", ""))], UiKit.ACCENT, 10))
+		_right.add_child(UiKit.label(str(chap.get("summary", "")), 13, UiKit.TEXT, 700))
+
 	var total := Game.map_total(_sel)
 	var sub := ("%s  ·  %d/%d tantangan  ·  nyawa %d/%d" % [
 		str(m.get("material", "")), Game.map_done(_sel), total,
 		Game.lives_left(_sel), Content.LIVES_PER_MAP]) if total > 0 else ("%s  ·  Wilayah hub" % str(m.get("material", "")))
 	_right.add_child(UiKit.label(sub, 12, UiKit.MUTED))
 	if total == 0:
-		_right.add_child(UiKit.label("Wilayah hub tanpa tantangan atau badge. Gerbang menuju wilayah berikutnya selalu terbuka.", 12, UiKit.ACCENT, 700))
+		_right.add_child(UiKit.label("Pos komando utama. Bicaralah kembali dengan Kepala Desa dan Peneliti Lingkungan setiap mendapat badge baru untuk memperbarui arah penyelidikan.", 12, UiKit.ACCENT, 700))
 	elif cleared:
-		_right.add_child(UiKit.label("Wilayah ini sudah selesai — badge %s sudah dikantongi." %
-			str(m.get("badge_name", "")), 12, UiKit.ACCENT, 700))
+		var badge_note := (" — badge %s sudah dikantongi." % str(m.get("badge_name", ""))) if str(m.get("badge_name", "")) != "" else "."
+		_right.add_child(UiKit.label("Bab wilayah ini sudah tuntas%s" % badge_note, 12, UiKit.ACCENT, 700))
 	elif not unlocked:
 		_right.add_child(UiKit.label("Belum terbuka: %s." % Game.unlock_hint(_sel), 12, UiKit.DANGER, 700))
 	_right.add_child(UiKit.rule())
@@ -191,6 +198,25 @@ func _fill_right() -> void:
 	var challenges: Array = m.get("challenges", [])
 	for i in range(challenges.size()):
 		_right.add_child(_row(challenges[i], i + 1))
+
+	if not challenges.is_empty():
+		_right.add_child(UiKit.spacer(6))
+		_right.add_child(UiKit.kicker("LOG TEMUAN PENYELIDIKAN", UiKit.GOLD, 10))
+		for i in range(challenges.size()):
+			var cid_c := str((challenges[i] as Dictionary).get("id", ""))
+			var clue_txt := Content.clue_of(cid_c)
+			if clue_txt == "":
+				continue
+			if Game.done.has(cid_c):
+				_right.add_child(UiKit.label("◆ Temuan %d: %s" % [i + 1, clue_txt], 12, Color("cbead8"), 700))
+			else:
+				_right.add_child(UiKit.label("◇ Temuan %d: [Terkunci — selesaikan misi %02d untuk membuka jejak ini]" % [i + 1, i + 1], 12, UiKit.MUTED, 700))
+		if cleared:
+			var outro_lines := Content.outro_of(_sel)
+			if not outro_lines.is_empty():
+				_right.add_child(UiKit.spacer(4))
+				_right.add_child(UiKit.kicker("KESIMPULAN BAB", UiKit.ACCENT, 10))
+				_right.add_child(UiKit.label(" ".join(PackedStringArray(outro_lines)), 12, UiKit.GOLD, 700))
 
 ## Satu baris tantangan: status, judul, pemicu, dan tombol Tandai.
 func _row(ch: Dictionary, no: int) -> Control:

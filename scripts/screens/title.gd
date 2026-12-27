@@ -8,6 +8,11 @@ signal open_research
 signal open_settings
 
 var start_btn: Button
+var continue_btn: Button
+var _badge_icons: Array[TextureRect] = []
+var _dev_badge: Label
+var _hero_sprite: AnimatedSprite2D
+var _hero_walk_time := 0.0
 
 const VERSION_TAG := "v0.7"
 
@@ -94,6 +99,7 @@ func _ready() -> void:
 	box.add_child(b1)
 
 	var b2 := UiKit.button("Lanjutkan", 18)
+	continue_btn = b2
 	b2.custom_minimum_size = Vector2(340, 48)
 	b2.disabled = not Game.has_save()
 	b2.pressed.connect(func(): continue_game.emit())
@@ -156,21 +162,16 @@ func _ready() -> void:
 	shadow.offset_bottom = 158
 	add_child(shadow)
 
-	var hero_sheet: Texture2D = load("res://assets/sprites/player_hero_v2_spritesheet.png")
-	var hero_tex := AtlasTexture.new()
-	hero_tex.atlas = hero_sheet
-	hero_tex.region = Rect2(0, 0, 32, 32)
-	var hero := TextureRect.new()
-	hero.texture = hero_tex
-	hero.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	hero.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	hero.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	hero.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	hero.offset_left = 205
-	hero.offset_right = 555
-	hero.offset_top = -158
-	hero.offset_bottom = 138
-	add_child(hero)
+	# Versi 5x menjaga detail karakter saat ditampilkan besar di layar judul.
+	_hero_sprite = AnimatedSprite2D.new()
+	_hero_sprite.sprite_frames = _build_title_hero_frames()
+	_hero_sprite.animation = "walk_down"
+	_hero_sprite.speed_scale = 0.8
+	_hero_sprite.scale = Vector2(2.0, 2.0)
+	_hero_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_hero_sprite.position = get_viewport_rect().size * 0.5 + Vector2(380, -10)
+	add_child(_hero_sprite)
+	_hero_sprite.play()
 
 	# ------------------------------------------------------------- deretan badge
 	var brow := UiKit.hbox(12)
@@ -189,6 +190,7 @@ func _ready() -> void:
 		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		ic.modulate = Color(1, 1, 1, 0.45)
 		brow.add_child(ic)
+		_badge_icons.append(ic)
 
 	# ------------------------------------------------------------- kaki layar
 	# Identitas kelompok dan daftar tombol tidak lagi ditulis di judul: judul
@@ -198,3 +200,54 @@ func _ready() -> void:
 	foot.offset_left = 104
 	foot.offset_top = -44
 	add_child(foot)
+
+	_dev_badge = UiKit.label("MODE DEVELOPER AKTIF", 13, UiKit.GOLD)
+	_dev_badge.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	_dev_badge.offset_left = -270
+	_dev_badge.offset_top = 22
+	_dev_badge.offset_right = -24
+	_dev_badge.offset_bottom = 48
+	_dev_badge.visible = Game.developer_mode
+	add_child(_dev_badge)
+
+func _input(event: InputEvent) -> void:
+	if not (event is InputEventKey) or not event.pressed or event.echo:
+		return
+	if event.keycode == KEY_D and event.ctrl_pressed and event.shift_pressed:
+		Game.enable_developer_mode()
+		if _dev_badge != null:
+			_dev_badge.visible = true
+		get_viewport().set_input_as_handled()
+
+func _process(delta: float) -> void:
+	if _hero_sprite == null:
+		return
+	_hero_walk_time += delta
+	# Langkah kecil membuat karakter tampak berjalan santai di tempat.
+	_hero_sprite.position.x = get_viewport_rect().size.x * 0.5 + 380.0 + sin(_hero_walk_time * 1.5) * 9.0
+
+func _build_title_hero_frames() -> SpriteFrames:
+	var frames := SpriteFrames.new()
+	frames.remove_animation("default")
+	var sheet: Texture2D = load("res://assets/sprites/player_hero_v2_hd_spritesheet.png")
+	for row in range(4):
+		var direction_name: String = ["down", "left", "right", "up"][row]
+		var animation := "walk_%s" % direction_name
+		frames.add_animation(animation)
+		frames.set_animation_speed(animation, 7.0)
+		frames.set_animation_loop(animation, true)
+		for col in range(3):
+			var frame := AtlasTexture.new()
+			frame.atlas = sheet
+			frame.region = Rect2(col * 160, row * 160, 160, 160)
+			frames.add_frame(animation, frame)
+	return frames
+
+func refresh() -> void:
+	if _dev_badge != null:
+		_dev_badge.visible = Game.developer_mode
+	if continue_btn != null:
+		continue_btn.disabled = not Game.has_save()
+	var ids := ["nature", "core", "cipher", "aqua"]
+	for i in range(mini(_badge_icons.size(), ids.size())):
+		_badge_icons[i].modulate = Color(1, 1, 1, 1.0) if Game.has_badge(ids[i]) else Color(1, 1, 1, 0.40)

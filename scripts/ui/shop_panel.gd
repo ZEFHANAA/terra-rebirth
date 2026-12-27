@@ -68,14 +68,14 @@ func _ready() -> void:
 
 func open() -> void:
 	visible = true
-	_note.text = "Uang diperoleh dari setiap puzzle di Hutan, Pabrik, Candi, dan Danau — 10 uang per puzzle, sekali saja."
+	_note.text = "Uang diperoleh dari setiap puzzle di Hutan, Pabrik, Candi, dan Danau — %d uang per puzzle, sekali saja." % Content.COINS_PER_CHALLENGE
 	_note.add_theme_color_override("font_color", UiKit.MUTED)
 	refresh()
 
 func refresh() -> void:
 	if _list == null:
 		return
-	_coins.text = "Uang: ∞" if Game.TESTING_UNLIMITED_MONEY else "Uang: %d" % Game.coins
+	_coins.text = "Uang: %d" % Game.coins
 	for c in _list.get_children():
 		c.queue_free()
 	_list.add_child(UiKit.label("KOMPONEN PERANGKAT PEMANTAU AIR — WAJIB UNTUK MAP 5", 11, UiKit.MUTED, WIDTH - 70))
@@ -134,7 +134,7 @@ func _buy(item_id: String) -> void:
 	else:
 		Game.sfx("sfx_err")
 		if Game.coins < int(it["price"]):
-			_note.text = "Uang belum cukup. Setiap puzzle di Hutan, Pabrik, Candi, dan Danau memberi 10 uang."
+			_note.text = "Uang belum cukup. Setiap puzzle di Hutan, Pabrik, Candi, dan Danau memberi %d uang." % Content.COINS_PER_CHALLENGE
 		else:
 			_note.text = "Uangmu disisakan untuk komponen perangkat. Beli komponen yang belum dimiliki lebih dahulu."
 		_note.add_theme_color_override("font_color", UiKit.DANGER)

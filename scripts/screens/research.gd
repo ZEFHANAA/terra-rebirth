@@ -203,7 +203,7 @@ func refresh() -> void:
 	_isi_ringkasan(recs)
 	_info.text = "%d peserta tercatat  ·  berkas: %s  ·  instrumen: post-test %d soal, SUS %d butir, batas tuntas %d" % [
 		recs.size(), Game.record_path.get_file(),
-		Game.posttest_items().size(), Content.SUS_ITEMS.size(), Content.PASSING_SCORE]
+		Content.MATERI.size() * Content.POSTTEST_PER_MATERI, Content.SUS_ITEMS.size(), Content.PASSING_SCORE]
 	for c in _grid.get_children():
 		c.queue_free()
 	if recs.is_empty():

@@ -165,37 +165,95 @@ def build(name, g):
                           "h": float(height)})
 
     elif name == "hutan":
-        # Area sekitar titik interaksi dijaga lapang agar NPC dan quest
-        # tersebar serta mudah ditemukan pemain.
-        reserved = [(18, 6), (14, 13), (42, 22), (12, 7), (36, 9),
-                    (34, 21), (28, 27), (46, 14), (18, 18), (22, 2)]
-        items = [it for it in items if not any(
-            abs(it["x"] / T - (x + .5)) < 2.2 and abs(it["y"] / T - (y + 1)) < 2.2
-            for x, y in reserved)]
-        for (x, y, w, h) in rects(g, "R"):
-            put(items, "rubble", x, y, 50, rnd)
-        # batang pohon tumbang: pakai pillar_broken sebagai kayu rebah
-        for (x, y) in [(20, 6), (30, 16), (12, 17)]:
-            if open_cell(g, x, y) and not any(abs(x - sx) <= 2 and abs(y - sy) <= 2 for sx, sy in reserved):
-                put(items, "pillar_broken", x, y, 60, rnd)
-        # Variasi flora dan perlengkapan hutan dari spritesheet 16 px.
-        atlas_props = [
-            ("semak", (0, 0, 16, 16), 48), ("semak_beri", (32, 0, 16, 16), 48),
-            ("pakis", (64, 0, 16, 16), 48), ("bunga", (128, 0, 16, 16), 48),
-            ("batu", (64, 16, 16, 16), 42), ("batu_besar", (96, 16, 32, 16), 42),
-            ("rumput", (128, 16, 16, 16), 44), ("papan_petunjuk", (160, 16, 32, 16), 48),
-            ("pagar", (32, 32, 32, 16), 48), ("bangku", (128, 32, 32, 16), 48),
-            ("buku", (160, 32, 32, 16), 48), ("peti", (0, 48, 32, 16), 48),
-            ("api_unggun", (32, 48, 32, 16), 48),
+        # Bersihkan pohon tepi yang terlalu rapat atau dekat titik interaksi,
+        # sehingga tidak pernah ada dua pohon/prop yang saling menumpuk.
+        reserved = [
+            (18, 6), (14, 13), (42, 22),   # 3 NPC
+            (12, 7), (36, 9), (34, 21), (46, 14),  # 4 Objek Quest
+            (18, 18), (21, 3),             # Spawn & Portal
         ]
-        decor_spots = [(5, 7), (9, 15), (25, 5), (31, 7), (48, 8),
-                       (6, 21), (25, 23), (33, 14), (48, 25), (16, 25),
-                       (39, 5), (8, 25), (34, 26)]
-        for idx, ((label, region, height), (x, y)) in enumerate(zip(atlas_props, decor_spots)):
-            if open_cell(g, x, y) and not any(abs(x - sx) <= 2 and abs(y - sy) <= 2 for sx, sy in reserved):
-                items.append({"t": "atlas", "n": label, "region": list(region),
-                              "x": x * T + T * .5, "y": (y + 1) * T,
-                              "h": float(height)})
+        filtered = []
+        for it in items:
+            tx, ty = it["x"] / T, it["y"] / T
+            if any(abs(tx - (rx + 0.5)) < 2.6 and abs(ty - (ry + 1.0)) < 2.6 for rx, ry in reserved):
+                continue
+            # Jaga jarak minimal 136 px antar pohon tepi agar kanopi tidak bertumpuk
+            if any(abs(it["x"] - ex["x"]) < 136 and abs(it["y"] - ex["y"]) < 112 for ex in filtered):
+                continue
+            filtered.append(it)
+        items = filtered
+
+        def spot_clear(px, py, min_tree_dist=142, min_prop_dist=88):
+            tx, ty = int(px // T), int((py - 4) // T)
+            if not (2 <= tx < m.W - 2 and 2 <= ty < m.H - 2):
+                return False
+            if g[ty][tx] != ".":
+                return False
+            # Jangan menempel sungai/jalan setapak/pelataran
+            for dy in (-1, 0, 1):
+                for dx in (-1, 0, 1):
+                    nx, ny = tx + dx, ty + dy
+                    if 0 <= nx < m.W and 0 <= ny < m.H and g[ny][nx] in "W=SO":
+                        return False
+            if any(abs(px / T - (rx + 0.5)) < 2.8 and abs(py / T - (ry + 1.0)) < 2.8 for rx, ry in reserved):
+                return False
+            for ex in items:
+                d_lim = min_tree_dist if ex.get("n") == "tree_big" else min_prop_dist
+                if abs(px - ex["x"]) < d_lim and abs(py - ex["y"]) < d_lim * 0.82:
+                    return False
+            return True
+
+        # Sebar pohon hutan interior di hamparan rumput dengan jarak lega (tidak menumpuk)
+        interior_tree_candidates = [
+            (4, 5), (4, 11), (4, 20), (4, 25),
+            (13, 21), (13, 25), (25, 13),
+            (29, 5), (33, 5), (41, 5), (47, 6),
+            (30, 13), (31, 18), (39, 12), (41, 18),
+            (27, 25), (33, 26), (39, 26), (47, 20), (47, 25),
+        ]
+        for tx, ty in interior_tree_candidates:
+            px = round(tx * T + T * 0.5 + (rnd.random() - 0.5) * 10, 1)
+            py = round((ty + 1) * T, 1)
+            if spot_clear(px, py, min_tree_dist=148, min_prop_dist=96):
+                hh = round(148 + rnd.random() * 34, 1)
+                it = {"t": "tree", "n": "tree_big", "x": px, "y": py, "h": hh}
+                if rnd.random() < 0.4:
+                    it["f"] = True
+                items.append(it)
+
+        # Dekorasi flora & batu dari hutan_spritesheet_32.png (192x128 -> grid 32x32 UTUH!)
+        atlas_decor = [
+            ("semak", [0, 0, 32, 32], 52, 5, 8),
+            ("semak_beri", [32, 0, 32, 32], 52, 15, 23),
+            ("pakis", [64, 0, 32, 32], 50, 28, 7),
+            ("bunga", [96, 0, 32, 32], 48, 24, 17),
+            ("jamur_merah", [128, 0, 32, 32], 46, 28, 19),
+            ("jamur_biru", [160, 0, 32, 32], 50, 44, 9),
+            ("tunggul", [0, 32, 32, 32], 48, 12, 19),
+            ("kayu_rebah", [32, 32, 32, 32], 52, 38, 17),
+            ("batu", [64, 32, 32, 32], 46, 6, 18),
+            ("batu_besar", [96, 32, 32, 32], 56, 44, 25),
+            ("rumput", [128, 32, 32, 32], 44, 16, 26),
+            ("lentera", [0, 64, 32, 32], 62, 15, 8),
+            ("lentera", [0, 64, 32, 32], 62, 25, 8),
+            ("prasasti", [64, 64, 32, 32], 60, 31, 4),
+            ("kristal", [96, 64, 32, 32], 58, 5, 14),
+            ("bangku", [128, 64, 32, 32], 54, 22, 25),
+            ("api_unggun", [32, 96, 32, 32], 56, 40, 23),
+        ]
+        for label, region, height, tx, ty in atlas_decor:
+            px = tx * T + T * 0.5
+            py = (ty + 1) * T
+            # Lentera di tepi pelataran batu diizinkan dekat batu S
+            allow_near_stone = label == "lentera"
+            if allow_near_stone or spot_clear(px, py, min_tree_dist=104, min_prop_dist=72):
+                items.append({
+                    "t": "atlas", "n": label,
+                    "sheet": "hutan_spritesheet_32.png",
+                    "region": list(region),
+                    "x": float(px), "y": float(py),
+                    "h": float(height),
+                })
 
     elif name == "pabrik":
         pool = ["machine", "conveyor", "pipe", "tank", "crates", "crate", "chimney"]
@@ -270,18 +328,15 @@ def build(name, g):
                           "h": float(height)})
 
     elif name == "source":
-        for y in range(m.H):
-            for x in range(m.W):
-                if near_special(g, x, y):
-                    continue
-                if g[y][x] == "C":
-                    put(items, "core" if rnd.random() < 0.5 else "pylon", x, y, 130, rnd)
-                elif g[y][x] == "S" and rnd.random() < 0.10:
-                    put(items, rnd.choice(["pylon", "terminal"]), x, y, 110, rnd)
-                elif g[y][x] == "P":
-                    put(items, "pylon", x, y, 128, rnd)
-                elif g[y][x] == "#" and rnd.random() < 0.30:
-                    put(items, "server" if rnd.random() < 0.5 else "terminal", x, y, 88, rnd)
+        items = []
+        for sx in (3, 5, 11, 13):
+            put(items, "server", sx, 2, 92, rnd, flip=False)
+        for sx in (26, 28, 34, 36):
+            put(items, "server", sx, 2, 92, rnd, flip=True)
+        for (cx, cy, fl) in [(16, 3, False), (23, 3, True), (2, 9, False), (37, 9, True)]:
+            put(items, "core", cx, cy, 128, rnd, flip=fl)
+        for (px, py, fl) in [(12, 5, False), (27, 5, True), (12, 14, False), (27, 14, True), (16, 16, False), (23, 16, True)]:
+            put(items, "pylon", px, py, 124, rnd, flip=fl)
 
     # area gerbang jangan ditutup properti (pohon/semak/batu)
     gates = [(x, y) for y in range(m.H) for x in range(m.W) if g[y][x] == "O"]

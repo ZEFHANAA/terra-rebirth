@@ -6,6 +6,8 @@ signal solved(challenge_id: String)
 signal closed
 
 const WIDTH := 960
+const CLEAN_VISUAL_TYPES := ["db_key", "relation", "db_rescue", "db_valve", "os_state", "os_memory", "os_deadlock", "os_conveyor", "cr_rune", "cr_totem", "cr_vault", "cr_hash", "iot_bench", "iot_calib", "iot_edge", "iot_mqtt", "iot_dash", "src_sql", "src_os", "src_crypto", "src_nexus"]
+const VISUAL_TYPES := ["wire", "wheel", "relation", "scheduler", "db_key", "db_rescue", "db_valve", "os_state", "os_memory", "os_deadlock", "os_conveyor", "cr_rune", "cr_totem", "cr_vault", "cr_hash", "iot_bench", "iot_calib", "iot_edge", "iot_mqtt", "iot_dash", "src_sql", "src_os", "src_crypto", "src_nexus"]
 
 var _c: Dictionary = {}
 var _index := 0
@@ -166,7 +168,7 @@ func open(challenge: Dictionary, index: int, total: int) -> void:
 	# candi seperti batu, danau seperti kayu apung, The Source seperti obsidian.
 	UiKit.set_theme(Game.current_map)
 	_apply_theme()
-	_c = challenge
+	_c = challenge.duplicate(true)
 	_index = index
 	_total = total
 	_done = false
@@ -202,9 +204,13 @@ func open(challenge: Dictionary, index: int, total: int) -> void:
 	var mn := str(Content.map_by_id(Game.current_map).get("name", "")).to_upper()
 	if mn != "" and _map_chip.get_child_count() > 0:
 		(_map_chip.get_child(0) as Label).text = mn
+	var cur_type := str(_c.get("type", ""))
+	var is_clean_visual := CLEAN_VISUAL_TYPES.has(cur_type)
 	_title.text = str(_c.get("title", "Tantangan")).to_upper()
+	_title.visible = not is_clean_visual
 	_prompt.text = str(_c.get("prompt", ""))
-	_paper.visible = not ["wire", "wheel", "relation", "scheduler"].has(str(_c.get("type", "")))
+	_paper.visible = not VISUAL_TYPES.has(cur_type)
+	_body_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED if is_clean_visual else ScrollContainer.SCROLL_MODE_AUTO
 
 	if _lesson_done:
 		_build_active_challenge()
@@ -234,7 +240,17 @@ func _apply_theme() -> void:
 			chip_lbl.add_theme_color_override("font_color", UiKit.theme_accent())
 
 func _build_active_challenge() -> void:
-	if _c.has("bank_materi"):
+	if _c.has("pool_id"):
+		var v := Game.hutan_variant(str(_c["pool_id"]))
+		if not v.is_empty():
+			_c["variant_id"] = str(v.get("id", ""))
+			_c["title"] = str(v.get("title", _c.get("title", "")))
+			_c["prompt"] = str(v.get("prompt", _c.get("prompt", "")))
+			_c["explain"] = str(v.get("explain", _c.get("explain", "")))
+			_c["data"] = v.get("data", v)
+			_title.text = str(_c["title"]).to_upper()
+			_prompt.text = str(_c["prompt"])
+	if _c.has("bank_materi") and not _c.has("puzzle_bank"):
 		var q := Game.bank_question(str(_c.get("id", "")), str(_c["bank_materi"]))
 		if q.is_empty():
 			_show_feedback("Bank soal belum tersedia untuk materi ini.", UiKit.DANGER)
@@ -265,7 +281,7 @@ func _build_active_challenge() -> void:
 		else:
 			_c["type"] = "order"
 			_c["items"] = pz.get("steps", [])
-	if _c.has("table") and not ["wire", "wheel", "relation", "scheduler"].has(str(_c.get("type", ""))):
+	if _c.has("table") and not VISUAL_TYPES.has(str(_c.get("type", ""))):
 		_body.add_child(_make_table(_c["table"]))
 
 	match str(_c.get("type", "mcq")):
@@ -289,13 +305,54 @@ func _build_active_challenge() -> void:
 			_build_visual(DBRelationPuzzle.new())
 		"scheduler":
 			_build_visual(OSSchedulerPuzzle.new())
+		"db_key":
+			_build_visual(DBKeyStampPuzzle.new())
+		"db_rescue":
+			_build_visual(DBDataRescuePuzzle.new())
+		"db_valve":
+			_build_visual(DBValveFilterPuzzle.new())
+		"os_state":
+			_build_visual(OSStateSwitchPuzzle.new())
+		"os_memory":
+			_build_visual(OSMemoryFitPuzzle.new())
+		"os_deadlock":
+			_build_visual(OSDeadlockPuzzle.new())
+		"os_conveyor":
+			_build_visual(OSConveyorPuzzle.new())
+		"cr_rune":
+			_build_visual(CryptoRuneTabletPuzzle.new())
+		"cr_totem":
+			_build_visual(CryptoVigenereTotemPuzzle.new())
+		"cr_vault":
+			_build_visual(CryptoKeyVaultPuzzle.new())
+		"cr_hash":
+			_build_visual(CryptoHashWellPuzzle.new())
+		"iot_bench":
+			_build_visual(IoTWorkbenchPuzzle.new())
+		"iot_calib":
+			_build_visual(IoTCalibrationADCPuzzle.new())
+		"iot_edge":
+			_build_visual(IoTEdgeActuatorPuzzle.new())
+		"iot_mqtt":
+			_build_visual(IoTMqttRouterPuzzle.new())
+		"iot_dash":
+			_build_visual(IoTDashboardTelemetryPuzzle.new())
+		"src_sql":
+			_build_visual(SourceSqlConsolePuzzle.new())
+		"src_os":
+			_build_visual(SourceOsCorePuzzle.new())
+		"src_crypto":
+			_build_visual(SourceCryptoAltarPuzzle.new())
+		"src_nexus":
+			_build_visual(SourceNexusGatePuzzle.new())
 
 func _build_visual(puzzle: VisualPuzzle) -> void:
 	_visual_puzzle = puzzle
+	puzzle.font = UiKit.body_font()
 	puzzle.apply_theme(Game.current_map)
 	var height := 430.0
-	if puzzle is DBRelationPuzzle:
-		height = 560.0
+	if CLEAN_VISUAL_TYPES.has(str(_c.get("type", ""))):
+		height = 504.0
 	elif puzzle is OSSchedulerPuzzle:
 		height = 680.0
 	puzzle.custom_minimum_size = Vector2(WIDTH - 64, height)
@@ -308,6 +365,13 @@ func _build_visual(puzzle: VisualPuzzle) -> void:
 
 func _on_visual_solved() -> void:
 	if _done or _failed:
+		return
+	if bool(_c.get("auto_close", false)):
+		_done = true
+		Game.sfx("sfx_ok")
+		UiKit.set_theme("")
+		visible = false
+		solved.emit(str(_c.get("id", "")))
 		return
 	_win()
 
@@ -903,6 +967,153 @@ func _hint_text() -> String:
 				return ""
 			var word := str(accept[0])
 			return "Petunjuk: isian yang tepat berawalan '%s' dan panjangnya %d huruf." % [word.substr(0, 1).to_upper(), word.replace(" ", "").length()]
+		"build":
+			var parts: Array = _c.get("parts", [])
+			if parts.is_empty():
+				return ""
+			var p0: Dictionary = parts[0]
+			return "Petunjuk: bagian '%s' diisi dengan '%s'." % [str(p0.get("pre", "")), str(p0.get("answer", ""))]
+		"order":
+			var items: Array = _c.get("items", [])
+			if items.is_empty():
+				return ""
+			return "Petunjuk: langkah pertama adalah '%s'." % str(items[0])
+		"wheel":
+			return _hint_wheel()
+		"relation":
+			return _hint_relation()
+		"scheduler":
+			return _hint_scheduler()
+		"db_key":
+			var d_k: Dictionary = _c.get("data", {})
+			var pk := str(d_k.get("pk", ""))
+			if pk == "":
+				return ""
+			return "Petunjuk: Kunci Utama (PK) berada pada kolom '%s' karena nilainya selalu unik." % pk
+		"db_rescue":
+			var d_r: Dictionary = _c.get("data", {})
+			var bads: Array = d_r.get("bad_cells", [])
+			if bads.is_empty():
+				return ""
+			var b0: Dictionary = bads[0]
+			return "Petunjuk: salah satu anomali ada di baris ke-%d (%s)." % [int(b0.get("r", 0)) + 1, str(b0.get("tag", ""))]
+		"db_valve":
+			var d_v: Dictionary = _c.get("data", {})
+			var a1 := str(d_v.get("ans_1", ""))
+			var a2 := str(d_v.get("ans_2", ""))
+			if a1 == "" and a2 == "":
+				return ""
+			return "Petunjuk: atur Katup 1 ke '%s' dan Katup 2 ke '%s'." % [a1, a2]
+		"os_state":
+			var ds: Dictionary = _c.get("data", {})
+			var ans_s := str(ds.get("answer", ""))
+			return ("Petunjuk: pindahkan robot ke ruang '%s'." % ans_s) if ans_s != "" else ""
+		"os_memory":
+			var dm: Dictionary = _c.get("data", {})
+			var sls: Array = dm.get("slots", [])
+			var ai := int(dm.get("answer", -1))
+			if ai >= 0 and ai < sls.size():
+				return "Petunjuk: slot yang tepat adalah %s (%d MB)." % [str((sls[ai] as Dictionary).get("label", "")), int((sls[ai] as Dictionary).get("mb", 0))]
+			return ""
+		"os_deadlock":
+			var dd: Dictionary = _c.get("data", {})
+			var rbs: Array = dd.get("robots", [])
+			var di := int(dd.get("answer", -1))
+			if di >= 0 and di < rbs.size():
+				return "Petunjuk: pilih %s karena terlibat macet dan progresnya paling kecil." % str((rbs[di] as Dictionary).get("name", ""))
+			return ""
+		"os_conveyor":
+			var dc: Dictionary = _c.get("data", {})
+			var ord: Array = dc.get("order", [])
+			if not ord.is_empty():
+				return "Petunjuk: peti pertama yang masuk Giliran ke-1 adalah kode '%s'." % str(ord[0])
+			return ""
+		"cr_rune":
+			var dr: Dictionary = _c.get("data", {})
+			var aw := str(dr.get("answer", ""))
+			return ("Petunjuk: 4 bit kiri (nibble atas) hasil XOR-nya adalah '%s'." % aw.substr(0, 4)) if aw.length() == 8 else ""
+		"cr_totem":
+			var dt: Dictionary = _c.get("data", {})
+			var tw := str(dt.get("answer", ""))
+			return ("Petunjuk: Roda 1 menghasilkan huruf '%s' dan Roda 2 menghasilkan '%s'." % [tw.substr(0, 1), tw.substr(1, 1)]) if tw.length() >= 2 else ""
+		"cr_vault":
+			var dv: Dictionary = _c.get("data", {})
+			var k1 := str(dv.get("ans_1", ""))
+			for ky in dv.get("keys", []):
+				if str((ky as Dictionary).get("id", "")) == k1:
+					return "Petunjuk: TAHAP 1 diisi dengan '%s'." % str((ky as Dictionary).get("name", ""))
+			return ""
+		"cr_hash":
+			var dh: Dictionary = _c.get("data", {})
+			var pks: Array = dh.get("packets", [])
+			var hi := int(dh.get("answer", -1))
+			if hi >= 0 and hi < pks.size():
+				return "Petunjuk: pilih %s karena menggunakan %s yang memenuhi kedua syarat." % [
+					str((pks[hi] as Dictionary).get("name", "")),
+					str((pks[hi] as Dictionary).get("algo", ""))
+				]
+			return ""
+		"iot_bench":
+			var dib: Dictionary = _c.get("data", {})
+			var sls: Array = dib.get("slots", [])
+			if not sls.is_empty():
+				var s0 := sls[0] as Dictionary
+				return "Petunjuk: %s diisi dengan komponen '%s'." % [str(s0.get("tag", "BAGIAN 1")), Game.component_name(str(s0.get("ans", "")))]
+			return ""
+		"iot_calib":
+			var dic: Dictionary = _c.get("data", {})
+			return "Petunjuk: setel Offset Kalibrasi ke %+.1f %s agar pembacaan sama dengan acuan." % [
+				float(dic.get("ans_offset", 0.0)), str(dic.get("unit", ""))
+			]
+		"iot_edge":
+			var die: Dictionary = _c.get("data", {})
+			var lo: Array = die.get("loc_opts", [])
+			var li := int(die.get("ans_loc", -1))
+			if li >= 0 and li < lo.size():
+				return "Petunjuk: pada Kolom 1 pilih '%s', dan pastikan aturan ambang memakai Histeresis." % str(lo[li])
+			return ""
+		"iot_mqtt":
+			var dimq: Dictionary = _c.get("data", {})
+			var c3: Array = dimq.get("col3_opts", [])
+			var a3 := int(dimq.get("ans_3", -1))
+			if a3 >= 0 and a3 < c3.size():
+				return "Petunjuk: pilihan Tahap 3 yang valid adalah '%s'." % str(c3[a3])
+			return ""
+		"iot_dash":
+			var did: Dictionary = _c.get("data", {})
+			var pts: Array = did.get("points", [])
+			var pi := int(did.get("ans_point", -1))
+			if pi >= 0 and pi < pts.size():
+				return "Petunjuk: klik titik waktu '%s' pada grafik Time-Series di atas." % str((pts[pi] as Dictionary).get("t", ""))
+			return ""
+		"src_sql":
+			var dsq: Dictionary = _c.get("data", {})
+			var s1o: Array = dsq.get("s1_opts", [])
+			var a1i := int(dsq.get("ans_1", -1))
+			var s3o: Array = dsq.get("s3_opts", [])
+			var a3i := int(dsq.get("ans_3", -1))
+			if a1i >= 0 and a1i < s1o.size() and a3i >= 0 and a3i < s3o.size():
+				return "Petunjuk: awali query dengan '%s' dan akhiri dengan '%s'." % [str(s1o[a1i]), str(s3o[a3i])]
+			return ""
+		"src_os":
+			var dso: Dictionary = _c.get("data", {})
+			var tgs: Array = dso.get("targets", [])
+			var ati := int(dso.get("ans_target", -1))
+			if ati >= 0 and ati < tgs.size():
+				return "Petunjuk: objek sasaran di panel kiri adalah '%s'." % str((tgs[ati] as Dictionary).get("name", ""))
+			return ""
+		"src_crypto":
+			var dsc: Dictionary = _c.get("data", {})
+			return "Petunjuk: setel angka '%s' menjadi %d." % [
+				str(dsc.get("dial_label", "KUNCI")), int(dsc.get("ans_val", 0))
+			]
+		"src_nexus":
+			var dsn: Dictionary = _c.get("data", {})
+			var nds: Array = dsn.get("nodes", [])
+			var ani := int(dsn.get("ans_node", -1))
+			if ani >= 0 and ani < nds.size():
+				return "Petunjuk: titik masalah berada pada simpul '%s'." % str((nds[ani] as Dictionary).get("stage", ""))
+			return ""
 	var opts: Array = _c.get("options", [])
 	var key := int(_c.get("answer", -1))
 	if key >= 0 and key < opts.size():

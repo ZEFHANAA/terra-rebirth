@@ -66,18 +66,18 @@ func _ready() -> void:
 func refresh() -> void:
 	if _stats == null:
 		return
-	# Teks ending mengikuti keputusan pemain di The Source.
+	# Teks ending mengikuti keputusan pemain atas Protokol REBIRTH di The Source.
 	if Game.ending_choice == "seal":
-		_title.text = "SUMBER DISEGEL"
+		_title.text = "INTI REBIRTH DISEGEL"
 		_title.add_theme_color_override("font_color", UiKit.GOLD)
-		_sub.text = "Kamu memutus aliran data dan menyegel sumber. Kerusakan berhenti, tetapi danau tidak lagi terpantau: tidak ada data yang mengalir untuk memastikan airnya benar-benar pulih."
+		_sub.text = "Kamu memutus jalur kendali otomatis dan menyegel The Source selamanya. Insiden Tengah Malam takkan pernah terulang secara otomatis, namun warga Kota Unggul kini harus menjaga dan memantau kesehatan air Danau Citra secara mandiri setiap hari."
 	elif Game.ending_choice == "flow":
-		_title.text = "TERRA PULIH"
+		_title.text = "FAJAR BARU TERRA"
 		_title.add_theme_color_override("font_color", UiKit.ACCENT)
-		_sub.text = "Kamu menyusun ulang protokol dan membiarkan data kembali mengalir. Mesin berjalan, sandi terbaca, dan danau terus terpantau oleh perangkat yang kamu rakit sendiri."
+		_sub.text = "Kamu menulis ulang Protokol REBIRTH menjadi jaringan pemantau terbuka. Basis data hulu tersinkron, kernel pabrik berjalan stabil, kanal sandi terverifikasi, dan sensor IoT yang kamu rakit di Danau Citra menjaga aliran air Terra tetap jernih."
 	else:
 		_title.text = "TERRA PULIH"
-		_sub.text = "Data tersusun, mesin berjalan, sandi terbaca, dan danau kembali terpantau."
+		_sub.text = "Misteri Insiden Tengah Malam terpecahkan — data tersusun, mesin berjalan, sandi terbaca, dan danau kembali terpantau."
 	for c in _stats.get_children():
 		c.queue_free()
 	var res := Game.posttest_result()

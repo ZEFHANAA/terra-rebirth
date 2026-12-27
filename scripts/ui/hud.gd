@@ -232,7 +232,7 @@ func refresh() -> void:
 		var mat := str(mm.get("material", ""))
 		_map_sub.text = ("%s  ·  %d/%d tantangan" % [mat, Game.map_done(_map_id), total]) if total > 0 else mat
 	_badge_text.text = "%d / %d  ›" % [Game.badges.size(), BADGE_ORDER.size()]
-	_coins.text = "◆  Uang ∞" if Game.TESTING_UNLIMITED_MONEY else "◆  Uang %d" % Game.coins
+	_coins.text = "◆  Uang %d" % Game.coins
 	_lives.visible = total > 0
 	if total > 0:
 		_lives.text = "Nyawa %d/%d" % [Game.lives_left(_map_id), Content.LIVES_PER_MAP]
@@ -259,7 +259,34 @@ func _refresh_quest() -> void:
 	var ch: Dictionary = challenges[next]
 	_quest_panel.visible = true
 	_quest_title.text = str(ch.get("title", "Misi berikutnya"))
-	_quest_progress.text = "Misi %d/%d  ·  %s" % [next + 1, challenges.size(), str(ch.get("type", "puzzle")).to_upper()]
+	var type_labels := {
+		"db_key": "KUNCI UTAMA",
+		"relation": "RELASI TABEL",
+		"db_rescue": "CEK DATA",
+		"db_valve": "KATUP POMPA",
+		"os_state": "RUANG PROSES",
+		"os_memory": "SLOT RAM",
+		"os_deadlock": "ANTI-MACET",
+		"os_conveyor": "BAN CPU",
+		"cr_rune": "GERBANG XOR",
+		"cr_totem": "VIGENERE",
+		"cr_vault": "INTI RSA",
+		"cr_hash": "AUDIT KRIPTO",
+		"iot_bench": "RAKIT PCB",
+		"iot_calib": "KALIBRASI ADC",
+		"iot_edge": "KATUP EDGE",
+		"iot_mqtt": "ROUTER MQTT",
+		"iot_dash": "DASBOR IOT",
+		"src_sql": "PILAR SQL",
+		"src_os": "INTI KERNEL",
+		"src_crypto": "ALTAR SANDI",
+		"src_nexus": "SINTESIS AKHIR",
+		"wheel": "CAKRAM SANDI",
+		"scheduler": "JADWAL CPU",
+		"wire": "RAKIT KABEL",
+	}
+	var raw_t := str(ch.get("type", "puzzle"))
+	_quest_progress.text = "Misi %d/%d  ·  %s" % [next + 1, challenges.size(), String(type_labels.get(raw_t, raw_t.to_upper()))]
 
 func set_quest_exploration_visible(is_visible: bool) -> void:
 	if _quest_panel != null and _quest_panel.visible:

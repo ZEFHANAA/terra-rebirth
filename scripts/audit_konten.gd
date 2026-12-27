@@ -134,7 +134,7 @@ func _struktur() -> void:
 		if m.has("objects"):
 			ok((m["objects"] as Array).size() > 0, "%s: objek pencarian terdaftar" % mid)
 	ok(ids.size() == 6, "jumlah map = 6")
-	ok(Content.total_challenges() == 20, "total tantangan dasar = 20 (bank ditambahkan saat map dimuat)")
+	ok(Content.total_challenges() == 22, "total tantangan dasar = 22 (seluruh wilayah memakai puzzle interaktif)")
 	# materi: satu map per materi, urutan tetap
 	for mt in Content.MATERI:
 		var found := 0
@@ -144,10 +144,11 @@ func _struktur() -> void:
 		ok(found == 1, "materi '%s' muncul di tepat satu map" % mt)
 	# kota hub tanpa quest, map materi mengikuti desain puzzle baru
 	ok((Content.map_by_id("kota")["challenges"] as Array).is_empty(), "Kota Unggul = hub tanpa tantangan")
-	ok((Content.map_by_id("hutan")["challenges"] as Array).size() == 10, "hutan = 3 quest + 2 puzzle + 5 soal bank")
-	ok((Content.map_by_id("pabrik")["challenges"] as Array).size() == 11, "pabrik = 4 quest + 2 puzzle + 5 soal bank")
-	ok((Content.map_by_id("candi")["challenges"] as Array).size() == 12, "candi = 5 quest + 2 puzzle + 5 soal bank")
-	ok((Content.map_by_id("danau")["challenges"] as Array).size() == 11, "danau = 4 quest + 2 puzzle + 5 soal bank")
+	ok((Content.map_by_id("hutan")["challenges"] as Array).size() == 4, "hutan = 4 puzzle visual interaktif (masing-masing bank 10 soal)")
+	ok((Content.map_by_id("pabrik")["challenges"] as Array).size() == 4, "pabrik = 4 mini-game visual interaktif (masing-masing bank 10 soal)")
+	ok((Content.map_by_id("candi")["challenges"] as Array).size() == 5, "candi = 1 cakram meja sandi + 4 puzzle kriptografi interaktif (bank 10 soal)")
+	ok((Content.map_by_id("danau")["challenges"] as Array).size() == 5, "danau = 1 stasiun perakitan PCB + 4 simulasi IoT lapangan (bank 10 soal)")
+	ok((Content.map_by_id("source")["challenges"] as Array).size() == 4, "source = 4 mini-game sintesis akhir (masing-masing bank 10 soal)")
 	_bank()
 
 func _bank() -> void:
@@ -413,8 +414,11 @@ func _aset() -> void:
 				"%s: ikon badge '%s' ada" % [mid, badge])
 		for n in m.get("npcs", []):
 			var spr := str(n.get("sprite", ""))
-			ok(spr != "" and ResourceLoader.exists("res://assets/sprites/npc_%s.png" % spr),
-				"%s: sprite NPC %s ('%s') ada" % [mid, str(n.get("id", "?")), spr])
+			var spr_ok := spr != "" and (
+				ResourceLoader.exists("res://assets/sprites/npc_%s.png" % spr)
+				or ResourceLoader.exists("res://assets/sprites/%s.png" % spr)
+			)
+			ok(spr_ok, "%s: sprite NPC %s ('%s') ada" % [mid, str(n.get("id", "?")), spr])
 	ok(ResourceLoader.exists("res://assets/ui/badge_guardian.png"), "ikon badge guardian (Map 6) ada")
 
 ## Bank puzzle: 10 per materi, ragam variatif, dan data tiap puzzle lengkap.
@@ -451,18 +455,16 @@ func _cerita() -> void:
 		for n in Content.npcs_of(m):
 			var story: Array = n.get("story", [])
 			ok(story.size() >= 2, "%s: NPC %s punya cerita sendiri" % [str(m["id"]), str(n.get("id", "?"))])
-	for mid in ["hutan", "pabrik", "candi", "danau"]:
-		var m2 := Content.map_by_id(mid)
-		var ada_npc := false
-		for n2 in Content.npcs_of(m2):
-			if n2.has("challenge"):
-				ada_npc = true
-		ok(ada_npc, "%s: ada NPC yang memberi quest puzzle" % mid)
-		var ada_rusak := false
-		for o in m2.get("objects", []):
-			if bool(o.get("puzzle", false)):
-				ada_rusak = true
-		ok(ada_rusak, "%s: ada benda rusak yang bisa diperbaiki" % mid)
+	for cid_h in ["hutan-1", "hutan-2", "hutan-3", "hutan-4"]:
+		ok(HutanPuzzles.pool_of(cid_h).size() == 10, "%s: punya tepat 10 soal interaktif berbeda" % cid_h)
+	for cid_p in ["pabrik-1", "pabrik-2", "pabrik-3", "pabrik-4"]:
+		ok(PabrikPuzzles.pool_of(cid_p).size() == 10, "%s: punya tepat 10 soal interaktif berbeda" % cid_p)
+	for cid_c in ["candi-1", "candi-3", "candi-4", "candi-5"]:
+		ok(CandiPuzzles.pool_of(cid_c).size() == 10, "%s: punya tepat 10 soal interaktif berbeda" % cid_c)
+	for cid_d in ["danau-1", "danau-2", "danau-3", "danau-4", "danau-5"]:
+		ok(DanauPuzzles.pool_of(cid_d).size() == 10, "%s: punya tepat 10 soal interaktif berbeda" % cid_d)
+	for cid_s in ["source-1", "source-2", "source-3", "source-4"]:
+		ok(SourcePuzzles.pool_of(cid_s).size() == 10, "%s: punya tepat 10 soal interaktif berbeda" % cid_s)
 
 ## Data NPC: kelengkapan, aksi yang dikenal, dan rujukan nama di dalam teks.
 func _npc() -> void:
@@ -532,7 +534,7 @@ func _npc() -> void:
 ## Tipe tantangan: harus dikenal panel puzzle dan punya data yang cukup.
 func _tipe() -> void:
 	print("\n-- tipe tantangan --")
-	var dikenal := ["mcq", "build", "order", "cipher", "craft", "wire", "fill", "puzzle", "wheel", "relation", "scheduler"]
+	var dikenal := ["mcq", "build", "order", "cipher", "craft", "wire", "fill", "puzzle", "wheel", "relation", "scheduler", "db_key", "db_rescue", "db_valve", "os_state", "os_memory", "os_deadlock", "os_conveyor", "cr_rune", "cr_totem", "cr_vault", "cr_hash", "iot_bench", "iot_calib", "iot_edge", "iot_mqtt", "iot_dash", "src_sql", "src_os", "src_crypto", "src_nexus"]
 	for raw in Content.MAPS:
 		var m := Content.map_by_id(str(raw.get("id", "")))
 		for c in m.get("challenges", []):
@@ -551,7 +553,7 @@ func _tipe() -> void:
 				var bank := Content.bank_of(str(c["bank_materi"]))
 				ok(bank.size() == Content.BANK_PER_MATERI, "%s: bank materi %s siap diundi (%d soal)" % [cid, c["bank_materi"], bank.size()])
 				continue
-			if str(m.get("id", "")) in ["hutan", "pabrik", "candi", "danau"]:
+			if str(m.get("id", "")) in ["hutan", "pabrik", "candi", "danau", "source"]:
 				ok(t != "mcq", "%s: puzzle wilayah bukan quiz statis" % cid)
 				ok(c.has("lesson"), "%s: punya simulasi belajar sebelum puzzle" % cid)
 			match t:
@@ -636,8 +638,8 @@ func _tipe() -> void:
 						var b := str(ld.get("b", ""))
 						ok(columns.has(a) and columns.has(b), "%s: relation merujuk kolom yang ada" % cid)
 						if columns.has(a) and columns.has(b):
-						ok(bool(columns[a].get("fk", false)) != bool(columns[b].get("fk", false)), "%s: relation menghubungkan FK dan bukan FK" % cid)
-						ok(a.get_slice(".") != b.get_slice("."), "%s: relation menghubungkan dua tabel berbeda" % cid)
+							ok(bool(columns[a].get("fk", false)) != bool(columns[b].get("fk", false)), "%s: relation menghubungkan FK dan bukan FK" % cid)
+						ok(a.get_slice(".", 0) != b.get_slice(".", 0), "%s: relation menghubungkan dua tabel berbeda" % cid)
 				"scheduler":
 					var sd: Dictionary = c.get("data", {})
 					var procs: Array = sd.get("procs", [])

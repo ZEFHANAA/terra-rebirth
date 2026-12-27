@@ -115,108 +115,125 @@ func _build_props() -> void:
 			continue
 		var h := float(it.get("h", 120.0))
 		var sc := h / float(tex.get_height())
+		var prop_name: String = str(it.get("n", ""))
+		var is_px_prop: bool = prop_name == "fountain" or prop_name.begins_with("kota_") or bool(it.has("region"))
 		var spr := Sprite2D.new()
 		spr.texture = tex
-		spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if str(it.get("n", "")) == "fountain" or it.has("region") else CanvasItem.TEXTURE_FILTER_LINEAR
+		spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if is_px_prop else CanvasItem.TEXTURE_FILTER_LINEAR
 		spr.centered = true
 		spr.offset = Vector2(0, -tex.get_height() * 0.5)
 		spr.scale = Vector2(sc, sc)
 		spr.flip_h = bool(it.get("f", false))
 		spr.position = Vector2(float(it.get("x", 0.0)), float(it.get("y", 0.0)))
 		actors.add_child(spr)
-		if str(it.get("n", "")) == "fountain":
+		if prop_name == "fountain":
 			_add_fountain_effect(spr)
-		_add_prop_body(str(it.get("n", "tree_big")), spr.position,
+		_add_prop_body(prop_name if prop_name != "" else "tree_big", spr.position,
 			Vector2(float(tex.get_width()) * sc, h))
-		if str(it.get("n", "")) in ["tree_big", "bush"]:
+		if prop_name in ["tree_big", "kota_pohon", "bush", "kota_semak_bunga"]:
 			prop_fade.append(spr)
 			var lebar := float(tex.get_width()) * sc
 			prop_rects.append(Rect2(Vector2(spr.position.x - lebar * 0.5, spr.position.y - h), Vector2(lebar, h)))
 
-## Bodi tabrakan kecil di pangkal pohon/gedung supaya pemain tidak menembusnya.
-func _add_prop_body(kind: String, pos: Vector2, visual_size: Vector2 = Vector2.ZERO) -> void:
+## Bodi tabrakan proporsional di pangkal pohon/gedung/properti supaya pemain
+## tidak menembus objek visual, sekaligus tidak menciptakan dinding tak kasatmata.
+func _add_prop_body(kind: String, pos: Vector2, visual_size: Vector2 = Vector2.ZERO) -> StaticBody2D:
 	var size := Vector2.ZERO
 	var off := 0.0
-	# Pohon & semak sengaja tanpa tabrakan: kalau diberi tabrakan, jalur di Hutan
-	# jadi terputus dan pemain tersangkut. Sebagai gantinya kanopi dibuat tembus
-	# pandang lewat _fade_canopy().
 	match kind:
-		"tree_big":
-			if map_id != "kota":
-				return
-			size = Vector2(26, 18)
-			off = -3.0
-		"bush":
-			if map_id != "kota":
-				return
-			size = Vector2(30, 14)
-			off = -3.0
-		"lamp":
-			size = Vector2(18, 14) if map_id == "kota" else Vector2(16, 10)
-			off = -5.0 if map_id == "kota" else -4.0
-		"bldg_shop", "bldg_house", "bldg_office":
-			size = Vector2(clampf(visual_size.x * 0.78, 126.0, 220.0), 30.0)
-			off = -5.0
-		"house":
-			size = Vector2(clampf(visual_size.x * 0.80, 140.0, 200.0), 30.0)
-			off = -5.0
-		"castle_sq", "castle_rnd", "hall":
-			size = Vector2(clampf(visual_size.x * 0.82, 150.0, 230.0), 32.0)
-			off = -5.0
-		"windmill":
-			size = Vector2(clampf(visual_size.x * 0.60, 100.0, 180.0), 28.0)
-			off = -4.0
+		"tree_big", "kota_pohon":
+			size = Vector2(30, 20)
+			off = -8.0
+		"garden_tree":
+			size = Vector2(24, 16)
+			off = -6.0
+		"lamp", "town_lamp", "lentera", "kota_lampu":
+			size = Vector2(20, 16)
+			off = -6.0
+		"kota_rumah_merah", "kota_rumah_biru", "kota_balai", "kota_toko", "kota_riset", \
+		"bldg_shop", "bldg_house", "bldg_office", "house", "castle_sq", "castle_rnd", "hall", "windmill":
+			# Kolisi penuh 4-arah: melebar +12 px agar bahu karakter tidak pernah masuk
+			# ke dinding samping saat y-sort, menutup hingga atap atas agar tidak bisa
+			# ditembus dari belakang, serta turun +5 px di depan pintu agar y pemain
+			# selalu > y bangunan (tergambar di depan pintu, tidak pernah tembus).
+			var col_w := maxf(140.0, visual_size.x + 12.0)
+			var col_top := pos.y - visual_size.y + 18.0
+			var col_bottom := pos.y + 5.0
+			size = Vector2(col_w, maxf(80.0, col_bottom - col_top))
+			off = (col_top + col_bottom) * 0.5 - pos.y
+		"kota_gazebo":
+			var gw := maxf(120.0, visual_size.x + 8.0)
+			var gtop := pos.y - visual_size.y + 22.0
+			var gbot := pos.y + 5.0
+			size = Vector2(gw, maxf(70.0, gbot - gtop))
+			off = (gtop + gbot) * 0.5 - pos.y
 		"stone_tower", "watchtower":
-			size = Vector2(100, 44)
-			off = -20.0
+			var sw := clampf(visual_size.x * 0.58, 76.0, 116.0)
+			var sh2 := clampf(visual_size.y * 0.52, 64.0, 110.0)
+			size = Vector2(sw, sh2)
+			off = -sh2 * 0.5 + 2.0
 		"fountain":
-			size = Vector2(58, 22)
-			off = -11.0
-		"well":
-			size = Vector2(78, 42)
-			off = -22.0
+			size = Vector2(72, 40)
+			off = -18.0
+		"well", "kota_sumur":
+			size = Vector2(clampf(visual_size.x * 0.88, 74.0, 108.0), clampf(visual_size.y * 0.58, 44.0, 68.0))
+			off = -size.y * 0.5 + 3.0
 		"tent":
-			if map_id != "kota":
-				return
-			size = Vector2(clampf(visual_size.x * 0.72, 52.0, 120.0), 22.0)
-			off = -5.0
+			size = Vector2(clampf(visual_size.x * 0.76, 56.0, 122.0), 38.0)
+			off = -16.0
 		"crate", "crates", "barrel", "supply_sacks", "crate_stack", "wood_crates":
-			if map_id != "kota":
-				return
-			size = Vector2(clampf(visual_size.x * 0.72, 26.0, 66.0), 20.0)
-			off = -5.0
-		"campfire":
-			if map_id != "kota":
-				return
-			size = Vector2(42, 24)
-			off = -5.0
-		"sign_toko", "market_sign", "flag", "banner_red", "banner_blue", "banner_town":
-			if map_id != "kota":
-				return
-			size = Vector2(20, 18)
-			off = -4.0
+			size = Vector2(clampf(visual_size.x * 0.76, 28.0, 64.0), 24.0)
+			off = -9.0
+		"campfire", "api_unggun":
+			size = Vector2(38, 24)
+			off = -9.0
+		"sign_toko", "kota_plang_toko", "market_sign", "flag", "banner_red", "banner_blue", "banner_town":
+			size = Vector2(26, 18)
+			off = -6.0
 		"stall_wood", "stall_cloth":
-			if map_id != "kota":
-				return
-			size = Vector2(clampf(visual_size.x * 0.78, 48.0, 70.0), 22.0)
-			off = -5.0
-		"flower_pot", "flower_box", "flower_patch", "garden_tree":
-			if map_id != "kota":
-				return
-			size = Vector2(24, 14) if kind != "garden_tree" else Vector2(22, 16)
-			off = -3.0
-		"town_lamp":
-			if map_id != "kota":
-				return
-			size = Vector2(18, 14)
-			off = -5.0
+			size = Vector2(clampf(visual_size.x * 0.84, 52.0, 84.0), 34.0)
+			off = -14.0
+		"flower_pot", "flower_box":
+			size = Vector2(28, 18)
+			off = -6.0
+		"machine", "tank":
+			size = Vector2(clampf(visual_size.x * 0.72, 42.0, 78.0), 30.0)
+			off = -13.0
+		"conveyor", "pipe":
+			size = Vector2(clampf(visual_size.x * 0.74, 42.0, 76.0), 24.0)
+			off = -10.0
+		"chimney", "pylon", "pillar", "pillar_broken":
+			size = Vector2(clampf(visual_size.x * 0.62, 28.0, 52.0), 24.0)
+			off = -10.0
+		"server", "terminal":
+			size = Vector2(clampf(visual_size.x * 0.70, 32.0, 56.0), 24.0)
+			off = -10.0
+		"core":
+			size = Vector2(clampf(visual_size.x * 0.66, 48.0, 76.0), 34.0)
+			off = -15.0
+		"tunggul", "batu", "batu_besar", "shore_rock", "rubble":
+			size = Vector2(clampf(visual_size.x * 0.64, 24.0, 44.0), 18.0)
+			off = -7.0
+		"kayu_rebah", "bangku", "kota_bangku":
+			size = Vector2(clampf(visual_size.x * 0.78, 34.0, 56.0), 22.0)
+			off = -8.0
+		"prasasti", "kristal", "altar_rune", "ruin", "relief":
+			size = Vector2(clampf(visual_size.x * 0.60, 28.0, 54.0), 24.0)
+			off = -10.0
+		"sensor_station", "solar_panel", "signal_post":
+			size = Vector2(clampf(visual_size.x * 0.64, 28.0, 52.0), 22.0)
+			off = -9.0
+		"fence_h":
+			size = Vector2(clampf(visual_size.x * 0.85, 36.0, 88.0), 16.0)
+			off = -7.0
+		"fence_v":
+			size = Vector2(16.0, clampf(visual_size.y * 0.65, 32.0, 76.0))
+			off = -size.y * 0.5
 		"quest_object":
-			if map_id != "kota":
-				return
-			size = Vector2(clampf(visual_size.x * 0.55, 28.0, 58.0), 16.0)
-			off = -3.0
+			size = Vector2(clampf(visual_size.x * 0.64, 30.0, 62.0), 22.0)
+			off = -8.0
 		_:
-			return
+			return null
 	var body := StaticBody2D.new()
 	body.position = pos + Vector2(0, off)
 	var cs := CollisionShape2D.new()
@@ -234,6 +251,7 @@ func _add_prop_body(kind: String, pos: Vector2, visual_size: Vector2 = Vector2.Z
 	for ty in range(y0, y1 + 1):
 		for tx in range(x0, x1 + 1):
 			prop_block[Vector2i(tx, ty)] = true
+	return body
 
 ## Kanopi pohon dibuat tembus pandang saat pemain lewat di belakangnya,
 ## supaya karakter tidak "hilang" di balik daun.
@@ -386,7 +404,7 @@ func _build_npcs() -> void:
 		actors.add_child(spr)
 		var npc_shadow := _add_shadow(kaki + Vector2(0, -2), 0.95)
 
-		# tabrakan kaki NPC: pemain tidak bisa menembus tubuh NPC
+		# tabrakan kaki NPC: presisi sesuai lebar kaki sprite (tidak melebar ke ruang kosong)
 		var nbody: PhysicsBody2D
 		if patrol_enabled:
 			var moving_body := AnimatableBody2D.new()
@@ -394,10 +412,10 @@ func _build_npcs() -> void:
 			nbody = moving_body
 		else:
 			nbody = StaticBody2D.new()
-		nbody.position = kaki + Vector2(0, -16)
+		nbody.position = kaki
 		var ncs := CollisionShape2D.new()
 		var nshape := RectangleShape2D.new()
-		nshape.size = Vector2(72, 40)
+		nshape.size = Vector2(34, 20)
 		ncs.shape = nshape
 		ncs.position = Vector2(0, -10)
 		nbody.add_child(ncs)
@@ -410,7 +428,9 @@ func _build_npcs() -> void:
 		lb.position = _clamp_label(kaki + Vector2(-lb.size.x * 0.5, 2), lb.size.x)
 		_plates.append(lb)
 
-		# penanda di atas NPC pengajar materi
+		var fsz := spr.sprite_frames.get_frame_texture("idle_down", 0).get_size()
+		var head_h := fsz.y * npc_scale.y
+		# penanda di atas NPC pengajar materi (mengikuti tinggi nyata sprite NPC)
 		var mark: Label = null
 		if str(n.get("action", "")) == "materi":
 			mark = Label.new()
@@ -423,9 +443,8 @@ func _build_npcs() -> void:
 			mark.z_index = 21
 			add_child(mark)
 			mark.reset_size()
-			mark.position = kaki + Vector2(-mark.size.x * 0.5, -176)
+			mark.position = kaki + Vector2(-mark.size.x * 0.5, -head_h - mark.size.y - 8.0)
 
-		var fsz := spr.sprite_frames.get_frame_texture("idle_down", 0).get_size()
 		_bodies.append(Rect2(spr.position + Vector2(-fsz.x * 0.5 * npc_scale.x, (-fsz.y * 0.5 + spr.offset.y) * npc_scale.y),
 			Vector2(fsz.x * npc_scale.x, fsz.y * npc_scale.y)))
 		var patrol_points: Array[Vector2] = []
@@ -433,7 +452,7 @@ func _build_npcs() -> void:
 			for point in n.get("patrol", []):
 				patrol_points.append(tile_center(int(point[0]), int(point[1])) + Vector2(0, 16))
 		npcs.append({"id": str(n.get("id", "utama")), "name": str(n.get("name", "NPC")),
-			"action": str(n.get("action", "quest")), "node": spr, "mark": mark,
+			"action": str(n.get("action", "quest")), "node": spr, "mark": mark, "head_h": head_h,
 			"sprite": str(n.get("sprite", "kepala")), "home_position": spr.position,
 			"body": nbody, "plate": lb, "shadow": npc_shadow, "patrol": patrol_points,
 			"patrol_index": 1 if patrol_points.size() > 1 else 0,
@@ -546,8 +565,9 @@ func _build_objects() -> void:
 			spr.texture = atlas
 			spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		else:
-			spr.texture = load("res://assets/sprites/obj_%s.png" % str(o.get("icon", "sign")))
-			spr.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+			var icon_key := str(o.get("icon", "sign"))
+			spr.texture = load("res://assets/sprites/obj_%s.png" % icon_key)
+			spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		var source_size: Vector2 = spr.texture.get_size()
 		var sprite_scale := float(o.get("sprite_scale", 1.0))
 		spr.scale = Vector2.ONE * sprite_scale
@@ -559,9 +579,10 @@ func _build_objects() -> void:
 		spr.offset = Vector2(0, -source_size.y * 0.5)
 		spr.position = dasar + Vector2(0, osz.y * 0.5 - 8.0)
 		actors.add_child(spr)
-		_add_shadow(dasar + Vector2(0, 3), 0.7)
-		if map_id == "kota":
-			_add_prop_body("quest_object", dasar, osz)
+		var obj_shadow := _add_shadow(dasar + Vector2(0, 3), 0.7)
+		var obj_body: StaticBody2D = null
+		if map_id in ["kota", "hutan", "pabrik", "candi", "danau", "source"]:
+			obj_body = _add_prop_body("quest_object", dasar, osz)
 
 		_obj_rects.append(Rect2(spr.position + spr.offset * spr.scale - osz * 0.5, osz))
 
@@ -582,10 +603,10 @@ func _build_objects() -> void:
 		mark.z_index = 21
 		add_child(mark)
 		mark.reset_size()
-		mark.position = Vector2(dasar.x - mark.size.x * 0.5, sprite_top - lb.size.y - mark.size.y - 7.0)
+		mark.position = Vector2(lb.position.x + (lb.size.x - mark.size.x) * 0.5, lb.position.y - mark.size.y - 4.0)
 
 		objects.append({"id": str(o["id"]), "label": str(o.get("label", "Objek")),
-			"node": spr, "mark": mark, "data": o})
+			"node": spr, "anchor": dasar, "mark": mark, "plate": lb, "shadow": obj_shadow, "body": obj_body, "data": o})
 	_stack_plates(_plates)
 
 ## Dua benda yang berdampingan bisa membuat label namanya saling menimpa.
@@ -758,7 +779,7 @@ func _process(delta: float) -> void:
 		if bool(n.get("story_only", false)):
 			continue
 		var node: Node2D = n["node"]
-		var d := player.position.distance_to(node.position + Vector2(0, 30))
+		var d := player.position.distance_to(node.position + Vector2(0, -6))
 		# NPC menoleh ke sisi tempat pemain berdiri supaya terasa hidup.
 		if (n.get("patrol", []) as Array).is_empty():
 			var face_left: bool = player.position.x < node.position.x - 4.0
@@ -770,8 +791,8 @@ func _process(delta: float) -> void:
 	for o in objects:
 		if not _object_active(o):
 			continue
-		var onode: Node2D = o["node"]
-		var od := player.position.distance_to(onode.position + Vector2(0, 4))
+		var oanchor: Vector2 = o.get("anchor", (o["node"] as Node2D).position)
+		var od := player.position.distance_to(oanchor)
 		if od < best:
 			best = od
 			target = "obj:" + str(o["id"])
@@ -818,13 +839,14 @@ func _update_npc_patrols(delta: float) -> void:
 			var facing := "right" if horizontal and direction.x > 0.0 else "left" if horizontal else "down" if direction.y > 0.0 else "up"
 			n["patrol_facing"] = facing
 			node.play("walk_%s" % facing)
-		body.position = node.position + Vector2(0, -16)
+		body.position = node.position
 		(n["shadow"] as Sprite2D).position = node.position + Vector2(0, -2)
 		var plate := n["plate"] as Label
 		plate.position = _clamp_label(node.position + Vector2(-plate.size.x * 0.5, 2), plate.size.x)
 		var mark = n.get("mark")
 		if mark != null:
-			mark.position = node.position + Vector2(-mark.size.x * 0.5, -176)
+			var hh := float(n.get("head_h", 144.0))
+			mark.position = node.position + Vector2(-mark.size.x * 0.5, -hh - mark.size.y - 8.0)
 
 ## Penanda "!" naik-turun halus, dan hilang bila wilayah sudah selesai.
 func _animate_marks() -> void:
@@ -837,15 +859,35 @@ func _animate_marks() -> void:
 		mark.visible = not cleared
 		if mark.visible:
 			var base: Vector2 = n["node"].position
-			mark.position = base + Vector2(-mark.size.x * 0.5, -176 + bob)
+			var hh := float(n.get("head_h", 144.0))
+			mark.position = base + Vector2(-mark.size.x * 0.5, -hh - mark.size.y - 8.0 + bob)
 	for o in objects:
 		var active := _object_active(o)
-		(o["node"] as Node2D).visible = active
-		var om = o["mark"]
+		var unlocked := _object_unlocked(o)
+		var onode := o["node"] as Node2D
+		onode.visible = active
+		onode.modulate = Color.WHITE if unlocked else Color(0.58, 0.66, 0.72, 0.90)
+		var plate := o.get("plate") as Label
+		if plate != null:
+			plate.visible = active
+			plate.modulate = Color.WHITE if unlocked else Color(0.66, 0.73, 0.78, 0.80)
+		var sh := o.get("shadow") as CanvasItem
+		if sh != null:
+			sh.visible = active
+		var obody := o.get("body") as StaticBody2D
+		if obody != null and obody.get_child_count() > 0:
+			var ocs := obody.get_child(0) as CollisionShape2D
+			if ocs != null and ocs.disabled == active:
+				ocs.disabled = not active
+		var om: Label = o["mark"]
 		om.visible = active and _object_is_quest(o)
 		if om.visible:
-			var obase: Vector2 = o["node"].position
-			om.position = obase + Vector2(-om.size.x * 0.5, -78 + bob)
+			om.modulate = Color.WHITE if unlocked else Color(0.56, 0.64, 0.70, 0.62)
+			if plate != null:
+				om.position = Vector2(plate.position.x + (plate.size.x - om.size.x) * 0.5, maxf(2.0, plate.position.y - om.size.y - 4.0 + bob))
+			else:
+				var obase: Vector2 = onode.position
+				om.position = obase + Vector2(-om.size.x * 0.5, -86.0 + bob)
 	if _focus != null:
 		var t := _marked_target()
 		if t.is_empty():
@@ -878,7 +920,7 @@ func next_objective() -> Dictionary:
 	var best := {}
 	var best_d := 1e9
 	for o in objects:
-		if not _object_active(o) or not _object_is_quest(o):
+		if not _object_active(o) or not _object_is_quest(o) or not _object_unlocked(o):
 			continue
 		var node := o["node"] as Node2D
 		if node == null:
@@ -945,6 +987,12 @@ func _object_is_quest(o: Dictionary) -> bool:
 func _object_active(o: Dictionary) -> bool:
 	var data: Dictionary = o["data"]
 	if data.has("challenge") and Game.done.has(str(data["challenge"])):
+		return false
+	return true
+
+func _object_unlocked(o: Dictionary) -> bool:
+	var data: Dictionary = o["data"]
+	if data.has("requires_challenge") and not Game.done.has(str(data["requires_challenge"])):
 		return false
 	return true
 
