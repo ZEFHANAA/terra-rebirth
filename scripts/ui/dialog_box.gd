@@ -40,7 +40,11 @@ func _ready() -> void:
 	add_child(bottom)
 
 	_panel = PanelContainer.new()
-	_panel.add_theme_stylebox_override("panel", UiKit.frame_style(26, 20))
+	# Margin bawah ekstra: hiasan sudut bingkai 34px, agar teks [E] lanjut tidak menimpanya.
+	var fsb := UiKit.frame_style(26, 20)
+	fsb.content_margin_bottom = 34
+	fsb.content_margin_right = 30
+	_panel.add_theme_stylebox_override("panel", fsb)
 	_panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	bottom.add_child(_panel)
 
@@ -94,7 +98,13 @@ func _ready() -> void:
 
 	_hint = UiKit.label("", 13, UiKit.MUTED)
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	v.add_child(_hint)
+	# Beri jarak dari bingkai bawah-kanan supaya teks tidak menimpa hiasan sudut.
+	var hint_wrap := MarginContainer.new()
+	hint_wrap.add_theme_constant_override("margin_bottom", 4)
+	hint_wrap.add_theme_constant_override("margin_right", 6)
+	hint_wrap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hint_wrap.add_child(_hint)
+	v.add_child(hint_wrap)
 
 
 func open(npc_name: String, role: String, lines: Array, sprite_key: String = "") -> void:

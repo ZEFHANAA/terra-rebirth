@@ -1467,7 +1467,8 @@ func _show_feedback(text: String, color: Color) -> void:
 		text += _lives_suffix
 		_lives_suffix = ""
 	_feedback.text = "   " + text
-	_feedback.add_theme_color_override("font_color", color)
+	# Kuning standar agak redup di atas panel gelap; terangkan untuk keterbacaan petunjuk.
+	_feedback.add_theme_color_override("font_color", Color("ffd97a") if color == UiKit.GOLD else color)
 	_feedback.visible = true
 
 func _win() -> void:

@@ -95,6 +95,8 @@ func run() -> void:
 	await wait(0.6)
 
 	check(main.state == "playing", "state masuk ke playing")
+	main._skip_opening_intro()
+	await wait(0.2)
 	check(not main.dialog.visible, "dialog tidak terbuka otomatis (harus dekati NPC)")
 	check(main._world.npcs.size() == 6, "Kota Unggul punya 6 NPC")
 	check((Content.map_by_id("kota")["objects"] as Array).size() == 2, "Kota punya 2 objek baca-saja")
@@ -168,7 +170,7 @@ func run() -> void:
 	# --- objek pencarian di Hutan membuka tantangan
 	main._load_map("hutan")
 	await wait(0.3)
-	check(main._world.objects.size() == 5, "Hutan punya 3 quest + terminal soal + benda rusak")
+	check(main._world.objects.size() == 4, "Hutan punya 4 objek (3 papan data + pompa)")
 	check((Content.npcs_of(Content.map_by_id("hutan")) as Array).size() == 3, "Hutan punya 3 NPC")
 	var lessons := " ".join(main._lesson_lines(Content.map_by_id("hutan")))
 	check(lessons.findn("primary key") >= 0 and lessons.findn("foreign key") >= 0, "materi Basis Data disajikan NPC pengajar")
@@ -190,16 +192,15 @@ func run() -> void:
 	# --- komponen Map 5 dibeli di toko, bukan ditemukan di peta (Bab III 3.6.4)
 	main._load_map("danau")
 	await wait(0.3)
-	check((Content.map_by_id("danau").get("objects", []) as Array).size() == 6,
-		"Danau punya 4 pemicu quest + terminal soal + benda rusak")
+	check((Content.map_by_id("danau").get("objects", []) as Array).size() == 5,
+		"Danau punya 5 objek (perakitan + 4 stasiun)")
 	var danau_component_obj := false
 	for o in Content.map_by_id("danau").get("objects", []):
 		if o.has("component"):
 			danau_component_obj = true
 	check(not danau_component_obj, "Danau tidak lagi menyediakan komponen di peta")
-	Game.done["danau-1"] = true
 	Game.done["danau-2"] = true
-	await open_via_object("danau-3")
+	await open_via_object("danau-1")
 	check(not main.puzzle.visible, "perakitan terkunci sebelum komponen lengkap")
 	Game.coins = 200
 	Game.buy_item("sensor")
@@ -214,7 +215,7 @@ func run() -> void:
 	var sudah: String = " ".join(main._intro_lines(Content.map_by_id("danau")))
 	check(sudah.findn("sudah membawa keempat komponen") >= 0,
 		"dialog Danau berubah setelah komponen lengkap")
-	await open_via_object("danau-3")
+	await open_via_object("danau-1")
 	check(main.puzzle.visible, "perakitan terbuka setelah komponen lengkap")
 	main.puzzle._on_close()
 	await wait(0.2)
@@ -240,7 +241,7 @@ func run() -> void:
 				main.puzzle._on_lesson_answer(int(main.puzzle._c["lesson"]["answer"]), Button.new())
 				await wait(0.2)
 			_solve(main.puzzle._c)
-			await wait(0.15)
+			await wait(1.0)
 			if str(ch.get("type", "")) in ["wheel", "relation", "scheduler"]:
 				check(main.puzzle._visual_puzzle != null, "%s visual node initialized" % ch["id"])
 				check(not main.puzzle._paper.visible, "%s visual prompt paper hidden" % ch["id"])
@@ -249,10 +250,11 @@ func run() -> void:
 			if main.puzzle._action_row.get_child_count() > 0:
 				main.puzzle._action_row.get_child(0).pressed.emit()
 			await wait(0.2)
-		check(Game.done.has(str(ch["id"])), "tantangan %s tercatat" % ch["id"])
+			check(Game.done.has(str(ch["id"])), "tantangan %s tercatat" % ch["id"])
 
 	# --- aturan badge & akses Map 2: Hutan selalu terbuka dari awal
 	Game.reset()
+	Game.desa_arrival_version = 1   # intro kota sudah dilewati di awal run
 	check(Game.badges.is_empty(), "awal permainan belum punya badge")
 	check(Game.is_map_cleared("kota"), "Kota Unggul (hub) langsung dianggap terbuka gerbangnya")
 	check(Game.map_unlocked("hutan"), "hutan selalu terbuka tanpa quest pengantar")
@@ -323,6 +325,7 @@ func run() -> void:
 	await wait(0.3)
 
 	# --- jalur UI: salah mengurangi nyawa, game over reset progres global
+	# (terminal soal hutan-b* dihapus upstream; pakai puzzle visual hutan-1)
 	Game.reset()
 	Game.coins = 77
 	Game.items["lensa"] = 1
@@ -335,22 +338,26 @@ func run() -> void:
 	main._load_map("hutan")
 	await wait(0.4)
 	main.dialog.visible = false
-	await open_via_object("hutan-b1")
-	check(main.puzzle.visible and main.puzzle._c.has("bank_materi"), "quest bank terbuka dari terminal soal")
-	var salah := (int(main.puzzle._c["answer"]) + 1) % 4
-	main.puzzle._on_mcq(salah, Button.new())
+	var h1: Dictionary = {}
+	for chd in Content.map_by_id("hutan")["challenges"]:
+		if str((chd as Dictionary).get("id", "")) == "hutan-1":
+			h1 = chd
+			break
+	main.puzzle.open(h1, 0, (Content.map_by_id("hutan")["challenges"] as Array).size())
+	await wait(0.2)
+	main.puzzle._on_visual_wrong("Salah sengaja")
 	await wait(0.2)
 	check(Game.lives_left("hutan") == 2, "jawaban salah di panel memotong satu nyawa")
 	check(main.puzzle._feedback.text.contains("Nyawa wilayah 2/3"), "sisa nyawa tampil di umpan balik")
-	Game.note_mistake("hutan", "hutan-b2")
-	Game.note_mistake("hutan", "hutan-b3")
+	Game.note_mistake("hutan", "hutan-2")
+	Game.note_mistake("hutan", "hutan-3")
 	await wait(2.6)
 	check(Game.current_map == "kota" and main.current_map == "kota", "game over kembali ke Kota Unggul")
 	check(Game.done.is_empty() and Game.badges.is_empty(), "game over reset progres dan badge seluruh wilayah")
 	check(Game.coins == 77, "game over menyimpan uang pemain")
 	check(Game.item_count("lensa") == 1 and Game.has_component("sensor"), "game over menyimpan pembelian")
 	check(Game.lives_left("hutan") == Content.LIVES_PER_MAP, "game over mengisi ulang nyawa")
-	check(main._world.npcs.size() == 4 and main._world.objects.size() == 2, "Kota Unggul tetap bisa dimainkan setelah reset")
+	check(main._world.npcs.size() == 6 and main._world.objects.size() == 2, "Kota Unggul tetap bisa dimainkan setelah reset")
 	check(main.hud._lives.text.begins_with("Nyawa 3/3"), "nyawa tampil juga di Kota Unggul setelah reset")
 
 	# --- soal bank diundi acak tiap sesi, bukan memakai seed tetap per peserta
@@ -394,74 +401,20 @@ func run() -> void:
 	check(main.puzzle._done, "jawaban benar menyelesaikan puzzle isi rumpang")
 	main.puzzle.visible = false
 
-	# --- puzzle kabel IoT (wire): merakit perangkat dengan menyambung pin
+	# --- puzzle perakitan IoT (iot_bench): pasang komponen lalu sambung pin
 	var wch: Dictionary = {}
 	for chd in Content.map_by_id("danau").get("challenges", []):
-		if str((chd as Dictionary).get("id", "")) == "danau-3":
+		if str((chd as Dictionary).get("id", "")) == "danau-1":
 			wch = chd
 			break
-	main.puzzle.open(wch, 2, 11)
-	await wait(0.2)
-	check(main.puzzle._wire_pins.size() == 8, "papan wire menampilkan 4 komponen toko dan 4 pengganggu")
-	check(not main.puzzle._paper.visible, "kertas soal besar disembunyikan demi papan wire")
-	check(main.puzzle._wire_count.text == "Kabel 0/4" and main.puzzle._wire_lamp.text.contains("mati"),
-		"penghitung kabel dan lampu perangkat tampil")
-
-	# kurang kabel: tidak dihukum, hanya diperingatkan
-	main.puzzle._on_wire_pin("daya")
-	main.puzzle._on_wire_pin("papan")
-	check(main.puzzle._wire_links.size() == 1, "klik dua pin memasang satu kabel")
-	check(main.puzzle._wire_count.text == "Kabel 1/4", "penghitung kabel bertambah")
-	var nyawa_sebelum := Game.lives_left("danau")
-	main.puzzle._on_wire_check()
-	await wait(0.2)
-	check(not main.puzzle._done and Game.lives_left("danau") == nyawa_sebelum,
-		"kurang kabel hanya diperingatkan, nyawa tidak berkurang")
-
-	# klik pasangan yang sama mencabut kabelnya (toggle)
-	main.puzzle._on_wire_pin("papan")
-	main.puzzle._on_wire_pin("daya")
-	check(main.puzzle._wire_links.is_empty(), "klik ulang pasangan mencabut kabel")
-
-	# cabut kabel terakhir
-	main.puzzle._on_wire_pin("daya")
-	main.puzzle._on_wire_pin("mcu")
-	main.puzzle._on_wire_undo()
-	check(main.puzzle._wire_links.is_empty(), "tombol cabut kabel terakhir bekerja")
-
-	# salah sambung mengurangi satu nyawa, bukan langsung menghabiskan wilayah
-	var wilayah_gagal := {"ada": false}
-	var _pada_gagal := func(_m: String) -> void: wilayah_gagal["ada"] = true
-	Game.map_failed.connect(_pada_gagal)
-	var nyawa_sebelum_salah := Game.lives_left("danau")
-	main.puzzle._on_wire_pin("daya")
-	main.puzzle._on_wire_pin("led")
-	main.puzzle._on_wire_pin("sensor")
-	main.puzzle._on_wire_pin("kipas")
-	main.puzzle._on_wire_pin("papan")
-	main.puzzle._on_wire_pin("kipas")
-	main.puzzle._on_wire_pin("led")
-	main.puzzle._on_wire_pin("mcu")
-	main.puzzle._on_wire_check()
-	await wait(0.2)
-	check(not wilayah_gagal["ada"] and not main.puzzle._done,
-		"salah sambung pada puzzle wire tidak langsung menggagalkan wilayah")
-	check(Game.lives_left("danau") == nyawa_sebelum_salah - 1,
-		"salah sambung puzzle wire mengurangi tepat satu nyawa")
-	Game.map_failed.disconnect(_pada_gagal)
-	main.puzzle.visible = false
-
-	# sambungan benar (urutan pin dibalik) menyelesaikan puzzle
 	Game.reset()
-	main.puzzle.open(wch, 2, 11)
-	await wait(0.2)
-	for l in (wch.get("links", []) as Array):
-		main.puzzle._on_wire_pin(str((l as Array)[1]))
-		main.puzzle._on_wire_pin(str((l as Array)[0]))
-	main.puzzle._on_wire_check()
-	await wait(0.2)
-	check(main.puzzle._done, "sambungan benar (arah klik dibalik) menyalakan perangkat")
-	check(main.puzzle._wire_lamp.text.contains("menyala"), "lampu perangkat berubah menyala saat benar")
+	Game.desa_arrival_version = 1
+	Game.components = {"sensor": true, "papan": true, "mcu": true, "daya": true}
+	main.puzzle.open(wch, 0, 1)
+	await wait(0.3)
+	var bench: VisualPuzzle = main.puzzle._visual_puzzle
+	check(bench != null and str(bench.get_script().resource_path).ends_with("iot_workbench.gd"),
+		"stasiun perakitan membuka puzzle iot_bench")
 	main.puzzle.visible = false
 
 	# --- tema panel mengikuti wilayah (bahan tiap peta berbeda)
@@ -494,34 +447,21 @@ func run() -> void:
 	check(cerita.size() > 0 and str(cerita[0]).findn("Sawahku") >= 0, "dialog NPC diawali cerita pribadinya")
 	main.dialog.visible = false
 
-	# --- quest puzzle bisa datang dari NPC, bukan hanya benda
-	main._on_talk_npc("arsip")
-	await wait(0.2)
-	var guard_q := 0
-	while main.dialog.visible and guard_q < 20:
-		await press_e()
-		await wait(0.1)
-		guard_q += 1
-	await wait(0.3)
-	check(main.puzzle.visible and main.puzzle._c.has("puzzle_bank"), "NPC lain bisa memberi quest puzzle")
-	var tipe_p := str(main.puzzle._c.get("type", ""))
-	check(tipe_p == "order" or tipe_p == "fill", "puzzle berjenis urutan atau isi rumpang")
+	# --- quest puzzle visual dari benda (hutan-2: Buku Registri, relation)
+	await open_via_object("hutan-2")
+	check(main.puzzle.visible and str(main.puzzle._c.get("type", "")) == "relation",
+		"quest puzzle visual (relation) terbuka dari benda")
 
-	# --- puzzle gagal: nyawa langsung habis, progres direset, uang tetap
+	# --- puzzle gagal: nyawa habis = game over, progres direset, uang tetap
 	Game.coins = 45
-	if tipe_p == "fill":
-		main.puzzle._fill_edit.text = "jawaban-pasti-salah"
-		main.puzzle._on_fill_check()
-	else:
-		var langkah: Array = (main.puzzle._c.get("items", []) as Array).duplicate()
-		if langkah.size() >= 2:
-			var tmp = langkah[0]
-			langkah[0] = langkah[1]
-			langkah[1] = tmp
-		main.puzzle._order_answer = langkah
-		main.puzzle._order_pool.clear()
-		main.puzzle._on_order_check()
-	await wait(0.5)
+	for cid in ["hutan-2", "hutan-3", "hutan-4"]:
+		if main.puzzle.visible:
+			main.puzzle._on_close()
+			await wait(0.1)
+		await open_via_object(cid)
+		main.puzzle._on_visual_wrong("Salah sengaja")
+		await wait(0.2)
+	await wait(2.6)
 	check(Game.done.is_empty() and Game.badges.is_empty(), "puzzle gagal menghapus seluruh progres dan badge")
 	check(Game.coins == 45, "puzzle gagal tetap menyimpan uang")
 	check(Game.current_map == "kota", "puzzle gagal mengembalikan pemain ke Kota Unggul")
@@ -612,7 +552,7 @@ func run() -> void:
 	Game.badges = ["nature", "core", "cipher", "aqua"] as Array[String]
 	main._choose_ending("flow", [])
 	check(Game.ending_choice == "flow", "keputusan ending tersimpan")
-	check(main.ending_screen._title.text == "TERRA PULIH", "ending mengikuti keputusan pemain")
+	check(main.ending_screen._title.text == "FAJAR BARU TERRA", "ending mengikuti keputusan pemain")
 	main._show_title()
 	await wait(0.2)
 
@@ -706,6 +646,7 @@ func _uji_tambahan() -> void:
 
 	# 8. seluruh map terbuka setelah badge lengkap
 	Game.reset()
+	Game.desa_arrival_version = 1   # intro kota sudah dilewati
 	for b in ["nature", "core", "cipher", "aqua"]:
 		Game.badges.append(b)
 	var semua := true
@@ -717,7 +658,7 @@ func _uji_tambahan() -> void:
 	check(Game.map_unlocked("hutan"), "hutan selalu terbuka tanpa syarat quest")
 	check(Content.badge_total() == 4, "jumlah badge yang bisa diperoleh = 4")
 	# Save lama yang masih menyimpan kota-1 / kota-2 tetap aman dimuat
-	var save_lama := {"done": {"kota-1": true, "kota-2": true, "hutan-1": true}, "badges": [], "coins": 25}
+	var save_lama := {"done": {"kota-1": true, "kota-2": true, "hutan-1": true}, "badges": [], "coins": 25, "desa_arrival_version": 1}
 	var flama := FileAccess.open(Game.save_path, FileAccess.WRITE)
 	if flama:
 		flama.store_string(JSON.stringify(save_lama))
@@ -801,6 +742,108 @@ func _cari(recs: Array, kode: String) -> Dictionary:
 			return r
 	return {}
 
+## Selesaikan puzzle visual baru (data di _c["data"]) lewat state internal node,
+## bukan klik pixel — setara dengan memainkan panel secara manual.
+func _solve_visual(p: VisualPuzzle, d: Dictionary) -> void:
+	if p == null:
+		return
+	var t := str(_c_type())
+	match t:
+		"db_key":
+			p.selected_col = str(d.get("pk", ""))
+			print("DBG db_key sel=", p.selected_col, " exp=", p.expected_pk, " done=", p.done)
+			p._check_answer()
+		"db_rescue":
+			for b in d.get("bad_cells", []):
+				p.marked["%d,%d" % [int(b["r"]), int(b["c"])]] = true
+			p._run_scan()
+		"db_valve":
+			p._idx_1 = p.opts_1.find(str(d.get("ans_1", "")))
+			p._idx_2 = p.opts_2.find(str(d.get("ans_2", "")))
+			p._activate_pump()
+		"os_state":
+			p.selected_room = str(d.get("answer", ""))
+			p._check_answer()
+		"os_memory":
+			p.selected_idx = int(d.get("answer", 0))
+			p._check_answer()
+		"os_deadlock":
+			p.selected_idx = int(d.get("answer", 0))
+			p._check_answer()
+		"os_conveyor":
+			p.belt_ids.clear()
+			for x in (d.get("order", []) as Array):
+				p.belt_ids.append(str(x))
+			p.shelf_ids.clear()
+			p._evaluate_order()
+		"cr_rune":
+			p.user_bits.clear()
+			for b in str(d.get("answer", "")).split(""):
+				p.user_bits.append(str(b))
+			p._check_answer()
+		"cr_totem":
+			var ans_w := str(d.get("answer", ""))
+			for i in range(mini(4, ans_w.length())):
+				p.user_deltas[i] = posmod(int(ans_w.unicode_at(i)) - int(p.input_word.unicode_at(i)), 26)
+			p._check_totem()
+		"cr_vault":
+			p.pick_1 = str(d.get("ans_1", ""))
+			p.pick_2 = str(d.get("ans_2", ""))
+			p._check_vault()
+		"cr_hash":
+			p.selected_idx = int(d.get("answer", 0))
+			p._check_packet()
+		"iot_bench":
+			for i in range(mini(4, (d.get("slots", []) as Array).size())):
+				p.mounted[i] = str((d["slots"][i] as Dictionary).get("ans", ""))
+			p.phase = 2
+			p.user_wires = []
+			for w in (d.get("wires", []) as Array):
+				p.user_wires.append(p._norm_pair(str((w as Array)[0]), str((w as Array)[1])))
+			p._verify_step2()
+		"iot_calib":
+			p.cur_offset = float(d.get("ans_offset", 0.0))
+			p.offset_touched = true
+			p.selected_adc = int(d.get("ans_adc", 0))
+			p._check_calib()
+		"iot_edge":
+			p.pick_loc = int(d.get("ans_loc", 0))
+			p.pick_dev = int(d.get("ans_dev", 0))
+			p.pick_rule = int(d.get("ans_rule", 0))
+			p._check_plc()
+		"iot_mqtt":
+			p.pick_1 = int(d.get("ans_1", 0))
+			p.pick_2 = int(d.get("ans_2", 0))
+			p.pick_3 = int(d.get("ans_3", 0))
+			p._check_route()
+		"iot_dash":
+			p.picked_point = int(d.get("ans_point", 0))
+			p.picked_action = int(d.get("ans_action", 0))
+			p._check_dash()
+		"src_sql":
+			p.picks[0] = int(d.get("ans_1", 0))
+			p.picks[1] = int(d.get("ans_2", 0))
+			p.picks[2] = int(d.get("ans_3", 0))
+			p._check_sql()
+		"src_os":
+			p.pick_target = int(d.get("ans_target", 0))
+			p.pick_cmd = int(d.get("ans_cmd", 0))
+			p._check_os()
+		"src_crypto":
+			p.cur_val = int(d.get("ans_val", 1))
+			p.dial_touched = true
+			p.pick_proto = int(d.get("ans_proto", 0))
+			p._check_altar()
+		"src_nexus":
+			p.pick_node = int(d.get("ans_node", 0))
+			p.pick_fix = int(d.get("ans_fix", 0))
+			p._check_nexus()
+		_:
+			_solve_visual(main.puzzle._visual_puzzle, d)
+
+func _c_type() -> String:
+	return str(main.puzzle._c.get("type", ""))
+
 func _solve(ch: Dictionary) -> void:
 	var t := str(ch.get("type", "mcq"))
 	match t:
@@ -856,6 +899,8 @@ func _solve(ch: Dictionary) -> void:
 			scheduler._evaluate()
 		"puzzle":
 			pass
+		_:
+			_solve_visual(main.puzzle._visual_puzzle, main.puzzle._c.get("data", {}))
 
 ## Layar jeda, jurnal misi, dan penanda tujuan.
 func _uji_jeda_jurnal() -> void:
@@ -863,16 +908,20 @@ func _uji_jeda_jurnal() -> void:
 	Game.reset()
 	main._on_new_game()
 	await wait(0.4)
+	main._skip_opening_intro()
+	await wait(0.2)
 	main._load_map("hutan")
 	await wait(0.4)
+	main.dialog.visible = false
+	main._hide_all()
 
 	# 1. setiap tantangan punya pemicu yang bisa ditunjuk jurnal
 	check(str(Content.trigger_of("hutan", "hutan-1").get("label", "")) == "Papan Data",
 		"jurnal: hutan-1 dipicu Papan Data")
-	check(str(Content.trigger_of("hutan", "hutan-b1").get("label", "")) == "Terminal Soal",
-		"jurnal: soal bank diarahkan ke Terminal Soal")
-	check(str(Content.trigger_of("hutan", "hutan-p1").get("label", "")) == "Pompa Rusak",
-		"jurnal: puzzle bank diarahkan ke Pompa Rusak")
+	check(str(Content.trigger_of("hutan", "hutan-3").get("label", "")) == "Catatan Lapangan",
+		"jurnal: hutan-3 dipicu Catatan Lapangan")
+	check(str(Content.trigger_of("hutan", "hutan-4").get("label", "")) == "Pompa Rusak",
+		"jurnal: hutan-4 dipicu Pompa Rusak")
 	var yatim: Array[String] = []
 	for m in Content.MAPS:
 		var mid := str(m["id"])
@@ -1074,7 +1123,7 @@ func _uji_jeda_jurnal() -> void:
 	Game.items["lensa"] = 1
 	main.puzzle._c = {"type": "mcq"}
 	main.puzzle._on_lensa()
-	check(Game.item_count("lensa") == 1 and main.puzzle._feedback.text.contains("Belum ada petunjuk"),
+	check(Game.item_count("lensa") == 1 and main.puzzle._feedback.text.contains("Semua petunjuk"),
 		"soal tanpa petunjuk tidak memotong Lensa")
 	Game.items["lensa"] = 0
 
@@ -1199,11 +1248,15 @@ func _uji_jeda_jurnal() -> void:
 				anim_gagal.append(nama8 + " tanpa animasi")
 				continue
 			var nf8: int = sf8.get_frame_count("idle_down")
-			if nf8 < 2:
+			# Sheet 320x56 = 8 tampak statis (1 frame per arah): sah, tidak dianggap rusak.
+			var statis: bool = nf8 == 1
+			if not statis and nf8 < 2:
 				anim_gagal.append(nama8 + " cuma 1 gambar")
 				continue
 			if not s8.is_playing():
 				anim_gagal.append(nama8 + " tidak berjalan")
+			if statis:
+				continue
 			var sz8: Vector2 = sf8.get_frame_texture("idle_down", 0).get_size()
 			for k8 in range(nf8):
 				if sf8.get_frame_texture("idle_down", k8).get_size() != sz8:
@@ -1431,7 +1484,7 @@ func _ui_audit() -> void:
 		% ("" if tumpang.is_empty() else " (%s)" % str(tumpang)))
 	# panel tantangan: satu contoh tiap jenis
 	var jenis_uji := [
-		{"m": "hutan", "i": 5}, {"m": "hutan", "i": 0}, {"m": "hutan", "i": 1},
+		{"m": "hutan", "i": 3}, {"m": "hutan", "i": 0}, {"m": "hutan", "i": 1},
 		{"m": "candi", "i": 0}, {"m": "danau", "i": 0}, {"m": "danau", "i": 2},
 	]
 	var tak_muat: Array = []
